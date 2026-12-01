@@ -242,10 +242,19 @@ body.zacetek .alti,body.okno .alti{opacity:0;pointer-events:none}
 .lb{display:grid;gap:4px}
 .lbr{display:grid;grid-template-columns:28px 1fr auto;gap:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.6);font-size:14px;font-weight:600}
 .lbr.me{background:var(--night);color:#fff}
-.lbodg{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
-.lbodg span{font-size:11.5px;font-weight:600;background:rgba(0,0,0,.06);border-radius:999px;padding:3px 8px}
-.lbodg b{font-weight:800;opacity:.7}
-.lbr.me .lbodg span{background:rgba(255,255,255,.15)}
+.lbr.klik{cursor:pointer}
+.lbr.klik .puscica{display:inline-block;margin-left:6px;font-size:11px;opacity:.55;transition:transform .2s}
+.lbr.odprt .puscica{transform:rotate(180deg)}
+.lbodg{grid-column:1/-1;display:none;margin-top:6px;border-top:1px solid rgba(0,0,0,.08);padding-top:4px}
+.lbr.odprt .lbodg{display:block}
+.lbodg div{display:grid;grid-template-columns:1fr auto;gap:10px;padding:5px 0;font-size:12.5px;border-bottom:1px solid rgba(0,0,0,.05)}
+.lbodg div:last-child{border-bottom:0}
+.lbodg .vp{color:var(--mute);font-weight:600}
+.lbodg .od{text-align:right;font-weight:700}
+.lbodg .od b{font-weight:800;opacity:.6;margin-left:4px}
+.lbr.me .lbodg{border-color:rgba(255,255,255,.2)}
+.lbr.me .lbodg div{border-color:rgba(255,255,255,.1)}
+.lbr.me .lbodg .vp{color:rgba(255,255,255,.7)}
 .pops{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 10px}
 .pops span{font-size:12px;font-weight:700;background:rgba(255,255,255,.75);border-radius:999px;padding:4px 10px}
 .small{font-size:12px;color:var(--mute);font-weight:600}
@@ -1353,9 +1362,9 @@ async function renderStats(done){
 }
 // odgovori prvih treh na lestvici (lestvica se odpre šele po koncu igre, zato ne izda ničesar vnaprej)
 async function podrobnostiVrha(uids){ if(!uids.length) return {}; try{ const {data,error}=await sb.from('igre').select('uid,podrobnosti').eq('datum',TODAY).in('uid',uids); if(error) return {}; return Object.fromEntries((data||[]).map(r=>[r.uid,r.podrobnosti||{}])); }catch(e){ return {}; } }
-function odgovoriVrha(p,pod){ const ch=DAY.map(c=>{ const a=p.answers&&p.answers[c.id]; const d=pod&&pod[c.id]; const m=d&&MODES.find(x=>x.id===d.mode);
-    return `<span title="${esc(c.t)}">${a?`${m?m.e+' ':''}${esc(a)}${d&&d.vm?` <b>+${d.vm}</b>`:''}`:'—'}</span>`; }).join('');
-  return `<div class="lbodg">${ch}</div>`; }
+function odgovoriVrha(p,pod){ const vr=DAY.map(c=>{ const a=p.answers&&p.answers[c.id]; const d=pod&&pod[c.id]; const m=d&&MODES.find(x=>x.id===d.mode);
+    return `<div><span class="vp">${esc(c.t)}</span><span class="od">${a?`${m?m.e+' ':''}${esc(a)}${d&&d.vm?`<b>+${d.vm} m</b>`:''}`:'—'}</span></div>`; }).join('');
+  return `<div class="lbodg">${vr}</div>`; }
 async function renderBoard(){
   if(!sb||!myId){ $('lb').innerHTML='<div class="small">Lestvica ni na voljo – ni povezave z bazo.</div>'; return; }
   try{ await loadToday(); }catch(e){}
@@ -1364,7 +1373,8 @@ async function renderBoard(){
   const vrh=done.slice(0,50); const mi=done.findIndex(p=>p.uid===myId); if(mi>=50) vrh.push(done[mi]);
   const [ime,pod]=await Promise.all([imena(vrh.map(p=>p.uid)),podrobnostiVrha(done.slice(0,3).map(p=>p.uid))]);
   $('lb').innerHTML=vrh.length?vrh.map(p=>{ const i=done.indexOf(p); const nm=p.uid===myId?(profil.vzdevek?`Ti · ${profil.vzdevek}`:'Ti'):(ime(p.uid)||'Planinec'); const alt=visina(p.vm);
-    return `<div class="lbr ${p.uid===myId?'me':''}"><span class="num">${i+1}.</span><span>${i===0?'👑 ':''}${esc(nm)}${p.vm>=GAIN?' 🏔️':''}</span><span class="num">${alt.toLocaleString('sl-SI')} m</span>${i<3?odgovoriVrha(p,pod[p.uid]):''}</div>`; }).join(''):'<div class="small">Še nihče ni končal.</div>';
+    return `<div class="lbr ${p.uid===myId?'me':''}${i<3?' klik':''}"><span class="num">${i+1}.</span><span>${i===0?'👑 ':''}${esc(nm)}${p.vm>=GAIN?' 🏔️':''}${i<3?'<span class="puscica">▼</span>':''}</span><span class="num">${alt.toLocaleString('sl-SI')} m</span>${i<3?odgovoriVrha(p,pod[p.uid]):''}</div>`; }).join(''):'<div class="small">Še nihče ni končal.</div>';
+  $('lb').querySelectorAll('.lbr.klik').forEach(el=>el.addEventListener('click',()=>el.classList.toggle('odprt')));
   $('lbNick').innerHTML=profil.vzdevek?'':'<button class="btn2" id="nickCta" style="width:100%;margin-top:8px">✏️ Dodaj vzdevek, da te vidijo na lestvici</button>'; if($('nickCta')) $('nickCta').onclick=()=>{ hide('lbp'); openProfil(); };
   renderGrpEnd();
 }
