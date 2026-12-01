@@ -9,6 +9,10 @@
 //                                                 vprašanja, ki jih igra pokaže na DATUM (privzeto jutri) in
 //                                                 naslednje dni, a samo tista z odgovorom brez ocene (--vse: vsa)
 //   npm run redkost -- --stanje                   koliko vprašanj je še brez ocene
+//   npm run redkost -- --dodaj dodatni.json [--suho]
+//                                                 doda manjkajoče pravilne (redke) odgovore z oceno:
+//                                                 { "<id>": [ {"o":"Odgovor","s":["drug zapis"],"p":0.5}, … ] }
+//                                                 (p = odstotek 0,1–3; največ 25 na vprašanje; obstoječi se preskočijo)
 //
 // Oblika ocene.json: { "<vprasanje_id>": [odstotek za 1. odgovor, za 2. odgovor, …], … }
 //   v enakem vrstnem redu kot odgovori v naloga.json, odstotki kot števila (npr. 12.5 ali 0.3).
@@ -139,6 +143,59 @@ async function uvozi(pot) {
   if (napake.length) { console.log(`Zavrnjeno (${napake.length}):\n  ` + napake.join('\n  ')); process.exitCode = 1; }
 }
 
+// Enako kot norm() v igri – za preverjanje podvojenih odgovorov.
+const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd')
+  .replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+
+// Podvojen je tudi odgovor, ki ima vse besede krajšega zapisa (Blejsko ~ Blejsko jezero, Rinka ~ Slap Rinka).
+// Raje preskočimo kak pravi nov odgovor, kot da isti pojem podvojimo.
+function podoben(k, kljuci) {
+  if (kljuci.has(k)) return true;
+  const a = k.split(' ');
+  for (const x of kljuci) {
+    const b = x.split(' ');
+    const [kr, dl] = a.length <= b.length ? [a, b] : [b, a];
+    if (kr.join(' ').length >= 4 && kr.every((w) => dl.includes(w))) return true;
+  }
+  return false;
+}
+
+// Dodani odgovori dobijo vir 'ai' in potrjeno=true: tako jih npm run baza ne pobriše (ohrani AI vrstice),
+// igra pa jih obravnava kot običajne potrjene odgovore. Ocena gre takoj v redkost.
+async function dodaj(pot) {
+  const vhod = JSON.parse(fs.readFileSync(pot, 'utf8'));
+  const { poVpr } = await podatki();
+  let dodanih = 0; const preskoceni = [], napake = [];
+  for (const [id, seznam] of Object.entries(vhod)) {
+    const obst = poVpr.get(id);
+    if (!obst) { napake.push(`${id}: vprašanja ni`); continue; }
+    if (!Array.isArray(seznam)) { napake.push(`${id}: ni seznam`); continue; }
+    const kljuci = new Set(obst.flatMap((o) => [o.odgovor, ...(o.sopomenke || [])].map(norm)));
+    let rang = Math.max(0, ...obst.map((o) => o.rang || 0));
+    const vrstice = [], ocene = [];
+    for (const x of seznam.slice(0, 25)) {
+      const o = String(x?.o ?? '').replace(/\s+/g, ' ').trim();
+      const sop = (Array.isArray(x?.s) ? x.s : []).map((z) => String(z).trim()).filter((z) => z && z.length <= 60);
+      const pct = Number(x?.p);
+      if (!o || o.length > 60 || norm(o).length < 2 || !(pct > 0)) { napake.push(`${id}: neveljaven vnos ${JSON.stringify(x).slice(0, 80)}`); continue; }
+      if ([o, ...sop].some((z) => podoben(norm(z), kljuci))) { preskoceni.push(`${id}: ${o}`); continue; }
+      [o, ...sop].forEach((z) => kljuci.add(norm(z)));
+      vrstice.push({ vprasanje_id: id, rang: ++rang, odgovor: o, sopomenke: sop.filter((z) => norm(z) !== norm(o)), vir: 'ai', potrjeno: true });
+      ocene.push({ vprasanje_id: id, odgovor: o, delez: Math.round(Math.min(3, Math.max(0.1, pct)) * 100) / 10000, model: 'claude-dodano', posodobljeno: new Date().toISOString() });
+    }
+    if (!vrstice.length) continue;
+    if (!suho) {
+      const r = await fetch(`${URL}/rest/v1/odgovori`, { method: 'POST', headers: H, body: JSON.stringify(vrstice) });
+      if (!r.ok) { napake.push(`${id}: POST odgovori ${r.status} ${(await r.text()).slice(0, 150)}`); continue; }
+      await shrani(ocene);
+    }
+    dodanih += vrstice.length;
+    console.log(`${id}: +${vrstice.length} (${vrstice.map((v) => v.odgovor).join(', ')})`);
+  }
+  console.log(`Dodanih odgovorov: ${dodanih}${suho ? ' (suho – nič shranjeno)' : ''}; preskočenih (že obstajajo): ${preskoceni.length}.`);
+  if (napake.length) { console.log(`Napake (${napake.length}):\n  ` + napake.join('\n  ')); process.exitCode = 1; }
+}
+
 async function stanje() {
   const { vpr, zaOceno } = await podatki();
   console.log(`Brez (popolne) ocene: ${zaOceno.length} od ${vpr.length} aktivnih vprašanj.`);
@@ -207,6 +264,7 @@ async function gemini() {
     const i = args.indexOf('--izvozi-dan'); const d = /^\d{4}-\d\d-\d\d$/.test(args[i + 1] || '') ? args[i + 1] : jutri();
     await izvoziDan(d, Number(arg('--dni') || 1), arg('--v') || 'redkost-naloga.json');
   } else if (args.includes('--uvozi')) await uvozi(arg('--uvozi'));
+  else if (args.includes('--dodaj')) await dodaj(arg('--dodaj'));
   else if (args.includes('--gemini')) await gemini();
   else if (args.includes('--stanje')) await stanje();
   else { console.log('Uporaba: npm run redkost -- --izvozi 50 naloga.json | --uvozi ocene.json | --stanje | --gemini (glej začetek datoteke).'); }
