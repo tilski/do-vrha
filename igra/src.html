@@ -1306,7 +1306,8 @@ $('form').addEventListener('submit',e=>{ e.preventDefault(); if(answered) return
 });
 function zavrni(c,v,txt){ const i=$('ans'); zgresen(c,v); i.classList.remove('bad'); void i.offsetWidth; i.classList.add('bad'); $('msg').textContent=txt; $('msg').className='msg err'; i.select(); }
 // Vnos, ki ga ni na seznamu, presodi AI (Edge Function preveri-odgovor). Med čakanjem čas stoji.
-// AI odloča samo, ali je odgovor pravilen in h kateremu spada. Nov AI odgovor do potrditve začne pri AI_PRIOR.
+// AI odloča, ali je odgovor pravilen in h kateremu spada; nov odgovor tudi oceni (delez v tabeli redkost,
+// enak za vse igralce). Brez ocene nov AI odgovor začne pri AI_PRIOR.
 let aiTece=false;
 async function preveriAI(c,v){
   if(aiTece) return; aiTece=true; const i=$('ans'); i.readOnly=true; const t0=performance.now(); clearInterval(timer);
@@ -1321,7 +1322,7 @@ async function preveriAI(c,v){
   clearInterval(menjaj); f.classList.remove('preverja');
   tStart+=performance.now()-t0; i.readOnly=false; aiTece=false;
   if(answered||c!==DAY[st.i]) return;
-  if(r&&r.stanje==='sprejeto'&&r.odgovor){ const sp=speed(), it=dodajAI(c,r.odgovor,v);
+  if(r&&r.stanje==='sprejeto'&&r.odgovor){ const sp=speed(), it=dodajAI(c,r.odgovor,v,r.delez);
     // kratek zeleni blisk, preden se pokaže rezultat (čas še stoji, hitrost je že izmerjena)
     f.classList.add('potrjeno'); m.className='msg ok'; m.textContent='✓ Sprejeto';
     setTimeout(()=>{ f.classList.remove('potrjeno'); if(!answered&&c===DAY[st.i]) finish(it,sp); },450); return; }
@@ -1330,14 +1331,15 @@ async function preveriAI(c,v){
   else zavrni(c,v,`»${v.trim()}« ni na seznamu. Pogledali ga bomo pozneje – poskusi z drugim.`);
 }
 // Sprejeti odgovor doda na seznam tega vprašanja (na konec, kot ga naloži baza), ne da bi spremenil ostale.
-function dodajAI(c,canon,v){
+function dodajAI(c,canon,v,delez){
   let it=c.items.find(x=>x.canon===canon);
   if(!it){ const n=c.items.length; let sum=0; for(let r=0;r<=n;r++) sum+=1/Math.pow(r+1,1.05);
     it={canon,keys:[norm(canon)].filter(Boolean),base:Math.max((1/Math.pow(n+1,1.05))/sum,AI_PRIOR),nep:true}; c.items.push(it); }
+  if(!it.d&&delez>0) it.d=delez;
   const k=norm(v); if(k&&!it.keys.includes(k)) it.keys.push(k);
   it.keys.forEach(x=>{ if(!c.map.has(x)) c.map.set(x,it); });
   try{ const KEY='dovrha-vpr6-'+TODAY, d=JSON.parse(localStorage.getItem(KEY)||'null'), q=d&&d.find(x=>x.id===c.id);
-    if(q){ const a=q.ans.find(x=>x.o===canon); if(a){ if(!(a.s||[]).includes(v.trim())) (a.s=a.s||[]).push(v.trim()); } else q.ans.push({o:canon,s:[v.trim()],n:1}); localStorage.setItem(KEY,JSON.stringify(d)); } }catch(e){}
+    if(q){ const a=q.ans.find(x=>x.o===canon); if(a){ if(!(a.s||[]).includes(v.trim())) (a.s=a.s||[]).push(v.trim()); if(!a.d&&it.d) a.d=it.d; } else q.ans.push(it.d?{o:canon,s:[v.trim()],n:1,d:it.d}:{o:canon,s:[v.trim()],n:1}); localStorage.setItem(KEY,JSON.stringify(d)); } }catch(e){}
   return it;
 }
 let sugIt=null;

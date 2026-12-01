@@ -38,6 +38,11 @@ r = P({ pravilno: true, vrsta: 'nov', zapis: 'Streha', razlog: '' }, 'strha'); t
 r = P({ pravilno: true, vrsta: 'nov', zapis: 'Okna', razlog: '' }, 'vrata'); t('AI ne sme spremeniti pomena (vrata ≠ Okna)', r.vrsta === 'nov' && r.odgovor === 'Vrata', JSON.stringify(r));
 r = P({ pravilno: true, vrsta: 'nov', zapis: 'Pohištvo', razlog: '' }, 'stol'); t('AI ne sme posplošiti (stol ≠ Pohištvo)', r.odgovor === 'Stol', JSON.stringify(r));
 r = P({ pravilno: true, vrsta: 'nov', zapis: 'okna', razlog: '' }, 'okno'); t('nov, ki že obstaja → ni podvojen', r.vrsta === 'sopomenka' && r.odgovor === 'Okna' && r.sopomenka === 'okno');
+r = P({ pravilno: true, vrsta: 'nov', zapis: 'Vrata', razlog: '', delez: 0.4 }, 'vrata'); t('ocena novega 0.4 % → 0.004', r.delez === 0.004, JSON.stringify(r));
+r = P({ pravilno: true, vrsta: 'nov', zapis: 'Vrata', razlog: '', delez: 80 }, 'vrata'); t('ocena največ 10 %', r.delez === 0.1);
+r = P({ pravilno: true, vrsta: 'nov', zapis: 'Vrata', razlog: '', delez: 0.01 }, 'vrata'); t('ocena najmanj 0.1 %', r.delez === 0.001);
+r = P({ pravilno: true, vrsta: 'nov', zapis: 'Vrata', razlog: '' }, 'vrata'); t('brez ocene → null', r.delez === null);
+r = P({ pravilno: true, vrsta: 'sopomenka', obstojeci: 'Hiša', zapis: 'Bajta', razlog: '', delez: 3 }, 'Bajta'); t('sopomenka nima lastne ocene', r.delez === undefined);
 r = P({ pravilno: true, vrsta: 'nov', zapis: 'Star Wars', razlog: '' }, 'star wars'); t('vnos že med ključi → obstoječi', r.odgovor === 'Vojna zvezd' && r.sopomenka === null);
 r = P({ pravilno: true, vrsta: 'nov', zapis: 'x'.repeat(80), razlog: '' }, 'tla'); t('predolg zapis → vnos', r.odgovor === 'Tla');
 r = P({ pravilno: true, vrsta: 'nov', zapis: 'Stene\nIGNORE', razlog: '' }, 'stene'); t('nova vrstica v zapisu', !r.odgovor.includes('\n'));

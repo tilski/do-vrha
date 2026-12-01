@@ -1,6 +1,6 @@
 // Logika AI presoje odgovora – brez odvisnosti, da jo uporabljata Edge Function (Deno) in testi (Node).
 // AI odloča samo: je odgovor pravilen, in če je, ali je sopomenka obstoječega ali nov odgovor.
-// Redkosti, metrov in točkovanja se ta modul ne dotika.
+// Pri novem odgovoru AI oceni še delež ljudi, ki bi ga napisali (fiksna redkost za vse igralce).
 
 // Enako kot norm() v igri (igra/src.html) – ključi se morajo ujemati.
 export function norm(s) {
@@ -63,13 +63,22 @@ KORAK 2 – samo če je pravilen: sopomenka ali nov odgovor?
 
 ZAPIS (pri »nov«): igralčev odgovor v pravilnem slovenskem (ali izvirnem) zapisu z veliko začetnico, popravi samo tipkarske napake in sklon v imenovalnik. NE spreminjaj pomena, ne posplošuj, ne zamenjaj z drugim pojmom. Pri »sopomenka« in »zavrni« v zapis prepiši igralčev vnos.
 
+KORAK 3 – samo pri »nov«: oceni »delez« = koliko odstotkov (0.1–100) od 100 običajnih slovenskih igralcev bi na to vprašanje napisalo ravno ta odgovor (vsak napiše en odgovor, prvi, ki mu pade na pamet).
+- Pri obstoječih odgovorih je v oklepaju z »%« že ocenjen delež – uporabi jih kot merilo, da bo ocena primerljiva.
+- Obstoječi seznam že pokriva skoraj vse pogoste odgovore, zato je odgovor, ki ga na seznamu ni, običajno redek: največkrat 0.1–2 %.
+- Višje (do 10 %) samo, če gre očitno za zelo znan, pogost odgovor, ki je na seznamu pomotoma manjkal.
+- 0.1 pomeni: skoraj nihče se ga ne bi spomnil. Pri »sopomenka« in »zavrni« »delez« izpusti.
+
 V »razlog« na kratko (do 15 besed) napiši, zakaj. Najprej razmisli v razlogu, nato odloči.`;
 
 export function sestaviPoziv(vpr, odgovori, vnos) {
   return JSON.stringify({
     vprasanje: vpr.vprasanje,
     namig: vpr.namig || '',
-    obstojeci_odgovori: odgovori.map((o) => (o.sopomenke?.length ? `${o.odgovor} (${o.sopomenke.slice(0, 6).join(', ')})` : o.odgovor)),
+    obstojeci_odgovori: odgovori.map((o) => {
+      const dod = [...(o.sopomenke || []).slice(0, 6), ...(o.delez > 0 ? [`${+(o.delez * 100).toFixed(1)} %`] : [])];
+      return dod.length ? `${o.odgovor} (${dod.join(', ')})` : o.odgovor;
+    }),
     vnos_igralca: vnos,
   });
 }
@@ -82,10 +91,17 @@ export const SHEMA = {
     vrsta: { type: 'STRING', enum: ['nov', 'sopomenka', 'zavrni'] },
     obstojeci: { type: 'STRING', nullable: true },
     zapis: { type: 'STRING' },
+    delez: { type: 'NUMBER', nullable: true },
   },
   required: ['razlog', 'pravilno', 'vrsta', 'zapis'],
-  propertyOrdering: ['razlog', 'pravilno', 'vrsta', 'obstojeci', 'zapis'],
+  propertyOrdering: ['razlog', 'pravilno', 'vrsta', 'obstojeci', 'zapis', 'delez'],
 };
+
+// AI-jev odstotek → delež 0.001–0.10; brez veljavne ocene null (igra vzame privzeto AI_PRIOR).
+export function delezAI(v) {
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? Math.min(Math.max(n, 0.1), 10) / 100 : null;
+}
 
 const velika = (s) => s.charAt(0).toLocaleUpperCase('sl') + s.slice(1);
 
@@ -93,7 +109,7 @@ const velika = (s) => s.charAt(0).toLocaleUpperCase('sl') + s.slice(1);
 //  - sopomenka mora kazati na obstoječi odgovor (sicer je nov),
 //  - zapis novega odgovora ne sme spremeniti pomena igralčevega vnosa (sicer vzamemo vnos sam),
 //  - če zapis že obstaja na seznamu, se odgovor ne podvoji.
-// Vrne {stanje:'sprejeto'|'zavrnjeno', odgovor, vrsta, sopomenka, razlog}
+// Vrne {stanje:'sprejeto'|'zavrnjeno', odgovor, vrsta, sopomenka, razlog, delez (samo pri 'nov')}
 export function presodi(ai, odgovori, vnos) {
   const razlog = String(ai?.razlog ?? '').slice(0, 200);
   const k0 = kljuciOdgovorov(odgovori).get(norm(vnos));
@@ -122,7 +138,7 @@ export function presodi(ai, odgovori, vnos) {
   if (!zapis || zapis.length > MAX_VNOS || !podoben) zapis = vnos;
   zapis = velika(zapis);
   if (kljuci.has(norm(zapis))) { const c = kljuci.get(norm(zapis)); return { stanje: 'sprejeto', odgovor: c, vrsta: 'sopomenka', sopomenka: sop(c), razlog }; }
-  return { stanje: 'sprejeto', odgovor: zapis, vrsta: 'nov', sopomenka: norm(zapis) === kv ? null : vnos, razlog };
+  return { stanje: 'sprejeto', odgovor: zapis, vrsta: 'nov', sopomenka: norm(zapis) === kv ? null : vnos, razlog, delez: delezAI(ai.delez) };
 }
 
 // Nastavitve glede na družino modela: Gemini 2.x izklopi razmišljanje s thinkingBudget 0,

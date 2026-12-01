@@ -29,6 +29,13 @@ function odgovor(req: Request, telo: unknown, status = 200) {
   });
 }
 
+// Fiksna redkost odgovora (tabela redkost) – enaka za vse igralce; null, če še ni ocenjen.
+async function delezZa(vid: string, odg: string | null) {
+  if (!odg) return null;
+  const { data } = await db.from('redkost').select('delez').eq('vprasanje_id', vid).eq('odgovor', odg).maybeSingle();
+  return data?.delez ?? null;
+}
+
 async function preberiPresojo(vid: string, kljuc: string) {
   const { data } = await db.from('ai_presoje').select('stanje,odgovor,vrsta,razlog').eq('vprasanje_id', vid).eq('kljuc', kljuc).maybeSingle();
   return data;
@@ -57,10 +64,14 @@ Deno.serve(async (req) => {
   if (!vpr || !vpr.aktivno) return odgovor(req, { stanje: 'napaka', razlog: 'vprasanje' }, 400);
   const { data: odg, error: eo } = await db.from('odgovori').select('odgovor,sopomenke').eq('vprasanje_id', vid).order('rang');
   if (eo || !odg) return odgovor(req, { stanje: 'napaka', razlog: 'baza' }, 500);
+  // ocene obstoječih odgovorov gredo AI-ju kot merilo za oceno novega
+  const { data: red } = await db.from('redkost').select('odgovor,delez').eq('vprasanje_id', vid);
+  const dl = new Map((red || []).map((r) => [r.odgovor, r.delez]));
+  odg.forEach((o: { odgovor: string; delez?: number }) => { const d = dl.get(o.odgovor); if (d) o.delez = d; });
 
   // 4) že na seznamu (npr. ga je medtem dodal drug igralec) → brez AI
   const obst = kljuciOdgovorov(odg).get(kljuc);
-  if (obst) return odgovor(req, { stanje: 'sprejeto', odgovor: obst, vrsta: 'sopomenka' });
+  if (obst) return odgovor(req, { stanje: 'sprejeto', odgovor: obst, vrsta: 'sopomenka', delez: dl.get(obst) ?? null });
 
   // 5) zaklep: isti vnos presodimo samo enkrat, tudi ob sočasnih zahtevah
   const { data: zac, error: ez } = await db.rpc('ai_zacni', { p_vid: vid, p_kljuc: kljuc, p_vnos: vnos, p_uid: uid });
@@ -68,7 +79,7 @@ Deno.serve(async (req) => {
   if (zac !== 'nov') {
     for (let i = 0; i < 16; i++) {
       const p = await preberiPresojo(vid, kljuc);
-      if (p && p.stanje !== 'v_teku') return odgovor(req, { stanje: p.stanje, odgovor: p.odgovor, vrsta: p.vrsta, razlog: p.razlog });
+      if (p && p.stanje !== 'v_teku') return odgovor(req, { stanje: p.stanje, odgovor: p.odgovor, vrsta: p.vrsta, razlog: p.razlog, delez: p.stanje === 'sprejeto' ? await delezZa(vid, p.odgovor) : null });
       await pocakaj(500);
     }
     return odgovor(req, { stanje: 'napaka', razlog: 'zasedeno' });
@@ -83,10 +94,10 @@ Deno.serve(async (req) => {
   }
 
   // 7) AI presoja + varovala; ob napaki ali časovni omejitvi NE sprejmemo
-  let p;
+  let p, model = '';
   try {
-    const { ai } = await vprasajAI({ kljuc: KLJUC, modeli: MODELI, vpr, odgovori: odg, vnos, rokMs: 10500 }); // igra čaka 12 s; pred AI gre ~1 s za prijavo in bazo
-    p = presodi(ai, odg, vnos);
+    const { ai, model: m } = await vprasajAI({ kljuc: KLJUC, modeli: MODELI, vpr, odgovori: odg, vnos, rokMs: 10500 }); // igra čaka 12 s; pred AI gre ~1 s za prijavo in bazo
+    p = presodi(ai, odg, vnos); model = m;
   } catch (e) {
     console.error('AI napaka', vid, String(e));
     await db.rpc('ai_sprosti', { p_vid: vid, p_kljuc: kljuc });
@@ -101,6 +112,13 @@ Deno.serve(async (req) => {
     await db.rpc('ai_sprosti', { p_vid: vid, p_kljuc: kljuc });
     return odgovor(req, { stanje: 'napaka', razlog: 'baza' }, 500);
   }
-  return odgovor(req, { stanje: p.stanje, odgovor: p.odgovor, vrsta: p.vrsta, razlog: p.razlog });
+  // nov odgovor: AI-jeva ocena postane fiksna redkost za ves dan (prva ocena obvelja, ne prepišemo je)
+  if (p.stanje === 'sprejeto' && p.vrsta === 'nov' && p.delez) {
+    const { error: er } = await db.from('redkost').upsert({ vprasanje_id: vid, odgovor: p.odgovor, delez: p.delez, model: 'ai:' + model },
+      { onConflict: 'vprasanje_id,odgovor', ignoreDuplicates: true });
+    if (er) console.error('redkost', er.message);
+  }
+  const delez = p.stanje === 'sprejeto' ? await delezZa(vid, p.odgovor) : null;
+  return odgovor(req, { stanje: p.stanje, odgovor: p.odgovor, vrsta: p.vrsta, razlog: p.razlog, delez });
 });
 
