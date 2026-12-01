@@ -263,9 +263,10 @@ body.zacetek .alti,body.okno .alti{opacity:0;pointer-events:none}
 .hidden{display:none!important}
 #loading{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:linear-gradient(180deg,#5d8fc4,#e3ebf1);transition:opacity .8s}
 #loading.done{opacity:0;pointer-events:none}
-#loading .m{width:64px;height:64px;animation:spin 1.6s cubic-bezier(.6,0,.4,1) infinite}
+#loading>div{display:flex;flex-direction:column;align-items:center}
+#loading .m{display:block;width:64px;height:64px;animation:spin 1.6s cubic-bezier(.6,0,.4,1) infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-#loading p{font-weight:700;color:var(--night);margin-top:12px;text-align:center}
+#loading p{font-weight:700;color:var(--night);margin:12px 0 0;text-align:center}
 
 @media (max-width:760px){
   .top{padding:10px}
