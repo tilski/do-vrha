@@ -38,6 +38,7 @@
     "zgreseni": "node scripts/zgreseni.js",
     "igralci": "node scripts/igralci.js",
     "ai-odgovori": "node scripts/ai-odgovori.js",
+    "redkost": "node scripts/redkost.js",
     "test:ai": "node scripts/test-ai.mjs",
     "test:iskanje": "node scripts/test-iskanje.js"
   },

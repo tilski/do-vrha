@@ -403,7 +403,7 @@ body.zacetek .alti,body.okno .alti{opacity:0;pointer-events:none}
   <div class="kicker">DNEVNA IGRA · 8 VPRAŠANJ</div>
   <h1 class="disp">Do vrha<em>?</em></h1>
   <div class="route"><span>Aljažev dom</span><span class="dash"></span><span>Triglav</span></div>
-  <p class="lead">Vsak dan 8 vprašanj – 4 o Sloveniji in 4 o svetu – za vsako en odgovor. Bolj kot je tvoj odgovor <b>redek</b> med igralci, hitreje se vzpenjaš čez Prag in Kredarico na vrh.</p>
+  <p class="lead">Vsak dan 8 vprašanj – 4 o Sloveniji in 4 o svetu – za vsako en odgovor. Bolj kot je tvoj odgovor <b>redek</b>, hitreje se vzpenjaš čez Prag in Kredarico na vrh.</p>
   <svg class="profile" id="prof" viewBox="0 0 400 92" preserveAspectRatio="none"></svg>
   <div class="modes" id="modes"></div>
   <div class="scale"><span>pogost</span><i></i><span>redek odgovor</span></div>
@@ -411,7 +411,7 @@ body.zacetek .alti,body.okno .alti{opacity:0;pointer-events:none}
     <summary>Pravila</summary>
     <ul>
       <li><b>25s</b><span>za vsako kategorijo; čas začne teči 5 sekund po tem, ko vidiš vprašanje. Enter pošlje.</span></li>
-      <li><b>%</b><span>metri so odvisni od točnega deleža igralcev z istim odgovorom – vsak odstotek šteje.</span></li>
+      <li><b>%</b><span>vsak odgovor ima vnaprej določeno vrednost glede na to, koliko ljudi bi ga dalo – za vse igralce enako, ne glede na to, kdaj igraš.</span></li>
       <li><b>↻</b><span>če odgovora ni na seznamu, poskusi znova, dokler teče čas.</span></li>
       <li><b>⚡</b><span>hitreje ko odgovoriš, več metrov (do ×1,2); počasen odgovor jih da manj.</span></li>
       <li><b>🌫️</b><span>brez odgovora: megla, ostaneš na mestu.</span></li>
@@ -541,8 +541,10 @@ const MODES = [
 ];
 // zvezna lestvica: metri so odvisni od točnega deleža igralcev z istim odgovorom
 const gainFor=share=>{ const t=Math.max(0,Math.min(1,Math.log(0.45/Math.max(share,1e-4))/Math.log(0.45/0.002))); return Math.round(5+335*Math.pow(t,1.25)); };
-MODES.forEach((m,i)=>{ m.hi=gainFor(m.min||0.002); m.lo=i?MODES[i-1].hi:5; m.vm=m.hi; });
-const modeFor=s=>MODES.find(m=>s>=m.min)||MODES[MODES.length-1];
+MODES.forEach((m,i)=>{ m.hi=gainFor(m.min||0.002); m.lo=i?MODES[i-1].hi+1:1; m.vm=m.hi; });
+// način se določi iz končnih metrov (že s hitrostjo), da se ujema z razponi na začetnem zaslonu
+const modeFor=vm=>MODES.find(m=>vm<=m.hi)||MODES[MODES.length-1];
+const razpon=(m,i)=>i===0?`do ${m.hi} m`:i===MODES.length-1?`${m.lo}+ m`:`${m.lo}–${m.hi} m`;
 // Odgovor, ki ga je sprejel AI in ga nočni pregled še ni potrdil, začne kot srednje redek (Planinec, ~100 m), ne kot najredkejši –
 // sicer bi vsak smiseln obskuren vnos prinesel največ metrov. Pravi odgovori drugih igralcev ga nato premaknejo kot vsakega drugega.
 const AI_PRIOR=0.06;
@@ -1061,7 +1063,7 @@ function sklonFraze(v,k){ const a=v.split(' '),b=k.split(' '); if(a.length!==b.l
 // c.ans = [{o:'Novo mesto', s:['NM']}, …] razvrščeno po rangu (najpogostejši prvi)
 function prep(c){
   const seen=new Set(); c.items=[];
-  for(const a of c.ans){ const parts=[a.o,...(a.s||[])].map(s=>String(s).trim()).filter(Boolean); if(!parts.length) continue; const k=norm(parts[0]); if(!k||seen.has(k)) continue; seen.add(k); c.items.push({canon:parts[0],keys:[...new Set(parts.map(norm).filter(Boolean))],nep:!!a.n}); }
+  for(const a of c.ans){ const parts=[a.o,...(a.s||[])].map(s=>String(s).trim()).filter(Boolean); if(!parts.length) continue; const k=norm(parts[0]); if(!k||seen.has(k)) continue; seen.add(k); c.items.push({canon:parts[0],keys:[...new Set(parts.map(norm).filter(Boolean))],nep:!!a.n,d:a.d||null}); }
   let sum=0; const w=c.items.map((_,r)=>{const v=1/Math.pow(r+1,1.05); sum+=v; return v;}); c.items.forEach((it,r)=>it.base=it.nep?Math.max(w[r]/sum,AI_PRIOR):w[r]/sum);
   c.map=new Map(); c.items.forEach(it=>it.keys.forEach(k=>{ if(!c.map.has(k)) c.map.set(k,it); }));
   c.items.forEach(it=>it.keys.forEach(k=>{ const b=brezClenov(k); if(b.length>=3&&!c.map.has(b)) c.map.set(b,it); }));
@@ -1152,7 +1154,7 @@ async function sbClient(){
 async function vse(q){ const out=[]; for(let od=0;;od+=1000){ const {data,error}=await q().range(od,od+999); if(error) throw new Error(error.message); out.push(...data); if(data.length<1000) return out; } }
 async function naloziDan(date){
   // današnja vprašanja si zapomnimo – ob ponovnem odprtju so enaka, tudi brez povezave
-  const KEY='dovrha-vpr5-'+date;
+  const KEY='dovrha-vpr6-'+date;
   try{ const c=JSON.parse(localStorage.getItem(KEY)||'null'); if(Array.isArray(c)&&c.length===8){ c.forEach(prep); return c; } }catch(e){}
   await sbClient();
   const vpr=await vse(()=>sb.from('vprasanja').select('id,kategorija_id,vprasanje,namig,slovenija,odstrani').eq('aktivno',true).order('vrstni_red').order('id'));
@@ -1161,7 +1163,10 @@ async function naloziDan(date){
   const q=sel=>()=>sb.from('odgovori').select(sel).in('vprasanje_id',day.map(c=>c.id)).order('vprasanje_id').order('rang');
   // stolpec potrjeno doda supabase/ai-preverjanje.sql – brez njega beri po starem
   const odg=await vse(q('vprasanje_id,odgovor,sopomenke,potrjeno')).catch(()=>vse(q('vprasanje_id,odgovor,sopomenke')));
-  day.forEach(c=>{ c.ans=odg.filter(o=>o.vprasanje_id===c.id).map(o=>o.potrjeno===false?{o:o.odgovor,s:o.sopomenke,n:1}:{o:o.odgovor,s:o.sopomenke}); });
+  // vnaprej ocenjena redkost (supabase/redkost.sql, scripts/redkost.js) – brez tabele igra uporabi vrstni red
+  const red=await vse(()=>sb.from('redkost').select('vprasanje_id,odgovor,delez').in('vprasanje_id',day.map(c=>c.id))).catch(()=>[]);
+  const dl=new Map(red.map(r=>[r.vprasanje_id+'\u0000'+r.odgovor,r.delez]));
+  day.forEach(c=>{ c.ans=odg.filter(o=>o.vprasanje_id===c.id).map(o=>{ const a=o.potrjeno===false?{o:o.odgovor,s:o.sopomenke,n:1}:{o:o.odgovor,s:o.sopomenke}; const d=dl.get(c.id+'\u0000'+o.odgovor); if(d>0) a.d=d; return a; }); });
   try{ localStorage.setItem(KEY,JSON.stringify(day)); }catch(e){}
   day.forEach(prep); return day;
 }
@@ -1196,10 +1201,10 @@ function stevec(n){const m=n%100;
   if(m===3||m===4) return `so se vzpenjali že ${n} planinci`;
   return `se je vzpenjalo že ${n} planincev`;}
 async function loadToday(){ if(!sb) return; const rows=await vse(()=>sb.from('igre').select('uid,vm,odgovori,koncano').eq('datum',TODAY)); plays=rows.map(p=>({uid:p.uid,vm:p.vm,answers:p.odgovori||{},done:p.koncano})); }
-// Delež igralcev z istim odgovorom. Dokler ni dovolj igralcev, je ocena iz vrstnega reda na seznamu,
-// a nikoli pod PRIOR_MIN – brez podatkov ne vemo, ali je odgovor res redek. Z več igralci odločajo pravi odgovori.
-const PRIOR_MIN=0.012;
-function shareFor(cat,it){ const K=20; let c=0,t=0; for(const p of plays){ if(p.uid===myId) continue; const a=p.answers&&p.answers[cat.id]; if(a!==undefined){t++; if(a===it.canon)c++;} } return (c+K*Math.max(it.base,PRIOR_MIN))/(t+K); }
+// Redkost odgovora je določena vnaprej in je enaka za vse igralce (ni odvisna od tega, kdo je igral prej):
+// it.d = ocena AI (tabela redkost), sicer ocena iz vrstnega reda na seznamu, a nikoli pod PRIOR_MIN.
+const PRIOR_MIN=0.012, OCENA_MIN=0.003;
+function shareFor(cat,it){ return it.d?Math.max(it.d,OCENA_MIN):Math.max(it.base,PRIOR_MIN); }
 let chain=Promise.resolve();
 let brezPodrobnosti=false; // če stolpec podrobnosti v bazi še ne obstaja
 function save(){ if(!sb||!myId) return; const payload={datum:TODAY,uid:myId,vm:Math.round(st.vm),odgovori:Object.fromEntries(st.res.filter(r=>r&&r.ans).map(r=>[r.cat,r.ans])),koncano:!!st.done,posodobljeno:new Date().toISOString()};
@@ -1214,7 +1219,7 @@ async function obnoviRezultat(mine){
   const res=DAY.map(c=>{ const ans=mine.answers?.[c.id]||null; const d=pod&&pod[c.id];
     if(d) return {cat:c.id,ans,vm:d.vm||0,mode:d.mode||null,share:d.share||0,sp:d.sp||''};
     if(!ans) return {cat:c.id,ans:null,vm:0,mode:null,share:0,sp:''};
-    const it=c.items.find(x=>x.canon===ans); const share=it?shareFor(c,it):0.2; return {cat:c.id,ans,vm:gainFor(share),mode:modeFor(share).id,share,sp:'',ocena:true}; });
+    const it=c.items.find(x=>x.canon===ans); const share=it?shareFor(c,it):0.2; return {cat:c.id,ans,vm:gainFor(share),mode:modeFor(gainFor(share)).id,share,sp:'',ocena:true}; });
   const ocen=res.filter(r=>r.ocena), znano=res.filter(r=>!r.ocena).reduce((a,r)=>a+r.vm,0), vsota=ocen.reduce((a,r)=>a+r.vm,0);
   if(ocen.length&&vsota>0){ const f=Math.max(0,mine.vm-znano)/vsota; let ost=Math.max(0,mine.vm-znano); ocen.forEach((r,i)=>{ r.vm=i===ocen.length-1?ost:Math.round(r.vm*f); ost-=r.vm; }); }
   return res; }
@@ -1226,7 +1231,7 @@ function persist(){try{localStorage.setItem(LS,JSON.stringify(st));}catch(e){}}
 
 /* ================= UI BUILD ================= */
 $('bMeta').textContent=`#${GAMENO} · ${fmtDate(TODAY)}`;
-$('modes').innerHTML=MODES.map(m=>`<div class="mode" title="${m.name}"><div class="e">${m.e}</div><div class="n">${m.name}</div><div class="v">${m.lo}–${m.hi} m</div></div>`).join('');
+$('modes').innerHTML=MODES.map((m,i)=>`<div class="mode" title="${m.name}"><div class="e">${m.e}</div><div class="n">${m.name}</div><div class="v">${razpon(m,i)}</div></div>`).join('');
 $('dots').innerHTML='<i></i>'.repeat(8);
 function drawProfile(){
   const W=400,Hh=92; const pts=[]; const N=80; for(let i=0;i<=N;i++){ const u=i/N; const s=u*ARCT; let k=0; while(k<ARC.length-2&&ARC[k+1]<s) k++; const e=RT[k].h; pts.push([u*W, Hh-8-(e-900)/(2950-900)*(Hh-16)]); }
@@ -1326,7 +1331,7 @@ function dodajAI(c,canon,v){
     it={canon,keys:[norm(canon)].filter(Boolean),base:Math.max((1/Math.pow(n+1,1.05))/sum,AI_PRIOR),nep:true}; c.items.push(it); }
   const k=norm(v); if(k&&!it.keys.includes(k)) it.keys.push(k);
   it.keys.forEach(x=>{ if(!c.map.has(x)) c.map.set(x,it); });
-  try{ const KEY='dovrha-vpr5-'+TODAY, d=JSON.parse(localStorage.getItem(KEY)||'null'), q=d&&d.find(x=>x.id===c.id);
+  try{ const KEY='dovrha-vpr6-'+TODAY, d=JSON.parse(localStorage.getItem(KEY)||'null'), q=d&&d.find(x=>x.id===c.id);
     if(q){ const a=q.ans.find(x=>x.o===canon); if(a){ if(!(a.s||[]).includes(v.trim())) (a.s=a.s||[]).push(v.trim()); } else q.ans.push({o:canon,s:[v.trim()],n:1}); localStorage.setItem(KEY,JSON.stringify(d)); } }catch(e){}
   return it;
 }
@@ -1342,11 +1347,11 @@ function finish(it,sp){
   answered=true; clearInterval(timer);
   const c=DAY[st.i]; let r;
   if(!it) r={cat:c.id,ans:null,vm:0,mode:null,share:0,sp:''};
-  else { const share=shareFor(c,it); const m=modeFor(share); r={cat:c.id,ans:it.canon,vm:Math.max(1,Math.round(gainFor(share)*sp.m)),mode:m.id,share,sp:sp.l}; }
+  else { const share=shareFor(c,it), vm=Math.max(1,Math.round(gainFor(share)*sp.m)), m=modeFor(vm); r={cat:c.id,ans:it.canon,vm,mode:m.id,share,sp:sp.l}; }
   st.res[st.i]=r; const before=st.vm; st.vm+=r.vm; persist(); save();
   const m=r.mode&&MODES.find(x=>x.id===r.mode);
   $('res').innerHTML = m
-    ? `<div class="big" style="box-shadow:0 0 0 3px ${m.c} inset, 0 8px 18px -8px rgba(0,0,0,.3)">${m.e}</div><div><div class="a">${esc(r.ans)}</div><div class="s">${pct(r.share)} igralcev · <b style="color:${m.c}">${m.name}</b>${r.sp?`<span class="tag" style="background:${sp.m>1?'#fff3c4':'#eef1f4'}">${r.sp}</span>`:''}</div></div><div class="gain"><b class="num" style="color:${m.c}">+${r.vm}</b><span>višinskih m</span></div>`
+    ? `<div class="big" style="box-shadow:0 0 0 3px ${m.c} inset, 0 8px 18px -8px rgba(0,0,0,.3)">${m.e}</div><div><div class="a">${esc(r.ans)}</div><div class="s">${pct(r.share)} ljudi · <b style="color:${m.c}">${m.name}</b>${r.sp?`<span class="tag" style="background:${sp.m>1?'#fff3c4':'#eef1f4'}">${r.sp}</span>`:''}</div></div><div class="gain"><b class="num" style="color:${m.c}">+${r.vm}</b><span>višinskih m</span></div>`
     : `<div class="big">🌫️</div><div><div class="a">Megla</div><div class="s">Brez odgovora – počakaš, da se zjasni.</div></div><div class="gain"><b class="num">+0</b><span>višinskih m</span></div>`;
   $('ask').classList.add('hidden'); $('done').classList.remove('hidden');
   $('nextTxt').textContent=st.i===7?'Poglej rezultat':'Naprej';
