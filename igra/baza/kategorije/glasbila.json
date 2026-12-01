@@ -415,7 +415,7 @@
         "Tempo",
         "Takt",
         "Nota",
-        "Kitica",
+        "Kitica|verz",
         "Harmonija",
         "Ton",
         "Lestvica",
@@ -496,7 +496,7 @@
         "A cappella",
         "Falzet",
         "Metronom",
-        "Ključ|viličasti ključ",
+        "Ključ|viličasti ključ|glasbeni ključ",
         "Violinski ključ|g ključ",
         "Basovski ključ|f ključ",
         "Predznak",
@@ -508,7 +508,8 @@
         "Polovinka",
         "Četrtinka",
         "Osminka",
-        "Celinka"
+        "Celinka",
+        "Decibel|decibeli|db"
       ]
     },
     {

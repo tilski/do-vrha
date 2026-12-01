@@ -1355,7 +1355,7 @@
         "Rokavica|ena rokavica",
         "Dežnik|orjaški dežnik",
         "Kapa|kappa",
-        "Elastika za lase|gumica",
+        "Elastika za lase|gumica|čigumi",
         "Sponka",
         "Prstan|prstana|poročni prstan",
         "Uhan",
@@ -1381,7 +1381,9 @@
         "Živci|potrpljenje",
         "Avto na parkirišču|avto",
         "Pot|smer",
-        "Stava"
+        "Stava",
+        "Pogum",
+        "Zaupanje"
       ]
     }
   ]

@@ -2255,7 +2255,11 @@
         "Nujnost",
         "Gotovost",
         "Negotovost",
-        "Sigurnost"
+        "Sigurnost",
+        "Kompost",
+        "Most",
+        "Kost",
+        "Gost"
       ]
     },
     {
