@@ -622,6 +622,122 @@ function postaviNaslov(){ if(!naslov) return; const S=RT[RT.length-1]; const sum
   const camP=new THREE.Vector3(1.05,Y(MOB?3500:3150),MOB?-6.6:-5.6); const dir=sum.clone().sub(camP); dir.y=0; dir.normalize();
   const p=sum.clone().addScaledVector(dir,N_D); p.y=sum.y+N_Y; naslov.position.copy(p); naslov.lookAt(camP.x,p.y,camP.z);
   const dist=p.distanceTo(camP), visH=2*dist*Math.tan(THREE.MathUtils.degToRad(19)), visW=visH*innerWidth/innerHeight; const w=Math.min(visW*0.9,visH*1.15); naslov.scale.set(w,w,1); }
+/* ================= LIKI ================= */
+// 3D človeček (planinca na vrhu in lik na poti)
+function person(shirt,helmet,pants){ const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.75});
+  const skin=M(0xf1c7a3), sh=M(shirt), pt=M(pants), hm=new THREE.MeshStandardMaterial({color:helmet,roughness:.35,metalness:.1}), bt=M(0x4a3426);
+  const g=new THREE.Group(); const hips=new THREE.Group(); hips.position.y=0.92; g.add(hips);
+  const legs=[]; [-0.11,0.11].forEach(x=>{ const L=new THREE.Group(); L.position.set(x,0,0); const leg=new THREE.Mesh(new THREE.CapsuleGeometry(0.085,0.62,4,10),pt); leg.position.y=-0.43; const boot=new THREE.Mesh(new THREE.BoxGeometry(0.15,0.12,0.27),bt); boot.position.set(0,-0.86,0.05); L.add(leg,boot); hips.add(L); legs.push(L); });
+  const butt=new THREE.Mesh(new THREE.SphereGeometry(0.17,18,14),pt); butt.scale.set(1.25,0.85,0.85); butt.position.set(0,0.02,-0.08); hips.add(butt);
+  const up=new THREE.Group(); hips.add(up);
+  const torso=new THREE.Mesh(new THREE.CapsuleGeometry(0.17,0.4,6,14),sh); torso.position.y=0.36; torso.scale.set(1.12,1,0.8);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.12,20,16),skin); head.position.y=0.84;
+  const helm=new THREE.Mesh(new THREE.SphereGeometry(0.135,20,12,0,Math.PI*2,0,Math.PI/2),hm); helm.position.y=0.86;
+  const eyeM=M(0x222222); [-0.045,0.045].forEach(x=>{ const e=new THREE.Mesh(new THREE.SphereGeometry(0.016,8,6),eyeM); e.position.set(x,0.86,0.11); up.add(e); });
+  up.add(torso,head,helm);
+  const arms=[]; [-0.25,0.25].forEach(x=>{ const A=new THREE.Group(); A.position.set(x,0.58,0); const arm=new THREE.Mesh(new THREE.CapsuleGeometry(0.058,0.42,4,8),sh); arm.position.y=-0.25; const hand=new THREE.Mesh(new THREE.SphereGeometry(0.06,10,8),skin); hand.position.y=-0.52; A.add(arm,hand); up.add(A); arms.push(A); });
+  g.traverse(o=>{ if(o.isMesh){o.castShadow=true;o.receiveShadow=true;} });
+  return {g,hips,up,legs,arms,butt}; }
+// Skin = videz lika (barve oblačil). Za zdaj en sam; izbira skinov pride kasneje.
+const SKINI={ osnovni:{majica:0xe0312d,kapa:0x2f7fbf,hlace:0x2f3e4a} };
+// Lik na poti je povečan (1 m lika = 30 m terena), sicer bi bil na gori neviden. Mere spodaj so v »metrih lika«.
+const LIK_M=0.030;
+// Vsak rang ima svoj način premikanja: hz = koraki na sekundo, vrh = višina nad potjo za mehurček z ikono.
+const GIB={ polz:{hz:0.9,vrh:2.6}, poh:{hz:1.7,vrh:2.0}, plan:{hz:1.9,vrh:2.0}, tek:{hz:3.0,vrh:2.0}, alp:{hz:1.3,vrh:2.1}, koz:{hz:2.6,vrh:2.6}, heli:{hz:1,vrh:7.4} };
+let LIK=null;
+function gradiLik(sk){
+  const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.75},o||{}));
+  const root=new THREE.Group(); root.scale.setScalar(LIK_M);
+  const p=person(sk.majica,sk.kapa,sk.hlace); root.add(p.g);
+  // --- oprema (vidna glede na rang)
+  const nahrbtnik=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.44,0.2),M(0x4c5d38,{roughness:.8})); nahrbtnik.position.set(0,0.42,-0.2); p.up.add(nahrbtnik);
+  const kovina=M(0x9aa3aa,{metalness:.5,roughness:.4});
+  const palice=p.arms.map(A=>{ const s=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,1.1,6),kovina); s.position.set(0,-1.02,0.04); A.add(s); return s; });
+  const cepin=new THREE.Group(); { const ro=new THREE.Mesh(new THREE.CylinderGeometry(0.022,0.022,0.62,6),M(0x2b2f33)); ro.position.y=-0.75; const gl=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.06,0.36),kovina); gl.position.set(0,-1.04,0.06); cepin.add(ro,gl); p.arms[1].add(cepin); }
+  const vrv=new THREE.Mesh(new THREE.TorusGeometry(0.27,0.04,6,20),M(0xf2c230)); vrv.rotation.set(Math.PI/2,0.65,0); vrv.position.y=0.42; p.up.add(vrv);
+  // --- polž
+  const polz=new THREE.Group(); { const telo=new THREE.Mesh(new THREE.CapsuleGeometry(0.24,1.5,6,14),M(0xcfae86,{roughness:.5})); telo.rotation.x=Math.PI/2; telo.scale.set(1.25,1,0.7); telo.position.set(0,0.17,0.25);
+    const hisa=new THREE.Mesh(new THREE.SphereGeometry(0.72,20,16),M(0xa0562c,{roughness:.55})); hisa.scale.set(0.72,1,1); hisa.position.set(0,0.82,-0.15);
+    const crta=M(0x6b3518); [0.5,0.27].forEach((r,i)=>[-1,1].forEach(s=>{ const t=new THREE.Mesh(new THREE.TorusGeometry(r,0.05,6,26),crta); t.rotation.y=Math.PI/2; t.position.set(s*(0.4+i*0.08),0.82+i*0.06,-0.15-i*0.05); polz.add(t); }));
+    const oci=[-1,1].map(s=>{ const o=new THREE.Group(); o.position.set(s*0.1,0.3,1.08); const pec=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.03,0.42,6),telo.material); pec.position.y=0.21; const ok=new THREE.Mesh(new THREE.SphereGeometry(0.055,8,6),M(0x222222)); ok.position.y=0.44; o.add(pec,ok); o.rotation.set(0.35,0,s*0.3); polz.add(o); return o; });
+    polz.add(telo,hisa); polz.userData={telo,oci}; root.add(polz); }
+  // --- kozorog
+  const koz=new THREE.Group(); { const dl=M(0x8a6a48,{roughness:.9}), sv=M(0xcbb492,{roughness:.9}), rog=M(0x5a4a38,{roughness:.6});
+    const telo=new THREE.Mesh(new THREE.CapsuleGeometry(0.3,0.85,6,14),dl); telo.rotation.x=Math.PI/2; telo.position.y=1.0;
+    const vrat=new THREE.Mesh(new THREE.CapsuleGeometry(0.14,0.38,4,10),dl); vrat.position.set(0,1.28,0.62); vrat.rotation.x=0.65;
+    const glava=new THREE.Group(); glava.position.set(0,1.52,0.82);
+    const lob=new THREE.Mesh(new THREE.SphereGeometry(0.16,14,10),dl); lob.scale.set(0.95,1,1.5); lob.rotation.x=0.5;
+    const brada=new THREE.Mesh(new THREE.ConeGeometry(0.06,0.24,6),sv); brada.position.set(0,-0.22,0.16); brada.rotation.x=Math.PI;
+    const okK=M(0x111111); [-1,1].forEach(s=>{ const o=new THREE.Mesh(new THREE.SphereGeometry(0.025,6,5),okK); o.position.set(s*0.12,0.05,0.1); glava.add(o); });
+    [-1,1].forEach(s=>{ const g=new THREE.TorusGeometry(0.38,0.05,6,18,Math.PI*0.72); g.rotateZ(Math.PI*0.28); g.rotateY(Math.PI/2); g.translate(0,0,-0.38); const h=new THREE.Mesh(g,rog); h.position.set(s*0.07,0.1,0.05); h.rotation.z=s*0.16; glava.add(h); });
+    glava.add(lob,brada);
+    const rep=new THREE.Mesh(new THREE.ConeGeometry(0.06,0.18,6),sv); rep.position.set(0,1.18,-0.72); rep.rotation.x=-2.2;
+    const noge=[[-1,1],[1,1],[-1,-1],[1,-1]].map(([x,z])=>{ const L=new THREE.Group(); L.position.set(x*0.15,0.95,z*0.4); const n=new THREE.Mesh(new THREE.CapsuleGeometry(0.06,0.72,4,8),dl); n.position.y=-0.44; const k=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.08,0.13),M(0x2b2420)); k.position.y=-0.9; L.add(n,k); koz.add(L); return L; });
+    koz.add(telo,vrat,glava,rep); koz.userData={noge,glava}; root.add(koz); }
+  // --- helikopter GRS z vrvjo
+  const heli=new THREE.Group(); const nihalo=new THREE.Group(); { const rd=M(0xe0312d,{roughness:.45}), bel=M(0xf4f6f8,{roughness:.5}), tm=M(0x2b2f33,{roughness:.6}), st=M(0x1d3346,{roughness:.1,metalness:.3});
+    heli.position.y=6.2;
+    const trup=new THREE.Mesh(new THREE.SphereGeometry(0.9,22,16),rd); trup.scale.set(0.82,0.78,1.3);
+    const okno=new THREE.Mesh(new THREE.SphereGeometry(0.91,22,16,Math.PI*0.18,Math.PI*0.64,Math.PI*0.16,Math.PI*0.4),st); okno.scale.set(0.84,0.8,1.32);
+    const pas=new THREE.Mesh(new THREE.CylinderGeometry(0.75,0.75,0.16,24,1,true),bel); pas.rotation.x=Math.PI/2; pas.scale.set(1,1,1); pas.position.z=-0.55; pas.scale.set(0.82,1,0.78);
+    const rep=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.16,2.3,10),bel); rep.rotation.x=Math.PI/2; rep.position.set(0,0.2,-2.15);
+    const plav=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.6,0.38),rd); plav.position.set(0,0.48,-3.2);
+    const zRot=new THREE.Group(); zRot.position.set(0.1,0.42,-3.25); [0,1].forEach(i=>{ const b=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.62,0.08),tm); b.rotation.x=i*Math.PI/2; zRot.add(b); });
+    const jambor=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.09,0.3,8),tm); jambor.position.y=0.82;
+    const rotor=new THREE.Group(); rotor.position.y=0.98; [0,1].forEach(i=>{ const b=new THREE.Mesh(new THREE.BoxGeometry(4.6,0.035,0.2),tm); b.rotation.y=i*Math.PI/2; rotor.add(b); });
+    [-1,1].forEach(s=>{ const sm=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,2.1,6),tm); sm.rotation.x=Math.PI/2; sm.position.set(s*0.58,-0.95,0.05); heli.add(sm);
+      [-0.45,0.5].forEach(z=>{ const o=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.42,5),tm); o.position.set(s*0.48,-0.78,z); o.rotation.z=s*0.45; heli.add(o); }); });
+    heli.add(trup,okno,pas,rep,plav,zRot,jambor,rotor);
+    nihalo.position.y=-0.72; heli.add(nihalo);
+    const vrv=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,1,5),M(0xf2c230)); nihalo.add(vrv);
+    heli.userData={rotor,zRot,vrv}; root.add(heli); }
+  root.traverse(o=>{ if(o.isMesh){ o.castShadow=false; o.receiveShadow=false; } });
+  return {root,p,nahrbtnik,palice,cepin,vrv,polz,koz,heli,nihalo,nacin:null,ph:0,amp:0,yaw:null,pop:-1e9};
+}
+// zamenjaj način premikanja (ob vsakem odgovoru); lik ob menjavi »poskoči«
+function nastaviLik(id){
+  if(!LIK||!GIB[id]) return; const L=LIK; const novo=L.nacin!==id; L.nacin=id;
+  L.polz.visible=id==='polz'; L.koz.visible=id==='koz'; L.heli.visible=id==='heli';
+  L.nahrbtnik.visible=id==='plan'||id==='alp'||id==='poh'; L.nahrbtnik.scale.set(id==='poh'?0.8:1,id==='poh'?0.75:1.15,1);
+  L.palice.forEach(s=>s.visible=id==='plan'); L.cepin.visible=id==='alp'; L.vrv.visible=id==='alp';
+  const {p}=L; // postavi človečka na prevozno sredstvo
+  if(id==='heli'){ L.nihalo.add(p.g); p.g.position.set(0,-4.65,0); } else { L.root.add(p.g); p.g.position.set(0,id==='polz'?0.68:id==='koz'?0.38:0,id==='polz'?-0.12:id==='koz'?-0.08:0); }
+  if(novo) L.pop=performance.now();
+}
+const ponastavi=(p)=>{ p.legs.forEach(l=>l.rotation.set(0,0,0)); p.arms.forEach(a=>a.rotation.set(0,0,0)); p.up.rotation.set(0,0,0); p.hips.position.y=0.92; p.g.rotation.set(0,0,0); };
+// vsako sliko: postavi lik na pot, obrni ga v smer poti in animiraj (amp: 0 = stoji, 1 = polna hitrost)
+function posodobiLik(now,dt,poz,smer,premika){
+  const L=LIK; if(!L||!L.nacin) return; const g=GIB[L.nacin], p=L.p;
+  L.amp+=((premika?1:0)-L.amp)*Math.min(1,dt*(premika?5:3)); const a=L.amp;
+  L.ph+=dt*Math.PI*2*g.hz*Math.max(a,L.nacin==='heli'?1:0);
+  L.root.position.set(poz.x,poz.y-0.0052,poz.z);
+  const cy=Math.atan2(smer.x,smer.z); if(L.yaw===null) L.yaw=cy; let d=cy-L.yaw; d=Math.atan2(Math.sin(d),Math.cos(d)); L.yaw+=d*Math.min(1,dt*6); L.root.rotation.y=L.yaw;
+  { const t=(now-L.pop)/480; const s=t<1?0.45+0.55*(1+2.2*Math.pow(t-1,3)+1.2*Math.pow(t-1,2)):1; L.root.scale.setScalar(LIK_M*s); }
+  ponastavi(p); const s=Math.sin(L.ph), c=Math.cos(L.ph), dih=Math.sin(now/650)*0.02;
+  switch(L.nacin){
+    case 'poh': case 'plan': case 'tek': { const T=L.nacin==='tek', P=L.nacin==='plan';
+      const A=(T?0.95:P?0.55:0.45)*a; p.legs[0].rotation.x=s*A; p.legs[1].rotation.x=-s*A;
+      p.arms[0].rotation.x=-s*A*(T?1.1:P?0.9:0.7)-(T?0.5*a:0); p.arms[1].rotation.x=s*A*(T?1.1:P?0.9:0.7)-(T?0.5*a:0);
+      if(T) p.arms.forEach((x,i)=>x.rotation.z=(i?-1:1)*0.12*a);
+      p.hips.position.y=0.92+Math.abs(c)*(T?0.12:0.035)*a; p.up.rotation.x=(T?0.28:P?0.14:0.05)*a+dih; break; }
+    case 'alp': { // pleza: telo nagnjeno v breg, roke izmenično segajo navzgor
+      p.up.rotation.x=0.55*a+dih; p.arms[0].rotation.x=a*(-2.0+s*0.65); p.arms[1].rotation.x=a*(-2.0-s*0.65)-(1-a)*0.3;
+      p.legs[0].rotation.x=a*(-0.55-s*0.45); p.legs[1].rotation.x=a*(-0.55+s*0.45); p.hips.position.y=0.92-0.12*a+Math.abs(c)*0.05*a; break; }
+    case 'polz': { const T=L.polz.userData.telo; T.scale.y=1+0.07*s*a; L.polz.userData.oci.forEach((o,i)=>o.rotation.x=0.35+Math.sin(now/400+i*1.7)*0.18);
+      p.legs.forEach((l,i)=>{ l.rotation.x=-1.15; l.rotation.z=(i?1:-1)*0.45; }); p.arms.forEach((x,i)=>{ x.rotation.x=-0.5+Math.sin(now/500+i)*0.12; x.rotation.z=(i?1:-1)*0.5; }); p.up.rotation.x=-0.08+dih; break; }
+    case 'koz': { const N=L.koz.userData.noge, k=0.75*a;
+      N[0].rotation.x=s*k; N[1].rotation.x=Math.sin(L.ph+0.4)*k; N[2].rotation.x=-s*k; N[3].rotation.x=-Math.sin(L.ph+0.4)*k;
+      const sk=Math.abs(s)*0.22*a; L.koz.position.y=sk; L.koz.rotation.x=c*0.08*a; L.koz.userData.glava.rotation.x=Math.sin(now/900)*0.08*(1-a)-c*0.06*a;
+      p.g.position.y=0.38+sk*1.15; p.g.rotation.x=c*0.1*a;
+      p.legs.forEach((l,i)=>{ l.rotation.x=-0.45; l.rotation.z=(i?1:-1)*0.5; }); p.arms.forEach((x,i)=>{ x.rotation.x=-1.0-c*0.15*a; x.rotation.z=(i?-1:1)*0.15; }); p.up.rotation.x=0.2*a+dih; break; }
+    case 'heli': { const H=L.heli.userData; H.rotor.rotation.y+=dt*28; H.zRot.rotation.x+=dt*40;
+      L.heli.position.y=6.2+Math.sin(now/700)*0.12; L.heli.rotation.x=0.2*a; L.heli.rotation.z=Math.sin(now/1100)*0.04;
+      const dol=2.62; H.vrv.scale.y=dol; H.vrv.position.y=-dol/2; // vrv od trupa do rok
+      L.nihalo.rotation.x=-0.28*a+Math.sin(now/850)*0.06; L.nihalo.rotation.z=Math.sin(now/1000)*0.07;
+      p.arms.forEach((x,i)=>{ x.rotation.x=-Math.PI+0.05; x.rotation.z=(i?-1:1)*0.42; }); p.legs.forEach((l,i)=>l.rotation.x=Math.sin(now/600+i*2)*0.18+0.1); break; }
+  }
+}
+
 let pathCurve, tubeMain, tubeDone, tubeSegs=1600, climberMesh, ringMesh, clouds=[], KS=null, KR=null, flag=null;
 // barvna lestvica (sRGB 0..1)
 const PAL={meadow:[.50,.60,.33],forest:[.20,.30,.18],pine:[.28,.35,.22],grass:[.55,.55,.38],scree:[.74,.71,.65],rock:[.66,.64,.60],dark:[.45,.43,.41],snow:[.95,.97,.98]};
@@ -765,8 +881,8 @@ float bumpH(){ float r=rockMask(); return fb(vW*vec3(30.0,45.0,30.0))*aa(80.0)*(
   tubeDone.geometry.setDrawRange(0,0); scene.add(tubeMain,tubeDone);
 
   // --- planinec
-  climberMesh=new THREE.Mesh(new THREE.SphereGeometry(0.011,20,16),new THREE.MeshStandardMaterial({color:0xe0312d,emissive:0x7a0f0d,roughness:.4}));
-  scene.add(climberMesh);
+  climberMesh=new THREE.Group(); scene.add(climberMesh);
+  LIK=gradiLik(SKINI.osnovni); climberMesh.add(LIK.root); nastaviLik('poh');
   ringMesh=new THREE.Mesh(new THREE.RingGeometry(0.016,0.021,40),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,side:THREE.DoubleSide}));
   ringMesh.rotation.x=-Math.PI/2; scene.add(ringMesh);
 
@@ -811,20 +927,6 @@ float bumpH(){ float r=rockMask(); return fb(vW*vec3(30.0,45.0,30.0))*aa(80.0)*(
     const wm=new THREE.LineBasicMaterial({color:0x3e464d});
     [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>{ const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(a*0.45,2.05,b*0.45),new THREE.Vector3(a*4.2,0.05,b*4.2)]); KS.add(new THREE.Line(g,wm)); });
     // planinca
-    function person(shirt,helmet,pants){ const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.75});
-      const skin=M(0xf1c7a3), sh=M(shirt), pt=M(pants), hm=new THREE.MeshStandardMaterial({color:helmet,roughness:.35,metalness:.1}), bt=M(0x4a3426);
-      const g=new THREE.Group(); const hips=new THREE.Group(); hips.position.y=0.92; g.add(hips);
-      const legs=[]; [-0.11,0.11].forEach(x=>{ const L=new THREE.Group(); L.position.set(x,0,0); const leg=new THREE.Mesh(new THREE.CapsuleGeometry(0.085,0.62,4,10),pt); leg.position.y=-0.43; const boot=new THREE.Mesh(new THREE.BoxGeometry(0.15,0.12,0.27),bt); boot.position.set(0,-0.86,0.05); L.add(leg,boot); hips.add(L); legs.push(L); });
-      const butt=new THREE.Mesh(new THREE.SphereGeometry(0.17,18,14),pt); butt.scale.set(1.25,0.85,0.85); butt.position.set(0,0.02,-0.08); hips.add(butt);
-      const up=new THREE.Group(); hips.add(up);
-      const torso=new THREE.Mesh(new THREE.CapsuleGeometry(0.17,0.4,6,14),sh); torso.position.y=0.36; torso.scale.set(1.12,1,0.8);
-      const head=new THREE.Mesh(new THREE.SphereGeometry(0.12,20,16),skin); head.position.y=0.84;
-      const helm=new THREE.Mesh(new THREE.SphereGeometry(0.135,20,12,0,Math.PI*2,0,Math.PI/2),hm); helm.position.y=0.86;
-      const eyeM=M(0x222222); [-0.045,0.045].forEach(x=>{ const e=new THREE.Mesh(new THREE.SphereGeometry(0.016,8,6),eyeM); e.position.set(x,0.86,0.11); up.add(e); });
-      up.add(torso,head,helm);
-      const arms=[]; [-0.25,0.25].forEach(x=>{ const A=new THREE.Group(); A.position.set(x,0.58,0); const arm=new THREE.Mesh(new THREE.CapsuleGeometry(0.058,0.42,4,8),sh); arm.position.y=-0.25; const hand=new THREE.Mesh(new THREE.SphereGeometry(0.06,10,8),skin); hand.position.y=-0.52; A.add(arm,hand); up.add(A); arms.push(A); });
-      g.traverse(o=>{ if(o.isMesh){o.castShadow=true;o.receiveShadow=true;} });
-      return {g,hips,up,legs,arms,butt}; }
     const hero=person(0xe0312d,0x2f7fbf,0x2f3e4a); const pack=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.44,0.2),new THREE.MeshStandardMaterial({color:0x4c5d38,roughness:.8})); pack.position.set(0,0.42,-0.2); pack.castShadow=true; hero.up.add(pack);
     const mentor=person(0xf2d335,0xf4f6f8,0x26323b);
     const stick=new THREE.Mesh(new THREE.CylinderGeometry(0.032,0.042,1.1,10),new THREE.MeshStandardMaterial({color:0x8a5a2b,roughness:.85})); stick.position.y=-1.05; stick.castShadow=true;
@@ -890,8 +992,8 @@ function clearSight(p,t){ // dvigni kamero, dokler pogled na cilj ni prost
 function followGoal(u){
   const p=climberPos(u,new THREE.Vector3()), a=climberPos(Math.min(1,u+0.04),new THREE.Vector3()), b=climberPos(Math.max(0,u-0.04),new THREE.Vector3());
   let dx=a.x-b.x, dz=a.z-b.z; let l=Math.hypot(dx,dz)||1; dx=dx/l*0.5; dz=dz/l*0.5+0.5; l=Math.hypot(dx,dz)||1; dx/=l; dz/=l; // smer poti + splošna smer proti jugu
-  const k=MOB?1.3:1.0;
-  const tgt=p.clone().lerp(a,0.25);
+  const k=(MOB?1.3:1.0)*0.5; // blizu, da se vidi, kako se lik premika
+  const tgt=p.clone().lerp(a,0.25); tgt.y+=0.03;
   const pos=new THREE.Vector3(p.x-dx*1.45*k+dz*0.55*k, p.y+0.70*k, p.z-dz*1.45*k-dx*0.55*k);
   cam.gTgt.copy(tgt); cam.gPos.copy(clearSight(pos,tgt));
 }
@@ -910,7 +1012,7 @@ function loop(now){
     if(senceSe>0||viewMode==='krst'){ renderer.shadowMap.needsUpdate=true; if(senceSe>0) senceSe--; }
     const f=Math.min(1,(now-animT0)/animDur); curU=lerp(animFrom,tgtU,easeIO(f));
     const p=climberPos(curU,tmpV.clone());
-    climberMesh.position.copy(p).add(new THREE.Vector3(0,0.006,0));
+    posodobiLik(now,dt,p,pathCurve.getTangentAt(Math.max(0,Math.min(1,curU))),f<1&&tgtU>animFrom+1e-6);
     ringMesh.position.copy(p).add(new THREE.Vector3(0,0.0015,0));
     const pulse=1+0.35*Math.sin(now/260); ringMesh.scale.setScalar(pulse); ringMesh.material.opacity=0.9-0.4*(pulse-0.65);
     tubeDone.geometry.setDrawRange(0,Math.floor(curU*tubeSegs)*8*6);
@@ -931,7 +1033,7 @@ function loop(now){
     const ziv=doma||f<1||premik>1e-10||viewMode==='krst'||viewMode==='follow'||narisiSe>0||(naslov&&Math.abs(naslov.material.opacity-((viewMode==='intro'&&!$('home').classList.contains('out'))?1:0))>0.01);
     const zdaj=performance.now();
     if(true){ zadnjiRender=zdaj; renderer.render(scene,camera); projectLabels(); zadnjaPoz.copy(camera.position); zadnjiCilj.copy(cam.tgt); if(narisiSe>0) narisiSe--; }
-    if(!climberEl.classList.contains('hidden')){ tmpV.copy(climberMesh.position); tmpV.y+=0.008; tmpV.project(camera); climberEl.style.left=((tmpV.x+1)/2*innerWidth)+'px'; climberEl.style.top=((1-tmpV.y)/2*innerHeight)+'px'; climberEl.style.opacity=tmpV.z<1?1:0; }
+    if(!climberEl.classList.contains('hidden')){ tmpV.copy(LIK.root.position); tmpV.y+=GIB[LIK.nacin].vrh*LIK_M; tmpV.project(camera); climberEl.style.left=((tmpV.x+1)/2*innerWidth)+'px'; climberEl.style.top=((1-tmpV.y)/2*innerHeight)+'px'; climberEl.style.opacity=tmpV.z<1?1:0; }
   }
   requestAnimationFrame(loop);
 }
@@ -1160,6 +1262,7 @@ function startGame(){
   if(st.done){ return showEnd(); }
   hide('home'); hide('intro'); $('alti').classList.remove('hide'); climberEl.classList.remove('hidden');
   viewMode='follow'; if(ok){ curU=animFrom=tgtU=vmToU(st.vm); }
+  { const z=[...st.res].reverse().find(r=>r&&r.mode), m=MODES.find(x=>x.id===(z?z.mode:'poh')); $('climberIc').textContent=m.e; nastaviLik(m.id); }
   setAlt(st.vm,placeName(st.vm)); markWaypoints(st.vm);
   setTimeout(()=>{ show('qp'); showQ(); },550);
 }
@@ -1250,7 +1353,7 @@ function finish(it,sp){
   setTimeout(()=>$('nextBtn').focus(),60);
   const dot=$('dots').children[st.i]; dot.style.background=m?m.c:'#9aa7b1';
   // move
-  if(m){ $('climberIc').textContent=m.e; climberEl.classList.remove('pop'); void climberEl.offsetWidth; climberEl.classList.add('pop'); }
+  if(m){ $('climberIc').textContent=m.e; nastaviLik(m.id); climberEl.classList.remove('pop'); void climberEl.offsetWidth; climberEl.classList.add('pop'); }
   if(ok){ setClimb(vmToU(st.vm), r.vm?1.4+Math.min(1.4,r.vm/200):0.3); }
   setTimeout(()=>{ setAlt(st.vm,placeName(st.vm)); markWaypoints(st.vm); },250);
   if(r.vm){ const f=document.createElement('div'); f.className='float num disp'; f.textContent=`+${r.vm} m`; const rect=climberEl.getBoundingClientRect(); f.style.left=(rect.left+rect.width/2||innerWidth/2)+'px'; f.style.top=(rect.top||innerHeight/3)+'px'; document.body.appendChild(f); setTimeout(()=>f.remove(),1900); }
@@ -1355,7 +1458,7 @@ async function showEnd(){
   hide('home'); hide('intro'); hide('qp'); $('alti').classList.remove('hide'); climberEl.classList.remove('hidden');
   const vm=Math.round(st.vm); const top=vm>=GAIN;
   if(ok){ curU=animFrom=tgtU=vmToU(vm); viewMode=top?'summit':'all'; }
-  const lastM=[...st.res].reverse().find(r=>r&&r.mode); if(lastM) $('climberIc').textContent=MODES.find(m=>m.id===lastM.mode).e;
+  const lastM=[...st.res].reverse().find(r=>r&&r.mode); if(lastM){ $('climberIc').textContent=MODES.find(m=>m.id===lastM.mode).e; nastaviLik(lastM.mode); }
   setAlt(vm,placeName(vm)); markWaypoints(vm);
   $('eEmoji').textContent=top?'🏔️':'⛺';
   { const pn=placeName(vm); $('eTitle').textContent=top?'Na vrhu Triglava!':(pn.startsWith('pod: ')?`Obstal si ${pn.replace(': ',' ')}`:`Prišel si do: ${pn}`); }
