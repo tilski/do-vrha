@@ -593,8 +593,24 @@ function placeName(vm){ let p=WP[0]; for(const w of WP){ if(w.vmAt<=vm+0.5) p=w;
 const canvas=document.getElementById('gl');
 let renderer,scene,camera,ok=true;
 const EX=1.08, Y=e=>e/1000*EX;
-try{ renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance',logarithmicDepthBuffer:true}); /* riše se vsako sliko – iOS ob izpuščenih slikah pokaže smeti */ }catch(e){ok=false;}
+try{ renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance',logarithmicDepthBuffer:innerWidth>=760}); /* riše se vsako sliko – iOS ob izpuščenih slikah pokaže smeti */ }catch(e){ok=false;}
 const MOB=innerWidth<760;
+// Samodejna kakovost: 0 = polna, 1 = nižja ločljivost, 2 = še brez senc. Zapomni si jo za naslednji obisk.
+let kakovost=0; try{ kakovost=Math.min(2,+localStorage.getItem('dovrha-kakovost')||0); }catch(e){}
+const razmerjeSlike=()=>kakovost>=1?1:(MOB?1.5:2);
+let senceSe=20; /* koliko slik še posodobi sence (prizor se ob zagonu še gradi) */
+const meritev={t:[],krog:0};
+function preveriHitrost(dt){
+  if(!MOB||kakovost>=2||meritev.krog>=2||document.hidden||viewMode==='krst') { meritev.t.length=0; return; }
+  if(dt<=0||dt>=0.05){ return; } // preskoki (zavihek v ozadju, nalaganje) ne štejejo
+  meritev.t.push(dt); if(meritev.t.length<120) return;
+  const urejeno=meritev.t.slice().sort((a,b)=>a-b), fps=1/urejeno[urejeno.length>>1]; meritev.t.length=0; meritev.krog++;
+  const nova=fps<26?2:fps<45?Math.max(kakovost,1):kakovost;
+  if(nova>kakovost){ kakovost=Math.min(2,nova); try{ localStorage.setItem('dovrha-kakovost',kakovost); }catch(e){}
+    renderer.setPixelRatio(Math.min(devicePixelRatio,razmerjeSlike())); renderer.setSize(innerWidth,innerHeight);
+    if(kakovost>=2&&renderer.shadowMap.enabled){ renderer.shadowMap.enabled=false; scene.traverse(o=>{ if(o.material) [].concat(o.material).forEach(m=>m.needsUpdate=true); }); }
+    narisiSe=3; console.log('kakovost',kakovost,'fps',Math.round(fps)); }
+}
 let naslov=null, narisiSe=5; /* narisiSe: koliko slik še narisati, tudi če se nič ne premika */ const N_D=1.6, N_Y=innerWidth<760?0.04:0.02;
 // naslov postavi za vrh, gledano iz začetnega pogleda kamere; velikost glede na širino zaslona
 function postaviNaslov(){ if(!naslov) return; const S=RT[RT.length-1]; const sum=new THREE.Vector3(S.x,Y(S.h),S.z);
@@ -617,9 +633,10 @@ function terrainColor(h,slope,x,z,o){
   const k=0.95+v*0.14; o[0]*=k;o[1]*=k;o[2]*=k; return o;
 }
 if(ok){
-  renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.5:2)); /* telefon: nižja ločljivost = manj zatikanja */
+  renderer.setPixelRatio(Math.min(devicePixelRatio,razmerjeSlike())); /* telefon: nižja ločljivost = manj zatikanja */
   renderer.setSize(innerWidth,innerHeight);
-  renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled=kakovost<2; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate=false; /* gora se ne premika: sence izračunaj nekajkrat ob nalaganju, ne vsako sliko */
   renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
   scene=new THREE.Scene();
   scene.fog=new THREE.FogExp2(0xdfe8ef,0.042);
@@ -744,7 +761,7 @@ float bumpH(){ float r=rockMask(); return fb(vW*vec3(30.0,45.0,30.0))*aa(80.0)*(
 
   // --- planinec
   climberMesh=new THREE.Mesh(new THREE.SphereGeometry(0.011,20,16),new THREE.MeshStandardMaterial({color:0xe0312d,emissive:0x7a0f0d,roughness:.4}));
-  climberMesh.castShadow=true; scene.add(climberMesh);
+  scene.add(climberMesh);
   ringMesh=new THREE.Mesh(new THREE.RingGeometry(0.016,0.021,40),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,side:THREE.DoubleSide}));
   ringMesh.rotation.x=-Math.PI/2; scene.add(ringMesh);
 
@@ -882,8 +899,10 @@ function summitGoal(t){ const se=climberPos(1,new THREE.Vector3()); const az=2.2
 const easeIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 let last=performance.now(), camInit=false, vOff=0; const zadnjaPoz=new THREE.Vector3(1e9,0,0), zadnjiCilj=new THREE.Vector3(); let zadnjiRender=0;
 function loop(now){
-  const dt=Math.min(0.05,(now-last)/1000); last=now;
+  const dtRaw=(now-last)/1000, dt=Math.min(0.05,dtRaw); last=now;
   if(ok){
+    preveriHitrost(dtRaw);
+    if(senceSe>0||viewMode==='krst'){ renderer.shadowMap.needsUpdate=true; if(senceSe>0) senceSe--; }
     const f=Math.min(1,(now-animT0)/animDur); curU=lerp(animFrom,tgtU,easeIO(f));
     const p=climberPos(curU,tmpV.clone());
     climberMesh.position.copy(p).add(new THREE.Vector3(0,0.006,0));
@@ -1257,7 +1276,7 @@ function krst(){
     const {hero,mentor,kl}=KR; hero.g.visible=mentor.g.visible=true; kl.visible=true;
     const hidden=[climberMesh,ringMesh,tubeMain,tubeDone]; hidden.forEach(o=>o.visible=false);
     $('labels').style.display='none'; climberEl.style.display='none'; $('alti').classList.add('hide');
-    const prevMode=viewMode; viewMode='krst'; camera.near=0.0002; camera.updateProjectionMatrix();
+    const prevMode=viewMode; viewMode='krst'; camera.near=MOB?0.002:0.0002; camera.updateProjectionMatrix();
     const startPos=camera.position.clone(), startTgt=cam.tgt.clone();
     // postavitev (metri, lokalno v KS)
     const HIP=new THREE.Vector3(1.02,0,0);            // kje stoji planinec pred vrati
@@ -1275,7 +1294,7 @@ function krst(){
     const tmp=new THREE.Vector3();
     const toScreen=(v)=>{ tmp.copy(v); KS.localToWorld(tmp); tmp.project(camera); return [(tmp.x+1)/2*innerWidth,(1-tmp.y)/2*innerHeight]; };
     const cleanup=()=>{ cancelAnimationFrame(raf); removeEventListener('keydown',key); hero.g.visible=mentor.g.visible=false; kl.visible=false; hidden.forEach(o=>o.visible=true);
-      $('labels').style.display=''; climberEl.style.display=''; $('alti').classList.remove('hide'); camera.near=0.01; camera.updateProjectionMatrix(); viewMode=prevMode==='krst'?'summit':prevMode; camInit=false; };
+      $('labels').style.display=''; climberEl.style.display=''; $('alti').classList.remove('hide'); camera.near=0.01; camera.updateProjectionMatrix(); viewMode=prevMode==='krst'?'summit':prevMode; camInit=false; senceSe=2; };
     const done=()=>{ if(finished) return; finished=true; K.classList.remove('on'); setTimeout(()=>{ cleanup(); K.classList.add('hidden'); res(); },450); };
     const key=e=>{ if(e.key==='Enter'&&ban.style.opacity==='1'){ e.preventDefault(); done(); } };
     addEventListener('keydown',key); $('kDone').onclick=done; $('krstSkip').onclick=done;
