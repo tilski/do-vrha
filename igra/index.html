@@ -992,7 +992,7 @@ function clearSight(p,t){ // dvigni kamero, dokler pogled na cilj ni prost
 function followGoal(u){
   const p=climberPos(u,new THREE.Vector3()), a=climberPos(Math.min(1,u+0.04),new THREE.Vector3()), b=climberPos(Math.max(0,u-0.04),new THREE.Vector3());
   let dx=a.x-b.x, dz=a.z-b.z; let l=Math.hypot(dx,dz)||1; dx=dx/l*0.5; dz=dz/l*0.5+0.5; l=Math.hypot(dx,dz)||1; dx/=l; dz/=l; // smer poti + splošna smer proti jugu
-  const k=(MOB?1.3:1.0)*0.5; // blizu, da se vidi, kako se lik premika
+  const k=(MOB?1.3:1.0)*0.7; // dovolj blizu, da se vidi, kako se lik premika
   const tgt=p.clone().lerp(a,0.25); tgt.y+=0.03;
   const pos=new THREE.Vector3(p.x-dx*1.45*k+dz*0.55*k, p.y+0.70*k, p.z-dz*1.45*k-dx*0.55*k);
   cam.gTgt.copy(tgt); cam.gPos.copy(clearSight(pos,tgt));
