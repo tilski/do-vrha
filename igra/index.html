@@ -1117,12 +1117,17 @@ function pickCats(date,cats){
 // Od NOVO naprej: vprašanje se ne ponovi prej kot v 100 dneh (ko zmanjka svežih, vzame najdlje neuporabljena),
 // največ 1 vprašanje iz iste kategorije na dan, 4 o Sloveniji + 4 o svetu. Dnevi pred NOVO ostanejo, kot so bili.
 const NOVO='2026-11-25';
+// Od NOVO2 naprej šteje tudi vprašanja z dni pred NOVO (od začetka igre), da se ne ponovijo prezgodaj.
+// Dnevi pred NOVO2 ostanejo, kot so bili.
+const ZACETEK='2026-11-13', NOVO2='2026-12-02';
 function pickDay(date,cats){
   if(date<NOVO) return pickCats(date,cats);
   const d0=Date.parse(NOVO), dn=Math.round((Date.parse(date)-d0)/864e5);
   const zadnjic=new Map(); let out=[];
   for(let i=0;i<=dn;i++){
     const d=new Date(d0+i*864e5).toISOString().slice(0,10);
+    if(d===NOVO2) for(let t=Date.parse(ZACETEK);t<d0;t+=864e5){ const i0=Math.round((t-d0)/864e5);
+      for(const c of pickCats(new Date(t).toISOString().slice(0,10),cats)) if(!zadnjic.has(c.id)||zadnjic.get(c.id)<i0) zadnjic.set(c.id,i0); }
     const r=rng(hash('dovrha-'+d)); const a=cats.slice();
     for(let x=a.length-1;x>0;x--){const j=Math.floor(r()*(x+1));[a[x],a[j]]=[a[j],a[x]];}
     const svezi=[],rezerva=[];
