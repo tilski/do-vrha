@@ -403,7 +403,7 @@ body.zacetek .alti,body.okno .alti{opacity:0;pointer-events:none}
   <div class="kicker">DNEVNA IGRA · 8 VPRAŠANJ</div>
   <h1 class="disp">Do vrha<em>?</em></h1>
   <div class="route"><span>Aljažev dom</span><span class="dash"></span><span>Triglav</span></div>
-  <p class="lead">Vsak dan 8 vprašanj – 4 o Sloveniji in 4 o svetu – za vsako en odgovor. Bolj kot je tvoj odgovor <b>redek</b>, hitreje se vzpenjaš čez Prag in Kredarico na vrh.</p>
+  <p class="lead">Vsak dan 8 vprašanj – 4 o Sloveniji in 4 o svetu – za vsako en odgovor. Bolj kot je tvoj odgovor <b>redek</b> med igralci, hitreje se vzpenjaš čez Prag in Kredarico na vrh.</p>
   <svg class="profile" id="prof" viewBox="0 0 400 92" preserveAspectRatio="none"></svg>
   <div class="modes" id="modes"></div>
   <div class="scale"><span>pogost</span><i></i><span>redek odgovor</span></div>
@@ -411,7 +411,9 @@ body.zacetek .alti,body.okno .alti{opacity:0;pointer-events:none}
     <summary>Pravila</summary>
     <ul>
       <li><b>25s</b><span>za vsako kategorijo; čas začne teči 5 sekund po tem, ko vidiš vprašanje. Enter pošlje.</span></li>
-      <li><b>%</b><span>vsak odgovor ima vnaprej določeno vrednost glede na to, koliko ljudi bi ga dalo – za vse igralce enako, ne glede na to, kdaj igraš.</span></li>
+      <li><b>%</b><span>metri so odvisni od tega, koliko igralcev je pred tabo dalo isti odgovor. Dokler je igralcev malo, šteje ocena redkosti.</span></li>
+      <li><b>🚁</b><span>največ 2 helikopterja na igro – vsak naslednji zelo redek odgovor šteje kot kozorog.</span></li>
+      <li><b>🥇</b><span>če si prvi danes s takim odgovorom, dobiš značko (brez dodatnih metrov).</span></li>
       <li><b>↻</b><span>če odgovora ni na seznamu, poskusi znova, dokler teče čas.</span></li>
       <li><b>⚡</b><span>hitreje ko odgovoriš, več metrov (do ×1,2); počasen odgovor jih da manj.</span></li>
       <li><b>🌫️</b><span>brez odgovora: megla, ostaneš na mestu.</span></li>
@@ -1206,10 +1208,16 @@ function stevec(n){const m=n%100;
   if(m===3||m===4) return `so se vzpenjali že ${n} planinci`;
   return `se je vzpenjalo že ${n} planincev`;}
 async function loadToday(){ if(!sb) return; const rows=await vse(()=>sb.from('igre').select('uid,vm,odgovori,koncano').eq('datum',TODAY)); plays=rows.map(p=>({uid:p.uid,vm:p.vm,answers:p.odgovori||{},done:p.koncano})); }
-// Redkost odgovora je določena vnaprej in je enaka za vse igralce (ni odvisna od tega, kdo je igral prej):
-// it.d = ocena AI (tabela redkost), sicer ocena iz vrstnega reda na seznamu, a nikoli pod PRIOR_MIN.
-const PRIOR_MIN=0.012, OCENA_MIN=0.003;
-function shareFor(cat,it){ return it.d?Math.max(it.d,OCENA_MIN):Math.max(it.base,PRIOR_MIN); }
+// Delež igralcev z istim odgovorom, zmešan z začetno oceno: (c + K·ocena)/(t + K).
+// Zgodaj v dnevu šteje predvsem ocena, z več igralci odločajo pravi odgovori (simulacija 2. 12. 2026: K=15).
+// Ocena = ocena AI (tabela redkost), pretvorjena s KAL v dejanski delež – igralci namenoma iščejo redke odgovore,
+// zato je odgovor, ki ga AI oceni na 0,1 %, v resnici pri ~0,7 % igralcev (izmerjeno 1.–2. 12. 2026).
+// Brez ocene AI: ocena iz vrstnega reda na seznamu, a nikoli pod PRIOR_MIN.
+const PRIOR_MIN=0.012, K_IGR=15, MAX_HELI=2;
+const KAL=[[0.15,0.097],[0.08,0.056],[0.04,0.036],[0.01,0.025],[0.003,0.023],[0.0015,0.016],[0,0.0073]];
+const ocenaFor=it=>it.d?KAL.find(([od])=>it.d>=od)[1]:Math.max(it.base,PRIOR_MIN);
+function steviloFor(cat,it){ let c=0,t=0; for(const p of plays){ if(p.uid===myId) continue; const a=p.answers&&p.answers[cat.id]; if(a!==undefined){t++; if(a===it.canon)c++;} } return {c,t}; }
+function shareFor(cat,it){ const {c,t}=steviloFor(cat,it); return (c+K_IGR*ocenaFor(it))/(t+K_IGR); }
 let chain=Promise.resolve();
 let brezPodrobnosti=false; // če stolpec podrobnosti v bazi še ne obstaja
 function save(){ if(!sb||!myId) return; const payload={datum:TODAY,uid:myId,vm:Math.round(st.vm),odgovori:Object.fromEntries(st.res.filter(r=>r&&r.ans).map(r=>[r.cat,r.ans])),koncano:!!st.done,posodobljeno:new Date().toISOString()};
@@ -1277,7 +1285,7 @@ function startGame(){
   setTimeout(()=>{ show('qp'); showQ(); },550);
 }
 function showQ(){
-  const c=DAY[st.i];
+  const c=DAY[st.i]; loadToday().catch(()=>{}); // sveži odgovori drugih igralcev za izračun redkosti
   $('qChip').textContent=c.s?'SVET':'SLOVENIJA'; [...$('dots').children].forEach((d,i)=>{ d.className=i===st.i?'cur':''; const r=st.res[i]; d.style.background=r? (r.mode?MODES.find(m=>m.id===r.mode).c:'#9aa7b1'):''; });
   $('ask').classList.remove('hidden'); $('done').classList.add('hidden');
   const b=$('qBody'); b.classList.remove('slide'); void b.offsetWidth; b.classList.add('slide');
@@ -1354,11 +1362,14 @@ function finish(it,sp){
   answered=true; clearInterval(timer);
   const c=DAY[st.i]; let r;
   if(!it) r={cat:c.id,ans:null,vm:0,mode:null,share:0,sp:''};
-  else { const share=shareFor(c,it), vm=Math.max(1,Math.round(gainFor(share)*sp.m)), m=modeFor(vm); r={cat:c.id,ans:it.canon,vm,mode:m.id,share,sp:sp.l}; }
+  else { const share=shareFor(c,it); let vm=Math.max(1,Math.round(gainFor(share)*sp.m)), m=modeFor(vm), omejeno=false;
+    // največ MAX_HELI helikopterjev na igro – vsak naslednji šteje kot kozorog (zgornja meja kozoroga)
+    if(m.id==='heli'&&st.res.filter((x,i)=>i!==st.i&&x&&x.mode==='heli').length>=MAX_HELI){ m=MODES.find(x=>x.id==='koz'); vm=m.hi; omejeno=true; }
+    r={cat:c.id,ans:it.canon,vm,mode:m.id,share,sp:sp.l,prvi:steviloFor(c,it).c===0,omejeno}; }
   st.res[st.i]=r; const before=st.vm; st.vm+=r.vm; persist(); save();
   const m=r.mode&&MODES.find(x=>x.id===r.mode);
   $('res').innerHTML = m
-    ? `<div class="big" style="box-shadow:0 0 0 3px ${m.c} inset, 0 8px 18px -8px rgba(0,0,0,.3)">${m.e}</div><div><div class="a">${esc(r.ans)}</div><div class="s">${pct(r.share)} ljudi · <b style="color:${m.c}">${m.name}</b>${r.sp?`<span class="tag" style="background:${sp.m>1?'#fff3c4':'#eef1f4'}">${r.sp}</span>`:''}</div></div><div class="gain"><b class="num" style="color:${m.c}">+${r.vm}</b><span>višinskih m</span></div>`
+    ? `<div class="big" style="box-shadow:0 0 0 3px ${m.c} inset, 0 8px 18px -8px rgba(0,0,0,.3)">${m.e}</div><div><div class="a">${esc(r.ans)}</div><div class="s">${pct(r.share)} igralcev · <b style="color:${m.c}">${m.name}</b>${r.sp?`<span class="tag" style="background:${sp.m>1?'#fff3c4':'#eef1f4'}">${r.sp}</span>`:''}${r.prvi?'<span class="tag" style="background:#ffe9a8">🥇 Prvi danes!</span>':''}${r.omejeno?`<span class="tag" style="background:#fde2e1">največ ${MAX_HELI} 🚁</span>`:''}</div></div><div class="gain"><b class="num" style="color:${m.c}">+${r.vm}</b><span>višinskih m</span></div>`
     : `<div class="big">🌫️</div><div><div class="a">Megla</div><div class="s">Brez odgovora – počakaš, da se zjasni.</div></div><div class="gain"><b class="num">+0</b><span>višinskih m</span></div>`;
   $('ask').classList.add('hidden'); $('done').classList.remove('hidden');
   $('nextTxt').textContent=st.i===7?'Poglej rezultat':'Naprej';
