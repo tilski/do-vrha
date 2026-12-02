@@ -1292,14 +1292,14 @@
       "namig": "Npr. vrtec, gimnazija, doktorat",
       "slovenija": false,
       "odgovori": [
-        "Vrtec",
+        "Vrtec|predšolska|predšolska vzgoja",
         "Osnovna šola",
-        "Srednja šola",
+        "Srednja šola|5. stopnja|peta stopnja",
         "Gimnazija",
         "Fakulteta",
         "Univerza|university",
         "Magisterij|magistrski študij|druga stopnja",
-        "Doktorat|doktorski študij|tretja stopnja",
+        "Doktorat|doktorski študij|tretja stopnja|8. stopnja|8. bolonjska stopnja",
         "Jaslice",
         "Strokovna šola|srednja strokovna šola",
         "Poklicna šola|srednja poklicna šola",
@@ -1347,7 +1347,8 @@
         "Bachelor|diplomant",
         "Master",
         "PhD",
-        "MBA"
+        "MBA",
+        "Inženir|inženirka|inženirski naziv"
       ]
     },
     {
