@@ -1595,7 +1595,7 @@ $('brandBtn').addEventListener('click',domov);
 $('brandBtn').addEventListener('keydown',e=>{ if(e.key==='Enter') domov(); });
 $('profX').addEventListener('click',()=>{ hide('profp'); if(st.done&&$('home').classList.contains('out')) show('endp'); });
 // Žaljivi vzdevki in imena skupin – isti seznam kot vzdevek_dovoljen() v supabase/vzdevki.sql (strežnik je merodajen).
-const ZAL_DEL=/(porn|sperm|kurac|kurc|pizd|picka|pick[aeu]|jeb[aeiou]|fuck|niger|niga|nigr|cigan|peder|buzer|kurb|drolj|hitler|nazi|pedofil|penis|vagin|seks|sex|retard|debil|kreten|cock|pusy|dildo|vibrator|kondom|fafa|kuzl|prasic)/, ZAL_BES=/(^| )(gej|gay|fuk|fag|cum|kys|anal|sranje|drek|rit|joski|tits)( |$)/;
+const ZAL_DEL=/(porn|sperm|kurac|kurc|pizd|picka|pick[aeu]|jeb[aeiou]|fuck|niger|niga|nigr|cigan|peder|buzer|kurb|drolj|hitler|nazi|pedofil|penis|vagin|seks|sex|retard|debil|kreten|cock|pusy|dildo|vibrator|kondom|fafa|kuzl|prasic|spreminator|rakij)/, ZAL_BES=/(^| )(gej|gay|fuk|fag|cum|kys|anal|sranje|drek|rit|joski|tits)( |$)/;
 function zaljivo(v){ if(!v) return false; const A='čšžćđáàäéèëíìóòöúùü013457@$!|', B='cszcdaaaeeeiiooouuuoieastasii';
   const s=[...v.toLowerCase()].map(c=>{const i=A.indexOf(c);return i<0?c:B[i];}).join('').replace(/[^a-z]+/g,' ').replace(/([a-z])\1+/g,'$1');
   return ZAL_DEL.test(s.replace(/ /g,'').replace(/([a-z])\1+/g,'$1'))||ZAL_BES.test(s); }
