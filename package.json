@@ -40,7 +40,8 @@
     "ai-odgovori": "node scripts/ai-odgovori.js",
     "redkost": "node scripts/redkost.js",
     "test:ai": "node scripts/test-ai.mjs",
-    "test:iskanje": "node scripts/test-iskanje.js"
+    "test:iskanje": "node scripts/test-iskanje.js",
+    "statistika": "node scripts/statistika.js"
   },
   "private": true
 }
