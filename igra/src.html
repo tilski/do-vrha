@@ -1594,8 +1594,14 @@ function domov(){ if(!$('qp').classList.contains('out')&&!st.done) return;
 $('brandBtn').addEventListener('click',domov);
 $('brandBtn').addEventListener('keydown',e=>{ if(e.key==='Enter') domov(); });
 $('profX').addEventListener('click',()=>{ hide('profp'); if(st.done&&$('home').classList.contains('out')) show('endp'); });
-async function shraniProfil(p){ const {error}=await sb.from('profili').upsert({uid:myId,vzdevek:p.vzdevek,anonimen:p.anonimen});
-  if(error){ if(error.code==='23505') throw new Error('Ta vzdevek je že zaseden – izberi drugega.'); if(error.code==='23514') throw new Error('Vzdevek mora imeti 2–20 znakov (brez < > " / \\).'); throw new Error(error.message); }
+// Žaljivi vzdevki in imena skupin – isti seznam kot vzdevek_dovoljen() v supabase/vzdevki.sql (strežnik je merodajen).
+const ZAL_DEL=/(porn|sperm|kurac|kurc|pizd|picka|pick[aeu]|jeb[aeiou]|fuck|niger|niga|nigr|cigan|peder|buzer|kurb|drolj|hitler|nazi|pedofil|penis|vagin|seks|sex|retard|debil|kreten|cock|pusy|dildo|vibrator|kondom|fafa|kuzl|prasic)/, ZAL_BES=/(^| )(gej|gay|fuk|fag|cum|kys|anal|sranje|drek|rit|joski|tits)( |$)/;
+function zaljivo(v){ if(!v) return false; const A='čšžćđáàäéèëíìóòöúùü013457@$!|', B='cszcdaaaeeeiiooouuuoieastasii';
+  const s=[...v.toLowerCase()].map(c=>{const i=A.indexOf(c);return i<0?c:B[i];}).join('').replace(/[^a-z]+/g,' ').replace(/([a-z])\1+/g,'$1');
+  return ZAL_DEL.test(s.replace(/ /g,'').replace(/([a-z])\1+/g,'$1'))||ZAL_BES.test(s); }
+const NEDOVOLJENO='Ta vzdevek ni dovoljen – izberi drugega.';
+async function shraniProfil(p){ if(zaljivo(p.vzdevek)) throw new Error(NEDOVOLJENO); const {error}=await sb.from('profili').upsert({uid:myId,vzdevek:p.vzdevek,anonimen:p.anonimen});
+  if(error){ if(error.code==='23505') throw new Error('Ta vzdevek je že zaseden – izberi drugega.'); if(error.code==='23514'&&/dovoljen/.test(error.message)) throw new Error(NEDOVOLJENO); if(error.code==='23514') throw new Error('Vzdevek mora imeti 2–20 znakov (brez < > " / \\).'); throw new Error(error.message); }
   profil={...profil,...p}; imenaCache.delete(myId); }
 $('nickSave').addEventListener('click',async()=>{ const v=$('nickIn').value.trim().replace(/\s+/g,' ');
   if(v.length<2){ sporocilo('nickMsg','Vzdevek mora imeti vsaj 2 znaka.'); return; }
@@ -1632,7 +1638,8 @@ $('grpList').addEventListener('click',async e=>{ const b=e.target.closest('butto
   if(b.dataset.a==='deli') return deliSkupino(g);
   if(b.dataset.a==='izstopi'&&confirm(`Izstopiš iz skupine »${g.ime}«?`)){ const {error}=await sb.from('clani').delete().eq('skupina_id',g.id).eq('uid',myId); if(error) return sporocilo('grpMsg',error.message); await loadSkupine(); renderGrpList(); sporocilo('grpMsg','Izstopil/a si iz skupine.',true); } });
 $('grpNew').addEventListener('click',async()=>{ const ime=$('grpIme').value.trim(); if(ime.length<2) return sporocilo('grpMsg','Ime skupine mora imeti vsaj 2 znaka.');
-  const {data,error}=await sb.rpc('ustvari_skupino',{p_ime:ime}); if(error) return sporocilo('grpMsg',error.message);
+  if(zaljivo(ime)) return sporocilo('grpMsg','To ime skupine ni dovoljeno – izberi drugo.');
+  const {data,error}=await sb.rpc('ustvari_skupino',{p_ime:ime}); if(error) return sporocilo('grpMsg',/dovoljen/.test(error.message)?'To ime skupine ni dovoljeno – izberi drugo.':error.message);
   $('grpIme').value=''; await loadSkupine(); renderGrpList(); sporocilo('grpMsg',`Skupina ustvarjena ✓ Koda: ${data.koda} – pošlji jo prijateljem.`,true); });
 async function pridruzi(koda){ const {data,error}=await sb.rpc('pridruzi_se',{p_koda:koda}); if(error) throw new Error(error.message.replace(/^.*: /,'')); await loadSkupine(); return data; }
 $('grpKoda').addEventListener('input',e=>{ const p=e.target.selectionStart; e.target.value=e.target.value.toUpperCase().replace(/[^0-9A-Z]/g,''); e.target.setSelectionRange(p,p); });
