@@ -51,10 +51,21 @@ Deno.serve(async (req) => {
   const uid = u?.user?.id;
   if (!uid) return odgovor(req, { stanje: 'napaka', razlog: 'prijava' }, 401);
 
+  // Med preverjanjem igralcu čas stoji: trajanje zapišemo kot premor vprašanja (tabela zacetki,
+  // supabase/cas-vprasanj.sql). Samo tu – igralec premora ne more dodati sam.
+  const t0 = Date.now(); let vidP = '';
+  try { return await obdelaj(req, uid, (v) => { vidP = v; }); }
+  finally {
+    if (vidP) { const { error } = await db.rpc('ai_premor', { p_uid: uid, p_vid: vidP, p_ms: Date.now() - t0 }); if (error) console.error('premor', error.message); }
+  }
+});
+
+async function obdelaj(req: Request, uid: string, zapomni: (vid: string) => void) {
   // 2) vnos
   let telo: { vprasanje_id?: string; vnos?: string };
   try { telo = await req.json(); } catch { return odgovor(req, { stanje: 'napaka', razlog: 'zahteva' }, 400); }
   const vid = String(telo.vprasanje_id || '').slice(0, 100);
+  zapomni(vid);
   const cist = ocistiVnos(telo.vnos);
   if (!vid || !cist) return odgovor(req, { stanje: 'zavrnjeno', razlog: 'Prazen ali predolg odgovor.' });
   const { vnos, kljuc } = cist;
@@ -120,5 +131,5 @@ Deno.serve(async (req) => {
   }
   const delez = p.stanje === 'sprejeto' ? await delezZa(vid, p.odgovor) : null;
   return odgovor(req, { stanje: p.stanje, odgovor: p.odgovor, vrsta: p.vrsta, razlog: p.razlog, delez });
-});
+}
 

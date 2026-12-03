@@ -1362,7 +1362,7 @@ async function preveriAI(c,v){
       sb.functions.invoke('preveri-odgovor',{body:{vprasanje_id:c.id,vnos:v.trim()}}).then(x=>x.error?null:x.data),
       new Promise(res=>setTimeout(()=>res(null),12000)) ]); }catch(e){ r=null; }
   clearInterval(menjaj); f.classList.remove('preverja');
-  const pav=performance.now()-t0; tStart+=pav; if(st.q&&st.q.i===st.i){ st.q.pav+=pav; persist(); } if(sb&&myId) sb.rpc('premor_vprasanja',{p_datum:TODAY,p_vpr:c.id,p_ms:Math.round(pav)}).then(()=>{},()=>{}); i.readOnly=false; aiTece=false;
+  const pav=performance.now()-t0; tStart+=pav; if(st.q&&st.q.i===st.i){ st.q.pav+=pav; persist(); } i.readOnly=false; aiTece=false;
   if(answered||c!==DAY[st.i]) return;
   if(r&&r.stanje==='sprejeto'&&r.odgovor){ const sp=speed(), it=dodajAI(c,r.odgovor,v,r.delez);
     // kratek zeleni blisk, preden se pokaže rezultat (čas še stoji, hitrost je že izmerjena)

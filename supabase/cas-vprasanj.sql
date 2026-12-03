@@ -29,15 +29,21 @@ begin
   return greatest(0, (extract(epoch from now() - z.zacetek) * 1000)::integer - z.premor);
 end $$;
 
--- Prišteje premor (AI preverjanje traja največ ~12 s); skupaj največ 45 s na vprašanje.
-create or replace function premor_vprasanja(p_datum date, p_vpr text, p_ms integer) returns void
+-- Premor (čas stoji, ko AI preverja odgovor) zapiše SAMO Edge Function preveri-odgovor (service role)
+-- za dejansko trajanje preverjanja: največ 13 s na klic in 45 s na vprašanje.
+drop function if exists premor_vprasanja(date, text, integer);
+create or replace function ai_premor(p_uid uuid, p_vid text, p_ms integer) returns void
 language sql security definer set search_path = public as $$
   update zacetki set premor = least(45000, premor + least(13000, greatest(0, p_ms)))
-  where datum = p_datum and uid = auth.uid() and vprasanje_id = p_vpr;
+  where uid = p_uid and vprasanje_id = p_vid
+    and datum = (select max(datum) from zacetki where uid = p_uid and vprasanje_id = p_vid
+                 and datum >= (now() at time zone 'Europe/Ljubljana')::date - 1);
 $$;
 
-revoke all on function zacni_vprasanje(date, text), premor_vprasanja(date, text, integer) from public, anon;
-grant execute on function zacni_vprasanje(date, text), premor_vprasanja(date, text, integer) to authenticated;
+revoke all on function zacni_vprasanje(date, text) from public, anon;
+grant execute on function zacni_vprasanje(date, text) to authenticated;
+revoke all on function ai_premor(uuid, text, integer) from public, anon, authenticated;
+grant execute on function ai_premor(uuid, text, integer) to service_role;
 
 create or replace function zakleni_odgovore() returns trigger
 language plpgsql as $$
