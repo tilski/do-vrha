@@ -1309,7 +1309,9 @@ function showQ(){
   const b=$('qBody'); b.classList.remove('slide'); void b.offsetWidth; b.classList.add('slide');
   $('qTitle').textContent=c.t; $('qHint').textContent=c.h;
   $('ans').value=''; sugIt=null; $('msg').textContent='Vpiši odgovor in pritisni Enter.'; $('msg').className='msg';
-  answered=false; tStart=performance.now(); setTimeout(()=>$('ans').focus(),80);
+  // čas vprašanja teče tudi med osvežitvijo strani: začetek (in premor med AI preverjanjem) je v st.q
+  if(!st.q||st.q.i!==st.i){ st.q={i:st.i,t0:Date.now(),pav:0}; persist(); }
+  answered=false; tStart=performance.now()-Math.max(0,Date.now()-st.q.t0-st.q.pav); setTimeout(()=>$('ans').focus(),80);
   clearInterval(timer); timer=setInterval(tick,100); tick();
 }
 function tick(){
@@ -1346,7 +1348,7 @@ async function preveriAI(c,v){
       sb.functions.invoke('preveri-odgovor',{body:{vprasanje_id:c.id,vnos:v.trim()}}).then(x=>x.error?null:x.data),
       new Promise(res=>setTimeout(()=>res(null),12000)) ]); }catch(e){ r=null; }
   clearInterval(menjaj); f.classList.remove('preverja');
-  tStart+=performance.now()-t0; i.readOnly=false; aiTece=false;
+  const pav=performance.now()-t0; tStart+=pav; if(st.q&&st.q.i===st.i){ st.q.pav+=pav; persist(); } i.readOnly=false; aiTece=false;
   if(answered||c!==DAY[st.i]) return;
   if(r&&r.stanje==='sprejeto'&&r.odgovor){ const sp=speed(), it=dodajAI(c,r.odgovor,v,r.delez);
     // kratek zeleni blisk, preden se pokaže rezultat (čas še stoji, hitrost je že izmerjena)
