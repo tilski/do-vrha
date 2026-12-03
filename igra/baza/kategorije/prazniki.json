@@ -504,7 +504,7 @@
         "Telefon|mobilni telefon",
         "Parfum|dišave",
         "Kolo|bicikel",
-        "Plišasta igrača|plišek",
+        "Plišasta igrača|plišek|plišasti medvedek|plišasti medved",
         "Žoga",
         "Skiro|skiroler|električni skiro",
         "Rolka",
@@ -548,7 +548,8 @@
         "Čaj|tea|chai",
         "Spa|wellness",
         "Masaža|masažni salon",
-        "Escape room|soba pobega"
+        "Escape room|soba pobega",
+        "Kondom|kondomi"
       ]
     },
     {
