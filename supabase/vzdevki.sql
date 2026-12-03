@@ -13,7 +13,7 @@ begin
   s := regexp_replace(s, '([a-z])\1+', '\1', 'g');
   t := regexp_replace(replace(s, ' ', ''), '([a-z])\1+', '\1', 'g');
   -- deli besed (tudi skriti v daljšem imenu ali s presledki med črkami)
-  if t ~ '(porn|sperm|kurac|kurc|pizd|picka|pick[aeu]|jeb[aeiou]|fuck|niger|niga|nigr|cigan|peder|buzer|kurb|drolj|hitler|nazi|pedofil|penis|vagin|seks|sex|retard|debil|kreten|cock|pusy|dildo|vibrator|kondom|fafa|kuzl|prasic|spreminator|rakij)' then
+  if t ~ '(porn|sperm|kurac|kurc|pizd|picka|pick[aeu]|jeb[aeiou]|fuck|niger|niga|cigan|peder|buzer|kurb|drolj|hitler|nazi|pedofil|penis|vagin|seks|sex|retard|debil|kreten|cock|pusy|dildo|vibrator|kondom|fafa|kuzl|prasic|spreminator|rakij)' then
     return false;
   end if;
   -- kratke besede samo kot cele besede (gej, ne pa Sergej)
