@@ -561,7 +561,23 @@ const fade=t=>t*t*t*(t*(t*6-15)+10), lerp=(a,b,t)=>a+(b-a)*t, clamp01=v=>v<0?0:v
 function grad(h,x,y){const g=h&7;const u=g<4?x:y,v=g<4?y:x;return ((g&1)?-u:u)+((g&2)?-2*v:2*v);}
 function noise(x,y){const X=Math.floor(x)&255,Y=Math.floor(y)&255;x-=Math.floor(x);y-=Math.floor(y);const u=fade(x),v=fade(y);const a=perm[X]+Y,b=perm[X+1]+Y;return lerp(lerp(grad(perm[a],x,y),grad(perm[b],x-1,y),u),lerp(grad(perm[a+1],x,y-1),grad(perm[b+1],x-1,y-1),u),v)*0.35;}
 function fbm(x,y,o=4){let s=0,a=1,f=1,n=0;for(let i=0;i<o;i++){s+=a*noise(x*f,y*f);n+=a;a*=.5;f*=2.03;}return s/n;}
+// PNG razširimo sami: brskalniki z zaščito pred sledenjem (Brave, Firefox resistFingerprinting, razširitve)
+// v getImageData dodajo šum, en bit v rdečem kanalu pa je 25,6 m – teren postane polje bodic (3. 12. 2026).
+async function pngRGB(url,m){
+  const b=new Uint8Array(await (await fetch(url)).arrayBuffer()); const dv=new DataView(b.buffer); const deli=[];
+  for(let i=8;i<b.length;){ const l=dv.getUint32(i), t=String.fromCharCode(b[i+4],b[i+5],b[i+6],b[i+7]);
+    if(t==='IHDR'&&(dv.getUint32(i+8)!==m.w||dv.getUint32(i+12)!==m.h||b[i+16]!==8||b[i+17]!==2||b[i+20]!==0)) throw new Error('png oblika');
+    if(t==='IDAT') deli.push(b.subarray(i+8,i+8+l)); i+=12+l; }
+  const raw=new Uint8Array(await new Response(new Blob(deli).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+  const W=m.w*3, out=new Uint8Array(W*m.h);
+  for(let y=0;y<m.h;y++){ const f=raw[y*(W+1)], s=y*(W+1)+1, o=y*W;
+    for(let x=0;x<W;x++){ const a=x>=3?out[o+x-3]:0, up=y?out[o-W+x]:0, c=(x>=3&&y)?out[o-W+x-3]:0; let p=0;
+      if(f===1)p=a; else if(f===2)p=up; else if(f===3)p=(a+up)>>1; else if(f===4){const q=a+up-c,pa=Math.abs(q-a),pb=Math.abs(q-up),pc=Math.abs(q-c);p=pa<=pb&&pa<=pc?a:pb<=pc?up:c;}
+      out[o+x]=(raw[s+x]+p)&255; } }
+  const a=new Float32Array(m.w*m.h); for(let i=0;i<a.length;i++) a[i]=(out[i*3]*256+out[i*3+1])/10+m.off; return a;
+}
 async function loadDEM(url,m){
+  if(typeof DecompressionStream!=='undefined'){ try{ return await pngRGB(url,m); }catch(e){ console.log('dem png',e); } }
   const img=new Image(); img.src=url; await img.decode();
   const cv=document.createElement('canvas'); cv.width=m.w; cv.height=m.h; const cx=cv.getContext('2d',{willReadFrequently:true}); cx.drawImage(img,0,0);
   const d=cx.getImageData(0,0,m.w,m.h).data; const a=new Float32Array(m.w*m.h);
