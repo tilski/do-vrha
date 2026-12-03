@@ -1207,6 +1207,13 @@ catch(e){
 
 /* ================= SHARED DATA ================= */
 let myId=null,plays=[];
+// Nedokončana igra na strežniku ima več odgovorov kot naprava (izbrisani podatki strani) → nadaljuj tam.
+async function nadaljujVzpon(mine){ if($('home').classList.contains('out')) return;
+  const {data,error}=await sb.from('igre').select('vm,podrobnosti').eq('datum',TODAY).eq('uid',myId).maybeSingle(); if(error||!data||!data.podrobnosti) return;
+  const pod=data.podrobnosti, n=DAY.filter(c=>pod[c.id]).length, i=DAY.findIndex(c=>!pod[c.id]); if(i<0||n<=st.res.filter(Boolean).length) return;
+  st={i,vm:data.vm||0,done:false,krst:st.krst,res:DAY.map(c=>{ const d=pod[c.id]; return d?{cat:c.id,ans:mine.answers?.[c.id]||null,vm:d.vm||0,mode:d.mode||null,share:d.share||0,sp:d.sp||''}:null; })};
+  persist(); setStartLabel(); }
+let dbPripravljen;
 async function initDb(){
   try{ await sbClient();
     // anonimna prijava: vsak igralec dobi svoj id, brez gesla (v Supabase vklopi Anonymous sign-ins)
@@ -1218,6 +1225,7 @@ async function initDb(){
     $('status').textContent=plays.length?`Danes ${stevec(plays.length)}.`:'Bodi danes prvi na poti!';
     const mine=plays.find(p=>p.uid===myId);
     if(mine&&mine.done&&mine.vm!=null&&(!st.done||st.res.every(r=>!r||!r.mode))){ st={i:8,vm:mine.vm,done:true,krst:st.krst,res:await obnoviRezultat(mine)}; persist(); setStartLabel(); }
+    else if(mine&&!mine.done) await nadaljujVzpon(mine);
   }catch(e){ console.log('db',e); }
 }
 function stevec(n){const m=n%100;
@@ -1313,7 +1321,13 @@ function showQ(){
   if(!st.q||st.q.i!==st.i){ st.q={i:st.i,t0:Date.now(),pav:0}; persist(); }
   answered=false; tStart=performance.now()-Math.max(0,Date.now()-st.q.t0-st.q.pav); setTimeout(()=>$('ans').focus(),80);
   clearInterval(timer); timer=setInterval(tick,100); tick();
+  casStreznika(c);
 }
+// Strežnik (supabase/cas-vprasanj.sql) si zapomni prvo odprtje vprašanja – velja tudi po izbrisu podatkov strani.
+// Če je po strežniku minilo več časa kot po napravi, velja strežnik.
+async function casStreznika(c){ try{ await dbPripravljen; if(!sb||!myId) return; const t1=performance.now();
+  const {data,error}=await sb.rpc('zacni_vprasanje',{p_datum:TODAY,p_vpr:c.id}); if(error||typeof data!=='number'||answered||c!==DAY[st.i]) return;
+  const t=t1-data; if(t<tStart){ tStart=t; if(!aiTece) tick(); } }catch(e){} }
 function tick(){
   const el=(performance.now()-tStart)/1000; const C=175.9; const rc=$('ringC');
   if(el<PRE){ rc.style.strokeDashoffset=0; rc.style.stroke='#9aa7b1'; $('ringT').textContent=DUR; return; }
@@ -1348,7 +1362,7 @@ async function preveriAI(c,v){
       sb.functions.invoke('preveri-odgovor',{body:{vprasanje_id:c.id,vnos:v.trim()}}).then(x=>x.error?null:x.data),
       new Promise(res=>setTimeout(()=>res(null),12000)) ]); }catch(e){ r=null; }
   clearInterval(menjaj); f.classList.remove('preverja');
-  const pav=performance.now()-t0; tStart+=pav; if(st.q&&st.q.i===st.i){ st.q.pav+=pav; persist(); } i.readOnly=false; aiTece=false;
+  const pav=performance.now()-t0; tStart+=pav; if(st.q&&st.q.i===st.i){ st.q.pav+=pav; persist(); } if(sb&&myId) sb.rpc('premor_vprasanja',{p_datum:TODAY,p_vpr:c.id,p_ms:Math.round(pav)}).then(()=>{},()=>{}); i.readOnly=false; aiTece=false;
   if(answered||c!==DAY[st.i]) return;
   if(r&&r.stanje==='sprejeto'&&r.odgovor){ const sp=speed(), it=dodajAI(c,r.odgovor,v,r.delez);
     // kratek zeleni blisk, preden se pokaže rezultat (čas še stoji, hitrost je že izmerjena)
@@ -1707,7 +1721,7 @@ if(ok){ drawProfile(); curU=animFrom=tgtU=0; viewMode='intro'; }
 else { drawProfile(); $('homeTitle').classList.remove('hidden'); $('status').textContent='Tvoja naprava ne podpira 3D prikaza – igra deluje tudi brez njega.'; }
 $('loading').classList.add('done'); setTimeout(()=>$('loading').remove(),900);
 requestAnimationFrame(loop);
-initDb();
+dbPripravljen=initDb();
 </script>
 </body>
 </html>
