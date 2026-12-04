@@ -543,7 +543,8 @@ const MODES = [
 ];
 // zvezna lestvica: metri so odvisni od točnega deleža igralcev z istim odgovorom
 // GAIN_F: vrh (1849 m) naj doseže ~1 % iger – simulacija 25. 11.–2. 12. 2026 (159 iger): 0,92 → 1,3 %, 1 → 2,5 %
-const GAIN_F=0.92;
+// 4. 12. 2026: nova zvezna KAL (višji delež pri pogostih odgovorih) → 1,0 ohrani mediano (~1100 m, 199 iger 25. 11.–3. 12.)
+const GAIN_F=1.0;
 const gainFor=share=>{ const t=Math.max(0,Math.min(1,Math.log(0.45/Math.max(share,1e-4))/Math.log(0.45/0.002))); return Math.round((5+335*Math.pow(t,1.25))*GAIN_F); };
 MODES.forEach((m,i)=>{ m.hi=gainFor(m.min||0.002); m.lo=i?MODES[i-1].hi+1:1; m.vm=m.hi; });
 // način se določi iz končnih metrov (že s hitrostjo), da se ujema z razponi na začetnem zaslonu
@@ -1237,11 +1238,15 @@ async function loadToday(){ if(!sb) return; const rows=await vse(()=>sb.from('ig
 // Delež igralcev z istim odgovorom, zmešan z začetno oceno: (c + K·ocena)/(t + K).
 // Zgodaj v dnevu šteje predvsem ocena, z več igralci odločajo pravi odgovori (simulacija 2. 12. 2026: K=15).
 // Ocena = ocena AI (tabela redkost), pretvorjena s KAL v dejanski delež – igralci namenoma iščejo redke odgovore,
-// zato je odgovor, ki ga AI oceni na 0,1 %, v resnici pri ~0,7 % igralcev (izmerjeno 1.–2. 12. 2026).
+// zato je odgovor, ki ga AI oceni na 0,1 %, v resnici pri ~1,6 % igralcev (izmerjeno 1.–3. 12. 2026, 490 odgovorov).
+// KAL = točke [ocena AI, dejanski delež]; vmes zvezno (log-log), da redkejša ocena vedno da več metrov
+// (prej stopnice: vse ocene 0,3–4 % so dale enake metre).
 // Brez ocene AI: ocena iz vrstnega reda na seznamu, a nikoli pod PRIOR_MIN.
 const PRIOR_MIN=0.012, K_IGR=15, MAX_HELI=2;
-const KAL=[[0.15,0.097],[0.08,0.056],[0.04,0.036],[0.01,0.025],[0.003,0.023],[0.0015,0.016],[0,0.0073]];
-const ocenaFor=it=>it.d?KAL.find(([od])=>it.d>=od)[1]:Math.max(it.base,PRIOR_MIN);
+const KAL=[[0.0001,0.009],[0.001,0.016],[0.004,0.024],[0.007,0.029],[0.014,0.043],[0.028,0.058],[0.055,0.082],[0.11,0.118],[0.25,0.18],[0.5,0.3]];
+function kal(d){ d=Math.max(d,KAL[0][0]); if(d>=KAL[KAL.length-1][0]) return KAL[KAL.length-1][1];
+  const i=KAL.findIndex(([o])=>o>d), [a,A]=KAL[i-1], [b,B]=KAL[i]; return A*Math.pow(B/A,Math.log(d/a)/Math.log(b/a)); }
+const ocenaFor=it=>it.d?kal(it.d):Math.max(it.base,PRIOR_MIN);
 function steviloFor(cat,it){ let c=0,t=0; for(const p of plays){ if(p.uid===myId) continue; const a=p.answers&&p.answers[cat.id]; if(a!==undefined){t++; if(a===it.canon)c++;} } return {c,t}; }
 function shareFor(cat,it){ const {c,t}=steviloFor(cat,it); return (c+K_IGR*ocenaFor(it))/(t+K_IGR); }
 let chain=Promise.resolve();
