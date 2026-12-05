@@ -765,7 +765,7 @@
         "Humboldt",
         "Bologna",
         "Padova",
-        "La Sapienza|sapienza",
+        "La Sapienza|sapienza|rim",
         "Bocconi",
         "Politecnico di Milano|polimi",
         "Salamanca",
@@ -801,7 +801,10 @@
         "UNAM",
         "Technion",
         "Hebrejska univerza",
-        "Monstrska univerza"
+        "Monstrska univerza",
+        "Dublin",
+        "Milano",
+        "Ohio|ohaio|ohio state"
       ]
     },
     {
