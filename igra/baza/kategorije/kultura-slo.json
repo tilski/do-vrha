@@ -264,7 +264,9 @@
         "Davorin Jenko|jenko",
         "Anton Peterlin|peterlin",
         "Robert Blinc|blinc",
-        "Ivan Hribar|hribar"
+        "Ivan Hribar|hribar",
+        "Svetlana Makarovič|makarovic",
+        "Igor Akrapovič|akrapovic"
       ]
     },
     {
@@ -367,7 +369,7 @@
       "namig": "Npr. Zdravljica, Krst pri Savici",
       "slovenija": true,
       "odgovori": [
-        "Zdravljica",
+        "Zdravljica|rodu naj našga treši grom",
         "Krst pri Savici",
         "Sonetni venec",
         "Povodni mož",
@@ -794,7 +796,7 @@
         "Životek|modrc",
         "Lajbič",
         "Telovnik|puhast telovnik",
-        "Irhaste hlače|irhovke",
+        "Irhaste hlače|irhovke|irharce",
         "Škornji",
         "Klobuk|črni klobuk",
         "Kučma|kučma iz krzna",

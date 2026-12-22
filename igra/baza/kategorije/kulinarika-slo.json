@@ -163,7 +163,7 @@
         "Energijska pijača|red bull",
         "Čips",
         "Čokolada",
-        "Žvečilni",
+        "Žvečilni|čigumi|cigumiji",
         "Sendvič s pršutom",
         "Pirin kruh|pirin",
         "Mlečni kruh",
@@ -331,7 +331,8 @@
         "Šipon",
         "Ranina",
         "Mošt",
-        "Jabolčnik"
+        "Jabolčnik",
+        "Ajdovi štruklji|ajdovi struklji"
       ]
     },
     {
@@ -665,7 +666,8 @@
         "Slovenski med|kranjska čebela med",
         "Medex",
         "Ljubljanske mlekarne Alpsko",
-        "Ego"
+        "Ego",
+        "Čokolešnik"
       ]
     },
     {
@@ -1140,7 +1142,7 @@
         "Grozdje|12 grozdnih jagod",
         "Kivi",
         "Jajce|kuhano jajce",
-        "Namaz|sirni namaz",
+        "Namaz|sirni namaz|abc namaz",
         "Tunin namaz|tuna",
         "Pizza štručka|pica štručka",
         "Sirova štručka",

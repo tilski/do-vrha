@@ -304,7 +304,7 @@
         "Cold brew",
         "Kava s smetano",
         "Kava brez kofeina|decaf",
-        "Bombon kava|café bombon",
+        "Bombon kava|café bombon|bonbon",
         "Melange|melanž",
         "Corretto|caffè corretto",
         "Marocchino",
@@ -827,7 +827,9 @@
         "Kavni liker",
         "Čokoladni liker",
         "Kokosov liker",
-        "Kava liker"
+        "Kava liker",
+        "Skënderbeu|skenderbeu|skenderback|skanderback",
+        "Johnnie Walker|blue label"
       ]
     },
     {

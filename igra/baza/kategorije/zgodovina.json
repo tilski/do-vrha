@@ -381,7 +381,7 @@
         "Padec Berlinskega zidu|berlinski zid",
         "Pristanek na Luni|apollo 11",
         "Druga svetovna vojna",
-        "Prva svetovna vojna",
+        "Prva svetovna vojna|1 svetovna vojna",
         "Potop Titanika|titanik",
         "11. september|napad na dvojčka|9/11",
         "Atentat v Sarajevu|sarajevski atentat",
@@ -417,7 +417,7 @@
         "Fukušima",
         "Brexit",
         "Pandemija covida|covid-19|korona",
-        "Ruska invazija na Ukrajino",
+        "Ruska invazija na Ukrajino|vojna v ukrajini",
         "Smrt princese Diane",
         "Atentat na Martina Luthra Kinga",
         "Ustanovitev EU|maastrichtska pogodba",
@@ -450,7 +450,8 @@
         "Kronanje Elizabete II.|kronanje",
         "Smrt Elizabete II.",
         "Poroka Williama in Kate|kraljeva poroka",
-        "Dolly"
+        "Dolly",
+        "Konec druge svetovne vojne|konec 2.sv.v|konec 2. svetovne vojne"
       ]
     },
     {

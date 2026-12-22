@@ -77,7 +77,7 @@
       "slovenija": true,
       "odgovori": [
         "Jonas Žnidaršič|jonas|znidarsic",
-        "Lado Bizovičar|bizovicar",
+        "Lado Bizovičar|bizovicar|vlado bizovicar",
         "Klemen Slakonja|slakonja",
         "Tadej Toš|tos",
         "Branko Đurić|djuro|duro|branko djuric",
@@ -479,7 +479,8 @@
         "As ti tud not padu",
         "24ur Inšpektor|inšpektor",
         "24ur Fokus|fokus",
-        "24ur popoldne"
+        "24ur popoldne",
+        "Na lovu"
       ]
     },
     {
@@ -715,7 +716,10 @@
         "Novi glas",
         "Forbes Slovenija|forbes",
         "Sobotna priloga|sobotna",
-        "Ventilator"
+        "Ventilator",
+        "Zadovoljna|zadovoljna.si",
+        "Ljubljanske novice|lublanske novice",
+        "Računalniške novice"
       ]
     },
     {
@@ -1090,7 +1094,9 @@
         "Tašča",
         "Tast",
         "Medeni tedni|medeni mesec",
-        "Mladoporočenca|mladoporočenci"
+        "Mladoporočenca|mladoporočenci",
+        "Hrana",
+        "Natakar|ober"
       ]
     },
     {
@@ -1248,7 +1254,8 @@
         "Laibach",
         "Joker Out",
         "Siddharta",
-        "Umek"
+        "Umek",
+        "Jurij Zrnec|zrnec"
       ]
     }
   ]
