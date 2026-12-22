@@ -1,10 +1,11 @@
 // Naloži vprašanja iz igra/baza/kategorije/*.json v Supabase.
 //
 //   npm run baza -- --suho   samo preveri datoteke, nič ne pošlje
+//   npm run baza -- --razlike  pokaže, kaj bi se v bazi spremenilo, in nič ne zapiše
 //   npm run baza             preveri in naloži (potrebuje SUPABASE_SERVICE_ROLE_KEY v .env)
 //
-// Kategorije in vprašanja se posodobijo (upsert), odgovori naloženih vprašanj pa se zamenjajo
-// s tistimi iz datotek. Vprašanj, ki obstajajo samo v bazi, skripta ne briše.
+// Kategorije in vprašanja se posodobijo (upsert), pri odgovorih pa se zapišejo samo razlike
+// (nikoli »izbriši vse in naloži znova«). Ustavi se, če so datoteke starejše od maina ali bi izbrisala več kot 50 odgovorov. Vprašanj, ki obstajajo samo v bazi, skripta ne briše.
 // POZOR: če si odgovore medtem urejal v Supabase, jih ta skripta prepiše z vsebino datotek.
 const fs = require('fs');
 const path = require('path');
@@ -124,13 +125,26 @@ async function beri(pot, neobvezno) {
   }
 }
 const kosi = (arr, n) => Array.from({ length: Math.ceil(arr.length / n) }, (_, i) => arr.slice(i * n, i * n + n));
+const NAJVEC_BRISANJ = 50;
+async function vzporedno(sez, n, f) { const out = []; let i = 0; await Promise.all(Array.from({ length: Math.min(n, sez.length) }, async () => { while (i < sez.length) { const j = i++; out[j] = await f(sez[j]); } })); return out; }
 const upsert = 'resolution=merge-duplicates,return=minimal';
 
+// Zastarela kopija repozitorija (npr. shranjeno okolje v oblaku) bi pobrisala novejše odgovore.
+function preveriSvezost() {
+  const git = (...a) => require('child_process').execFileSync('git', a, { cwd: path.join(__dirname, '..'), stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+  try { git('fetch', '-q', 'origin', 'main'); } catch { throw new Error('ne morem preveriti, ali so datoteke sveže (git fetch ni uspel).'); }
+  const manjka = git('log', '--oneline', 'HEAD..FETCH_HEAD', '--', 'igra/baza/kategorije', 'scripts/napolni-bazo.js');
+  if (manjka) throw new Error('datoteke so starejše od maina. Najprej: git pull --rebase origin main\n' + manjka);
+}
+
 (async () => {
+  preveriSvezost();
+  if (!process.argv.includes('--razlike')) {
   await rest('POST', 'kategorije', kategorije, upsert);
   console.log(`✓ kategorije (${kategorije.length})`);
   for (const k of kosi(vprasanja, 500)) await rest('POST', 'vprasanja', k, upsert);
   console.log(`✓ vprašanja (${vprasanja.length})`);
+  }
   // Odgovori, ki jih je sprejel AI (vir 'ai'), ostanejo. Če je isti odgovor medtem prišel v datoteke,
   // velja datoteka (AI vrstico izbrišemo), sopomenke, ki jih je dodal AI, pa se ohranijo.
   // Pred supabase/ai-preverjanje.sql stolpca vir še ni – takrat po starem (izbriši vse in naloži znova).
@@ -142,32 +156,49 @@ const upsert = 'resolution=merge-duplicates,return=minimal';
   for (const o of odgovori) { if (!poVpr.has(o.vprasanje_id)) poVpr.set(o.vprasanje_id, []); poVpr.get(o.vprasanje_id).push(o); }
   const najdi = (vid, besedilo) => (poVpr.get(vid) || []).find((o) => [o.odgovor, ...o.sopomenke].some((z) => norm(z) === norm(besedilo)));
   const dodajSop = (o, z) => { if (o && ![o.odgovor, ...o.sopomenke].some((x) => norm(x) === norm(z))) o.sopomenke.push(z); };
-  const brisi = [], ostanejo = [];
+  const prevzemi = new Map(); // isti odgovor je dodal že AI: vrstica postane »rocno« (vprasanje_id + odgovor je v bazi enoličen)
+  let ostane = 0;
   for (const a of ai) {
     const f = najdi(a.vprasanje_id, a.odgovor);
     // enak zapis → velja datoteka; samo podoben zapis → AI vrstica ostane (igra ju združi, stare igre z njim ostanejo veljavne)
     if (f) a.sopomenke.forEach((z) => dodajSop(f, z));
-    if (f && f.odgovor === a.odgovor) brisi.push(a.id); else ostanejo.push(a);
+    if (f && f.odgovor === a.odgovor) prevzemi.set(a.vprasanje_id + '\n' + a.odgovor, a.id); else ostane++;
   }
   for (const s of aiSop) dodajSop(najdi(s.vprasanje_id, s.odgovor), s.sopomenka);
-  for (const k of kosi(brisi, 200)) await rest('DELETE', `odgovori?id=in.(${k.join(',')})`);
-  for (const k of kosi(vprasanja.map((v) => v.id), 100)) {
-    const seznam = k.map((id) => `"${id}"`).join(',');
-    await rest('DELETE', `odgovori?vprasanje_id=in.(${encodeURIComponent(seznam)})${imaVir ? '&vir=eq.rocno' : ''}`);
+
+  // Zapiši samo razlike. Nikoli »izbriši vse in naloži znova«: med tem bi igralci ostali brez odgovorov.
+  const vBazi = new Map(), odvec = [];
+  for (const k of await vzporedno(kosi(vprasanja.map((v) => v.id), 20), 6, (k) =>
+    beri(`odgovori?select=id,vprasanje_id,rang,odgovor,sopomenke&order=id&vprasanje_id=in.(${encodeURIComponent(k.map((id) => `"${id}"`).join(','))})${imaVir ? '&vir=eq.rocno' : ''}`))) {
+    for (const x of k) { const kl = x.vprasanje_id + '\n' + x.odgovor; if (vBazi.has(kl)) odvec.push(x); else vBazi.set(kl, x); }
   }
-  // AI odgovori ostanejo na koncu seznama (za odgovori iz datotek)
-  for (const a of ostanejo) {
-    const rang = (poVpr.get(a.vprasanje_id) || []).length + 1 + ostanejo.filter((x) => x.vprasanje_id === a.vprasanje_id && x.id < a.id).length;
-    await rest('PATCH', `odgovori?id=eq.${a.id}`, { rang });
+  const novi = [], spremenjeni = [], samoVBazi = [];
+  const brisiSop = process.argv.includes('--brisi-sopomenke');
+  const enake = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
+  for (const o of odgovori) {
+    const kl = o.vprasanje_id + '\n' + o.odgovor, x = vBazi.get(kl);
+    if (!x && prevzemi.has(kl)) spremenjeni.push({ id: prevzemi.get(kl), rang: o.rang, sopomenke: o.sopomenke, vir: 'rocno', potrjeno: true });
+    else if (!x) novi.push(o);
+    else {
+      vBazi.delete(kl);
+      // sopomenke, ki so samo v bazi (dodal jih je AI ali nočni pregled), ostanejo; z --brisi-sopomenke velja datoteka
+      for (const z of x.sopomenke) if (!najdi(o.vprasanje_id, z)) { samoVBazi.push(`${o.vprasanje_id}: ${o.odgovor} ← ${z}`); if (!brisiSop) o.sopomenke.push(z); }
+      if (x.rang !== o.rang || !enake(x.sopomenke, o.sopomenke)) spremenjeni.push({ id: x.id, rang: o.rang, sopomenke: o.sopomenke });
+    }
   }
-  if (ai.length) console.log(`✓ AI odgovori: ${ostanejo.length} ohranjenih, ${brisi.length} jih je že v datotekah · ${aiSop.length} AI sopomenk`);
-  let n = 0;
-  for (const k of kosi(odgovori, 1000)) {
-    await rest('POST', 'odgovori', k);
-    n += k.length;
-    process.stdout.write(`\r✓ odgovori (${n}/${odgovori.length})`);
+  odvec.push(...vBazi.values());
+  console.log(`Razlike: +${novi.length} novih, ~${spremenjeni.length} spremenjenih, −${odvec.length} odvečnih · AI odgovori: ${ostane} ohranjenih, ${prevzemi.size} jih je že v datotekah`);
+  if (samoVBazi.length) console.log(`Sopomenke samo v bazi (${brisiSop ? 'bodo izbrisane' : 'ostanejo'}): ${samoVBazi.length}`);
+  if (odvec.length > NAJVEC_BRISANJ && !process.argv.includes('--dovoli-brisanje')) {
+    odvec.slice(0, 20).forEach((x) => console.error(`  − ${x.vprasanje_id}: ${x.odgovor}`));
+    throw new Error(`izbrisal bi ${odvec.length} odgovorov (največ ${NAJVEC_BRISANJ}). Datoteke so verjetno zastarele; če je res prav, dodaj --dovoli-brisanje.`);
   }
-  console.log(`\nBaza naložena: ${povzetek}`);
+  if (process.argv.includes('--razlike')) return console.log('(--razlike: odgovori niso bili spremenjeni)');
+  // najprej dodaj, šele nato briši – vmes nikoli ne manjka noben odgovor
+  for (const k of kosi(novi, 1000)) await rest('POST', 'odgovori', k);
+  await vzporedno(spremenjeni, 8, ({ id, ...o }) => rest('PATCH', `odgovori?id=eq.${id}`, o));
+  for (const k of kosi(odvec.map((x) => x.id), 200)) await rest('DELETE', `odgovori?id=in.(${k.join(',')})`);
+  console.log(`Baza naložena: ${povzetek}`);
 })().catch((e) => {
   console.error('\nNalaganje ni uspelo:', e.message, e.cause ? '(' + (e.cause.code || e.cause.message) + ')' : '');
   process.exit(1);
