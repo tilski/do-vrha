@@ -124,7 +124,8 @@ body.zacetek .alti,body.okno .alti{opacity:0;pointer-events:none}
 .status{font-size:12px;color:var(--mute);margin-top:12px;font-weight:600}
 
 /* question: vprašanje zgoraj, plezalec v sredini, vnos spodaj */
-.oder{position:fixed;left:0;right:0;top:0;bottom:var(--kb,0px);z-index:6;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:12px;padding:22px 16px calc(22px + env(safe-area-inset-bottom));transition:opacity .4s,bottom .2s ease}
+.oder{position:fixed;left:0;right:0;top:var(--vt,0px);height:var(--vvh,100dvh);z-index:6;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:12px;padding:22px 16px calc(22px + env(safe-area-inset-bottom));transition:opacity .4s}
+@media (max-width:760px){.oder{justify-content:flex-end;gap:8px}} /* telefon: vprašanje in ura tik nad vnosom, vse skupaj nad tipkovnico */
 .oder>*{pointer-events:auto;width:min(620px,100%);transition:transform .6s cubic-bezier(.2,.9,.25,1)}
 .oder.out{opacity:0;visibility:hidden}.oder.out>*{pointer-events:none}.oder.out .qcard{transform:translateY(-40px)}.oder.out .qbar{transform:translateY(40px)}
 .qcard{position:relative;overflow:hidden;background:var(--night);color:#fff;border-radius:24px;padding:20px 22px 16px;box-shadow:0 24px 60px -20px rgba(8,18,30,.7)}
@@ -502,7 +503,7 @@ body:not(.vrti) .pred{display:none}body.vrti .racun.po,body.vrti .gain.po{opacit
   <div class="qbar" id="qBar">
     <div id="ask">
       <form class="ansrow" id="form" autocomplete="off">
-        <input id="ans" maxlength="60" aria-label="Tvoj odgovor" placeholder="Tvoj odgovor …" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+        <input id="ans" maxlength="60" autocorrect="off" aria-label="Tvoj odgovor" placeholder="Tvoj odgovor …" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
         <button class="send" type="submit" aria-label="Pošlji"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
       </form>
       <div class="msg" id="msg" aria-live="polite"></div>
@@ -1186,8 +1187,8 @@ function loop(now){
     { const gy=groundY(cam.pos.x,cam.pos.z)+0.08; if(cam.pos.y<gy) cam.pos.y=gy; } }
     camera.position.copy(cam.pos); camera.lookAt(cam.tgt);
     { // plezalec naj bo na sredini prostora med vprašanjem in vnosom
-      if((merKorak++&7)===0) merKart=[$('qCard').offsetTop+$('qCard').offsetHeight,$('qBar').offsetTop]; // branje postavitve je drago, zato le vsako osmo sliko
-      const want=$('qp').classList.contains('out')?0:heliPogled?-((innerWidth<=760?96:16)-(innerHeight-merKart[1]))/2:(window._kb||0)/2-(merKart[0]-(innerHeight-(window._kb||0)-merKart[1]))/2; vOff+=(want-vOff)*Math.min(1,dt*5); if(Math.abs(vOff)>0.5) camera.setViewOffset(innerWidth,innerHeight,0,vOff,innerWidth,innerHeight); else camera.clearViewOffset(); }
+      if((merKorak++&7)===0) { const o=$('qp').offsetTop, tel=innerWidth<=760, kart=$('qCard').offsetTop; merKart=[o+(tel?(document.body.classList.contains('tipkam')?12:96):heliPogled?16:kart+$('qCard').offsetHeight),o+(tel&&!heliPogled?kart:$('qBar').offsetTop)]; } // branje postavitve je drago, zato le vsako osmo sliko
+      const want=$('qp').classList.contains('out')?0:(innerHeight-merKart[0]-merKart[1])/2; vOff+=(want-vOff)*Math.min(1,dt*5); if(Math.abs(vOff)>0.5) camera.setViewOffset(innerWidth,innerHeight,0,vOff,innerWidth,innerHeight); else camera.clearViewOffset(); }
     if(naslov){ const cilj=(viewMode==='intro'&&!$('home').classList.contains('out'))?1:0; naslov.material.opacity+=(cilj-naslov.material.opacity)*Math.min(1,dt*4); naslov.visible=naslov.material.opacity>0.01; document.body.classList.toggle('zacetek',cilj===1); }
 
     if(snezinke){ snezinke.visible=viewMode!=='krst'&&kakovost<2; snezinke.position.copy(camera.position); const a=snezinke.geometry.attributes.position; for(let i=0;i<a.count;i++){ let y=a.getY(i)-dt*(0.06+(i%7)*0.008); if(y<-1) y+=2; a.setY(i,y); a.setX(i,a.getX(i)+Math.sin(now/900+i)*dt*0.012); } a.needsUpdate=true; }
@@ -1367,25 +1368,23 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden&&!answered
 const signali=()=>({tipke:tip.tipke,cas:Math.round(tip.zadnja-tip.prva),prva:tip.prva?Math.round(tip.prva-tip.t0):0,prilepi:tip.prilepi,skrito:tip.skrito,
   dotik:matchMedia('(pointer:coarse)').matches,avto:tip.avto||navigator.webdriver===true,agent:!!document.querySelector('[id^="claude-agent"],[id^="claude-static-indicator"]')});
 
-let sugIt=null;
-$('form').addEventListener('submit',e=>{ e.preventDefault(); const v=$('ans').value.trim(); if(v) poslji(v,sugIt&&sugIt.v===v?{brezPredloga:true}:{}); });
-async function poslji(v,dod){
+$('form').addEventListener('submit',e=>{ e.preventDefault(); const v=$('ans').value.trim(); if(v) poslji(v); });
+async function poslji(v){
   if(answered||caka||!vpr) return; caka=true; const i=st.i, f=$('form'), a=$('ans'); a.readOnly=true; clearInterval(timer); f.classList.add('posiljam');
   // če traja dlje, odgovor presoja AI – takrat čas stoji
   const ai=setTimeout(()=>{ f.classList.add('preverja'); napetost(0); $('msg').className='msg ai'; $('msg').innerHTML='<span class="iskra">✦</span><span class="aitxt">AI preverja odgovor</span><span class="pike"><i>.</i><i>.</i><i>.</i></span><span class="stoji">⏸ čas stoji</span>'; },1100);
-  let r=null,nap=''; try{ r=await streznik('odgovor',{mesto:i,vnos:v,signali:signali(),...dod}); }catch(e){ nap=e.message; }
-  clearTimeout(ai); f.classList.remove('preverja','posiljam'); a.readOnly=false; caka=false; sugIt=null;
+  let r=null,nap=''; try{ r=await streznik('odgovor',{mesto:i,vnos:v,signali:signali()}); }catch(e){ nap=e.message; }
+  clearTimeout(ai); f.classList.remove('preverja','posiljam'); a.readOnly=false; caka=false;
   if(i!==st.i||answered) return;
   if(r&&r.stanje==='sprejeto') return prikaziRezultat(r);
   if(nap==='vrstni_red'){ await osveziStanje(); return st.done?konec():showQ(); }
   if(r&&typeof r.preteklo==='number') tStart=performance.now()-r.preteklo;
   timer=setInterval(tick,100);
   if(!r) sporoci('Ni povezave – pritisni Enter še enkrat.','err');
-  else if(r.stanje==='predlog'){ sugIt={v}; $('msg').innerHTML=`Si mislil/a <button type="button" class="sug" id="sugBtn">${esc(r.predlog)}</button> ? Če ne, pritisni Enter.`; $('msg').className='msg'; $('sugBtn').onclick=()=>poslji(v,{potrdi:true}); }
   else { a.classList.remove('bad'); void a.offsetWidth; a.classList.add('bad'); a.select(); sporoci(r.razlog==='ne_spada'?`»${v}« ne spada sem – poskusi znova.`:`»${v}« ni na seznamu – poskusi z drugim.`,'err'); }
   a.focus({preventScroll:true}); tick();
 }
-$('ans').addEventListener('input',e=>{ if(!e.isTrusted) tip.avto=true; if(sugIt){ sugIt=null; sporoci(''); } });
+$('ans').addEventListener('input',e=>{ if(!e.isTrusted) tip.avto=true; });
 function esc(s){return String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));}
 const pct=x=>(x*100<10?(x*100).toFixed(1).replace('.',','):Math.round(x*100))+' %';
 function prikaziRezultat(o){
@@ -1406,7 +1405,7 @@ function prikaziRezultat(o){
     const passed=WP.filter(w=>w.vmAt>before+0.5&&w.vmAt<=st.vm+0.5).pop();
     if(r.vm){ const f=document.createElement('div'); f.className='float num disp'; f.textContent=passed?`🚩 ${passed.n.split(' · ')[0]}`:`+${r.vm} m`; document.body.appendChild(f);
       // dvigne se največ do roba kartice z vprašanjem; če nad plezalcem ni prostora, gre ob stran
-      const rect=climberEl.getBoundingClientRect(), rob=heliPogled?106:$('qCard').getBoundingClientRect().bottom+10, sir=f.offsetWidth, vis=f.offsetHeight, sred=rect.left+rect.width/2||innerWidth/2, nad=(rect.top||innerHeight/3)-vis-6, tesno=nad-rob<24;
+      const rect=climberEl.getBoundingClientRect(), rob=heliPogled||innerWidth<=760?$('qp').offsetTop+106:$('qCard').getBoundingClientRect().bottom+10, sir=f.offsetWidth, vis=f.offsetHeight, sred=rect.left+rect.width/2||innerWidth/2, nad=(rect.top||innerHeight/3)-vis-6, tesno=nad-rob<24;
       const y0=tesno?Math.max(rob+26,(rect.top||0)+34):nad, dy=-Math.min(100,y0-rob); let x=tesno?sred+(sred>innerWidth*.6?-1:1)*(sir/2+34):sred; x=Math.max(sir/2+10,Math.min(innerWidth-sir/2-10,x));
       f.style.left=x+'px'; f.style.top=y0+'px'; f.style.setProperty('--dy',dy+'px'); setTimeout(()=>f.remove(),1900); }
   };
@@ -1860,8 +1859,10 @@ $('introX').addEventListener('click',()=>hide('intro'));
 // Telefon: tipkovnica prekrije spodnji del zaslona – okno z vprašanjem dvigni nad njo (iOS ne skrči strani sam)
 (function(){
   const mobi=matchMedia('(max-width:760px)');
-  const upd=()=>{ const vv=window.visualViewport; const kb=vv?Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop)):0;
-    window._kb=kb>80?kb:0; document.documentElement.style.setProperty('--kb',window._kb+'px'); };
+  // vidni del zaslona: iPhone ob tipkovnici strani ne skrči, ampak jo še zamakne navzgor (offsetTop)
+  const upd=()=>{ const vv=window.visualViewport, s=document.documentElement.style; if(!vv||vv.scale>1.05) return;
+    s.setProperty('--vt',Math.max(0,Math.round(vv.offsetTop))+'px'); s.setProperty('--vvh',Math.round(vv.height)+'px'); if(mobi.matches&&innerHeight-vv.height>80) document.body.classList.add('tipkam'); };
+  upd(); addEventListener('resize',upd);
   if(window.visualViewport){ visualViewport.addEventListener('resize',upd); visualViewport.addEventListener('scroll',upd); }
   const ans=$('ans');
   ans.addEventListener('focus',()=>{ if(mobi.matches) document.body.classList.add('tipkam'); setTimeout(upd,50); setTimeout(()=>{ upd(); window.scrollTo(0,0); },350); });

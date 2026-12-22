@@ -82,14 +82,19 @@ details{font-size:14px;color:var(--ink2);font-weight:600;margin-top:14px}summary
 #poslji{width:54px;height:54px;border-radius:14px;background:#c3ccd3;color:#fff;display:grid;place-items:center}.moj #poslji{background:var(--red)}
 #spor{font-size:14px;font-weight:700;color:var(--ink2);min-height:20px;margin:0 6px 7px}#spor.err{color:#b8211e}.moj #spor.vrsta1{color:#b8211e}
 .pred{background:var(--night);color:#fff;border-radius:9px;padding:5px 11px;font-size:14px;font-weight:800}
-#pok{position:fixed;inset:0;z-index:5;display:grid;place-items:start center;padding-top:max(8vh,64px);pointer-events:none;text-align:center;color:#fff;opacity:0}
+#pok{position:fixed;inset:var(--vt,0px) 0 0;z-index:5;display:grid;place-items:start center;padding-top:max(8vh,64px);pointer-events:none;text-align:center;color:#fff;opacity:0}
 #pok.on{animation:pokk 2.3s ease both}#pok b{display:block;font-size:min(clamp(58px,15vw,130px),17vh);line-height:.85;font-weight:800;text-shadow:0 10px 40px rgba(10,30,50,.5)}#pok span{font-size:20px;font-weight:800;background:var(--night);border-radius:999px;padding:8px 18px;display:inline-block;margin-top:14px}
 @keyframes pokk{0%{opacity:0;transform:scale(.5)}9%{opacity:1;transform:scale(1.08)}16%,82%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
-#stej{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;font-size:110px;font-weight:800;color:#fff;text-shadow:0 8px 30px rgba(10,30,50,.5);pointer-events:none}
+#stej{position:fixed;left:50%;top:var(--sr,50%);transform:translate(-50%,-50%);z-index:5;font-size:110px;font-weight:800;color:#fff;text-shadow:0 8px 30px rgba(10,30,50,.5);pointer-events:none}
 #zveza{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;background:var(--red);color:#fff;font-weight:800;font-size:14px;border-radius:999px;padding:9px 16px}
-@media (max-height:560px){#oder{padding-top:calc(8px + env(safe-area-inset-top))}.igra .vrh{opacity:0;pointer-events:none}.kart{padding:10px 14px}.kart p{display:none}}
+.nizko #oder{padding:calc(8px + env(safe-area-inset-top)) 8px 8px}.nizko.igra .vrh{opacity:0;pointer-events:none}.nizko .kart{padding:10px 14px}.nizko .kart p{display:none}.nizko .ig.jaz .t{opacity:0}.nizko #drzi{margin-bottom:5px}.nizko .kart h2{font-size:20px}.nizko #bili{margin-top:6px}.nizko .vnos{padding:8px}.nizko #spor{margin-bottom:4px}.nizko #odg,.nizko #poslji{height:48px}
+@media (max-width:760px){#oder{justify-content:flex-end;gap:8px}} /* telefon: vprašanje tik nad vnosom, vse skupaj nad tipkovnico */
+/* kdo drži kepo in koliko časa je še varno */
+#drzi{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;margin:0 0 9px}#drzi b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#drzi span{flex:none;background:rgba(255,255,255,.14);border-radius:999px;padding:4px 11px;font-variant-numeric:tabular-nums}
+.kart.moja{box-shadow:0 0 0 4px var(--red),var(--senca)}.kart.moja #drzi b{font-size:17px;color:#ff8a86}#drzi span.nevarno{background:var(--red);animation:nev .7s ease-in-out infinite alternate}@keyframes nev{to{transform:scale(1.07)}}
+.vnos.prav{box-shadow:0 0 0 4px #1d9a56,var(--senca)}#spor.ok{color:#137a42;font-size:16px;font-weight:800}
 @media (min-width:1100px){#konec{left:auto!important;right:5vw!important;margin:0!important;transform:translateY(-50%)!important;top:50%!important;bottom:auto!important}}
-@media (prefers-reduced-motion:reduce){#odg.slab{animation:none}#pok.on{animation:pokm 2.3s both}@keyframes pokm{0%,85%{opacity:1}100%{opacity:0}}}
+@media (prefers-reduced-motion:reduce){#odg.slab,#drzi span.nevarno{animation:none}#pok.on{animation:pokm 2.3s both}@keyframes pokm{0%,85%{opacity:1}100%{opacity:0}}}
 </style>
 </head>
 <body>
@@ -118,8 +123,8 @@ details{font-size:14px;color:var(--ink2);font-weight:600;margin-top:14px}summary
 </section>
 
 <main id="oder" class="hidden">
-  <div class="kart" id="kart" aria-live="polite"><h2 class="disp" id="vpr"></h2><p id="nam"></p><div id="bili"></div></div>
-  <div class="vnos" id="vnos"><div id="spor" aria-live="polite"></div><form id="fOdg" autocomplete="off"><input id="odg" maxlength="60" aria-label="Tvoj odgovor" placeholder="Pripravi odgovor …" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><button id="poslji" aria-label="Podaj kepo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form></div>
+  <div class="kart" id="kart" ><div id="drzi"><b id="drziT" aria-live="polite"></b><span id="drziC"></span></div><h2 class="disp" id="vpr" aria-live="polite"></h2><p id="nam"></p><div id="bili"></div></div>
+  <div class="vnos" id="vnos"><div id="spor" aria-live="polite"></div><form id="fOdg" autocomplete="off"><input id="odg" maxlength="60" autocorrect="off" aria-label="Tvoj odgovor" placeholder="Pripravi odgovor …" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><button id="poslji" aria-label="Podaj kepo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form></div>
 </main>
 <div id="pok" aria-live="assertive"><div><b class="disp" id="pokB">POK!</b><span id="pokT"></span></div></div><div id="stej" class="disp hidden"></div>
 
@@ -219,9 +224,9 @@ function vrzi(od,komu){ const a=new THREE.Vector3(); if(!drzi(od,a)){ drzalec=ko
 
 /* ---------- kamera: krog je vedno v prostoru med vprašanjem in vnosom ---------- */
 let W=0,Hh=0,cilj={d:9,y:0},zdajK=null;
-function izmeri(){ W=innerWidth; Hh=innerHeight; const vv=window.visualViewport, h=vv?vv.height:Hh; document.documentElement.style.setProperty('--vh',h+'px'); $('oder').style.transform=vv&&vv.offsetTop?`translateY(${vv.offsetTop}px)`:'';
-  let zg=70,sp=h-20; if(!$('oder').classList.contains('hidden')){ zg=$('kart').offsetTop+$('kart').offsetHeight+(liki.size>4?72:44); sp=$('vnos').offsetTop-46; } $('oznake').classList.toggle('tesno',sp-zg<(liki.size>4?112:90)); const fr=Math.max(110,sp-zg), t=2*Math.tan(THREE.MathUtils.degToRad(19));
-  const dv=(R*1.0+2.7)*Hh/(fr*t), ds=(2*R*1.12+1.5)*Hh/(W*.96*t); cilj={d:Math.max(dv,ds,6.2),y:(zg+sp)/2-Hh/2};
+function izmeri(){ W=innerWidth; Hh=innerHeight; const vv=window.visualViewport; if(vv&&vv.scale>1.05) return; const h=vv?vv.height:Hh, vt=vv?Math.max(0,vv.offsetTop):0, st=document.documentElement.style; st.setProperty('--vh',h+'px'); st.setProperty('--vt',vt+'px'); document.body.classList.toggle('nizko',h<560); $('oder').style.transform=vt?`translateY(${vt}px)`:'';
+  let zg=70,sp=h-20; if(!$('oder').classList.contains('hidden')){ const tel=W<=760, rob=liki.size>4?72:44; if(tel&&h<560){ zg=vt+30; sp=vt+$('kart').offsetTop+14; } else { zg=vt+(tel?58:$('kart').offsetTop+$('kart').offsetHeight)+rob; sp=vt+(tel?$('kart'):$('vnos')).offsetTop-46; } } $('oznake').classList.toggle('tesno',sp-zg<(liki.size>4?112:90)); const fr=Math.max(110,sp-zg), t=2*Math.tan(THREE.MathUtils.degToRad(19));
+  const dv=(R*1.0+2.7)*Hh/(fr*t), ds=(2*R*1.12+1.5)*Hh/(W*.96*t); cilj={d:Math.min(Math.max(dv,ds,6.2),h<560?19:99),y:(zg+sp)/2-Hh/2}; st.setProperty('--sr',(zg+sp)/2+'px');
   if(ris){ ris.setSize(W,Hh,false); } kam.aspect=W/Hh; }
 addEventListener('resize',izmeri); if(window.visualViewport){ visualViewport.addEventListener('resize',izmeri); visualViewport.addEventListener('scroll',izmeri); }
 
@@ -318,9 +323,9 @@ function novo(){
     if(d.tip==='odsel'&&d.uid!==jaz){ drzalec=S.na_vrsti; }
   }
   if(S.stanje!=='igra'){ drzalec=null; let_=null; }
-  if(prej&&prej.runda!==S.runda){ $('odg').value=''; predlog=null; }
+  if(prej&&prej.runda!==S.runda){ $('odg').value=''; }
   prvic=false; risi(); }
-function oblak(u,t){ const l=liki.get(u); if(!l||u===jaz) return; l.obl=t; l.oblOb=performance.now(); }
+function oblak(u,t){ const l=liki.get(u); if(!l) return; l.obl=t; l.oblOb=performance.now(); }
 const srcki=n=>'❤️'.repeat(Math.max(0,n)), naz=(l)=>`<i style="background:${l?l.b[0]:'#999'}"></i>`;
 function pokazi(k){ for(const i of ['vstop','lobi','oder','konec']) $(i).classList.toggle('hidden',i!==k); document.body.classList.toggle('igra',k==='oder'); $('nazaj').textContent=k==='vstop'?'← Do vrha?':'← Zapusti'; }
 let vabi=false;
@@ -332,30 +337,31 @@ function risi(){
     l.el.className='ig'+(i.uid===jaz?' jaz':'')+(S.na_vrsti===i.uid?' drzi':'')+(i.tu?'':' stran')+(S.stanje!=='cakanje'&&i.srca<=0?' ven':''); if(l.obl){ const o=document.createElement('div'); o.className='o'; o.textContent=l.obl; l.el.querySelector('.o')?.remove(); l.el.appendChild(o); l.obl=null; setTimeout(()=>o.remove(),1950); } }
   if(zaslon==='lobi'){ $('lKoda').textContent=S.koda; $('lIgr').innerHTML=S.igralci.map(i=>`<li class="${i.tu?'':'stran'}">${naz(liki.get(i.uid))}<div>${esc(i.ime)}</div><span>${[i.uid===jaz?'ti':'',i.uid===S.gostitelj?'vodi sobo':'',i.tu?'':'ni na strani'].filter(Boolean).join(' · ')}</span></li>`).join('');
     $('zacni').disabled=!gost||tu<2; $('zacni').textContent=tu<2?'Čakamo še vsaj enega':gost?`Začni igro (${tu})`:`Igro začne ${kdo(S.gostitelj).ime}`; $('bot').classList.toggle('hidden',!DEV||S.igralci.length>7); }
-  if(zaslon==='oder'){ $('vpr').textContent=S.vprasanje.t; $('nam').textContent=S.vprasanje.h; const b=S.uporabljeni.slice().reverse().map(o=>`<span>${esc(o)}</span>`).join(''); if($('bili').innerHTML!==b){ $('bili').innerHTML=b; $('bili').scrollLeft=0; } if(bil&&zivim()) $('odg').focus({preventScroll:true}); stanjeVnosa(); }
+  if(zaslon==='oder'){ $('vpr').textContent=S.vprasanje.t; $('nam').textContent=brezPrimera(S.vprasanje.h); $('nam').classList.toggle('hidden',!$('nam').textContent); const b=S.uporabljeni.slice().reverse().map(o=>`<span>${esc(o)}</span>`).join(''); if($('bili').innerHTML!==b){ $('bili').innerHTML=b; $('bili').scrollLeft=0; } if(bil&&zivim()) $('odg').focus({preventScroll:true}); stanjeVnosa(); }
   if(zaslon==='konec'&&!zakasni){ const z=kdo(S.zmagovalec), jz=S.zmagovalec===jaz; $('kNas').textContent=jz?'Zmaga je tvoja!':`Zmaga: ${z.ime}`; $('kPod').textContent=jz?'Kepa te ni dobila.':'Kepa je dobila vse ostale.';
     $('kLj').innerHTML=[...S.igralci].sort((a,b)=>(a.mesto_konec||9)-(b.mesto_konec||9)).map(i=>`<li><b class="n">${i.mesto_konec?i.mesto_konec+'.':'–'}</b>${naz(liki.get(i.uid))}<div>${esc(i.ime)}${i.naj?`<small>najredkejši: ${esc(i.naj)}</small>`:''}</div><span>${i.podaj} ${podaj(i.podaj)}</span></li>`).join('');
     $('znova').disabled=!gost||tu<2; $('znova').textContent=tu<2?'Čakamo še vsaj enega':gost?'Še enkrat':`Novo igro začne ${kdo(S.gostitelj).ime}`; }
   izmeri(); }
+const brezPrimera=h=>String(h||'').replace(/[\s,;:–(-]*\b(npr|na primer|recimo|kot)\b.*$/i,'').trim(); // primer bi bil zastonj odgovor
 const podaj=n=>{ const m=n%100; return m===1?'podaja':m===2?'podaji':m===3||m===4?'podaje':'podaj'; };
-let bilNaVrsti=false, predlog=null, napDo=0;
+let bilNaVrsti=false, napDo=0;
 function sporoci(t,c=''){ $('spor').textContent=t; $('spor').className=c; }
-function stanjeVnosa(){ const moj=naVrsti(); $('vnos').classList.toggle('moj',!!moj); if(moj&&!bilNaVrsti){ zvok('moj'); if(navigator.vibrate) navigator.vibrate(40); napDo=0; $('odg').focus({preventScroll:true}); $('odg').placeholder='Odgovori in podaj!'; } if(!moj&&bilNaVrsti){ predlog=null; $('odg').placeholder='Pripravi odgovor …'; } bilNaVrsti=moj;
-  if(performance.now()<napDo||predlog) return; if(!zivim()) return sporoci('Zdaj navijaš. Kepa te je že dobila.'); if(moj) return sporoci('Kepo držiš ti! Odgovori in jo podaj.','vrsta1'); if(performance.now()<zacne) return sporoci(S.na_vrsti===jaz?'Pripravi se, začneš ti.':`Začne ${kdo(S.na_vrsti).ime}.`); sporoci(`Kepo drži ${kdo(S.na_vrsti).ime}. Odgovor si lahko že pripraviš.`); }
-let zadStej='', zadUtrip=0;
+function stanjeVnosa(){ const moj=naVrsti(); $('vnos').classList.toggle('moj',!!moj); if(moj&&!bilNaVrsti){ zvok('moj'); if(navigator.vibrate) navigator.vibrate(40); napDo=0; $('odg').focus({preventScroll:true}); $('odg').placeholder='Odgovori in podaj!'; } if(!moj&&bilNaVrsti)$('odg').placeholder='Pripravi odgovor …'; bilNaVrsti=moj;
+  if(performance.now()<napDo) return; if(!zivim()) return sporoci('Zdaj navijaš. Kepa te je že dobila.'); if(moj) return sporoci('Vpiši odgovor in pritisni Enter!','vrsta1'); if(performance.now()<zacne) return sporoci(S.na_vrsti===jaz?'Pripravi se, začneš ti.':`Začne ${kdo(S.na_vrsti).ime}.`); sporoci('Odgovor si lahko že pripraviš.'); }
+let zadStej='', zadUtrip=0; const VARNO=10000; // kepa v prvih 10 s kroga nikoli ne poči (kepa_krog v supabase/kepa.sql)
 function uraVidno(t){ const igra=S&&S.stanje==='igra', o=igra?zacne-t:0, pok=t<pokDo; $('kart').classList.toggle('skrit',!igra||pok); $('vnos').style.visibility=S&&S.stanje==='konec'?'hidden':''; const n=igra&&!pok&&o>0?String(Math.min(3,Math.ceil(o/1000))):''; if(n!==zadStej){ zadStej=n; $('stej').textContent=n; $('stej').classList.toggle('hidden',!n); if(n) zvok('ujem'); }
+  if(igra){ const moja=o<=0&&S.na_vrsti===jaz, k=S.na_vrsti===jaz?'ti':kdo(S.na_vrsti).ime, var_=Math.ceil((VARNO-(t-zacne))/1000), dT=o>0?(k==='ti'?'Začneš ti':`Začne ${k}`):moja?'☃️ TI držiš kepo!':`Kepo drži ${k}`, dC=o>0?'':var_>0?`varno še ${var_} s`:'lahko poči!';
+    if($('drziT').textContent!==dT) $('drziT').textContent=dT; if($('drziC').textContent!==dC){ $('drziC').textContent=dC; $('drziC').className=o<=0&&var_<=0?'nevarno':''; $('drziC').style.display=dC?'':'none'; } $('kart').classList.toggle('moja',moja); }
   if(igra&&o<=0){ if(!drzalec&&!let_&&S.na_vrsti){ drzalec=S.na_vrsti; drziOd=t; } if(naVrsti()!==bilNaVrsti||(!bilNaVrsti&&$('spor').textContent.startsWith('Začne'))) stanjeVnosa();
     // srčni utrip se pospešuje s trajanjem kroga, ne s skritim časom – tega brskalnik ne pozna
     const int=Math.max(420,1100-(t-zacne)*.022); if(t-zadUtrip>int){ zadUtrip=t; if(!document.hidden) zvok('srcni'); } } }
 
 /* ================= VNOS ================= */
-$('fOdg').onsubmit=e=>{ e.preventDefault(); const v=$('odg').value.trim(); $('odg').focus({preventScroll:true}); if(!v) return; if(!zivim()) return; if(!naVrsti()){ napaka('Počakaj, da dobiš kepo.',900); return; } oddaj(v,predlog&&predlog.v===v?{brezPredloga:true}:{}); };
+$('fOdg').onsubmit=e=>{ e.preventDefault(); const v=$('odg').value.trim(); $('odg').focus({preventScroll:true}); if(!v) return; if(!zivim()) return; if(!naVrsti()){ napaka('Počakaj, da dobiš kepo.',900); return; } oddaj(v); };
 function napaka(t,ms=2600){ napDo=performance.now()+ms; sporoci(t,'err'); $('odg').classList.remove('slab'); void $('odg').offsetWidth; $('odg').classList.add('slab'); setTimeout(()=>S&&S.stanje==='igra'&&stanjeVnosa(),ms+30); }
-async function oddaj(v,dod){ if(posiljam) return; posiljam=true; const r0=S.runda; let r=null; try{ const x=await sb.functions.invoke('kepa',{body:{koda,runda:r0,vnos:v,...dod}}); if(!x.error) r=x.data; }catch(e){} posiljam=false; predlog=null; if(!S||S.runda!==r0){ return; }
-  if(!r) napaka('Ni povezave. Pritisni še enkrat.'); else if(r.stanje==='sprejeto'){ $('odg').value=''; napDo=0; osvezi(); }
-  else if(r.stanje==='predlog'){ predlog={v}; $('spor').className=''; $('spor').innerHTML=`Si mislil/a <button type="button" class="pred">${esc(r.predlog)}</button> ?`; $('spor').querySelector('button').onclick=()=>{ $('odg').focus({preventScroll:true}); oddaj(v,{potrdi:true}); }; }
-  else if(r.stanje==='uporabljen'){ zvok('ne'); napaka(`»${r.odgovor}« je že bilo. Poskusi z drugim.`); $('odg').select(); } else if(r.stanje==='zavrnjeno'){ zvok('ne'); napaka(`»${v}« ni na seznamu. Poskusi z drugim.`); $('odg').select(); } else osvezi(); }
-$('odg').oninput=()=>{ if(predlog){ predlog=null; stanjeVnosa(); } };
+async function oddaj(v){ if(posiljam) return; posiljam=true; const r0=S.runda; let r=null; try{ const x=await sb.functions.invoke('kepa',{body:{koda,runda:r0,vnos:v}}); if(!x.error) r=x.data; }catch(e){} posiljam=false; if(!S||S.runda!==r0){ return; }
+  if(!r) napaka('Ni povezave. Pritisni še enkrat.'); else if(r.stanje==='sprejeto'){ $('odg').value=''; napDo=performance.now()+1900; sporoci(`✓ ${r.odgovor} velja!`,'ok'); $('vnos').classList.add('prav'); setTimeout(()=>{ $('vnos').classList.remove('prav'); if(S&&S.stanje==='igra') stanjeVnosa(); },1930); osvezi(); }
+  else if(r.stanje==='uporabljen'){ zvok('ne'); napaka(`✕ »${r.odgovor}« je že bilo. Poskusi z drugim.`); $('odg').select(); } else if(r.stanje==='zavrnjeno'){ zvok('ne'); napaka(`✕ »${v}« ni na seznamu. Poskusi z drugim.`); $('odg').select(); } else osvezi(); }
 
 /* ================= GUMBI ================= */
 async function zacniIgro(n){ $(n).textContent=''; try{ await rpc('kepa_zacni',{p_koda:koda}); vabi=false; await osvezi(); }catch(e){ $(n).textContent=besedilo(e.message); } }

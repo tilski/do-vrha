@@ -24,7 +24,7 @@ export function ustvariKepo({db}){
     if(!s) throw new Napaka('ni_sobe',404);
     if(s.stanje!=='igra'||s.runda!==runda||s.na_vrsti!==uid) return {stanje:'prepozno'};
     const cat=await seznam(s.vprasanje_id); let it=match(cat,vnos);
-    if(!it){ const sg=suggest(cat,vnos); if(sg&&telo.potrdi) it=sg; else if(sg&&!telo.brezPredloga) return {stanje:'predlog',predlog:sg.canon}; }
+    if(!it) it=suggest(cat,vnos); // približen zapis velja takoj
     if(!it){ // AI tu ne presoja (kepa ne čaka); vnos pregleda nočni pregled zgrešenih
       const {error}=await db.from('zgreseni').insert({vprasanje_id:cat.id,vnos,datum:danesLj(),uid}); if(error) console.error('zgreseni',error.message);
       return {stanje:'zavrnjeno'}; }

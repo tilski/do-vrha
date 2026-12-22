@@ -83,8 +83,7 @@ export function ustvariJedro({db,presodiAI}){
 
     const vnos=String(telo.vnos||'').replace(/\s+/g,' ').trim().slice(0,60); if(!norm(vnos)) return {stanje:'zavrnjeno',razlog:'prazno',preteklo:el};
     let cat=await seznam(c), it=match(cat,vnos);
-    if(!it){ const sg=suggest(cat,vnos);
-      if(sg&&telo.potrdi) it=sg; else if(sg&&!telo.brezPredloga) return {stanje:'predlog',predlog:sg.canon,preteklo:el}; }
+    if(!it&&!telo.brezPredloga) it=suggest(cat,vnos); // približen zapis (tipkarska napaka, del imena) velja takoj, brez potrjevanja
     if(!it){ const r=await presodiAI({uid,vid:c.id,vnos}).catch(e=>{ console.error('AI',String(e)); return null; });
       if(r&&r.stanje==='sprejeto'&&r.odgovor){ cat=await seznam(c,true); it=cat.items.find(x=>x.canon===r.odgovor)||null; }
       if(!it){ const {error}=await db.from('zgreseni').insert({vprasanje_id:c.id,vnos,datum,uid}); if(error) console.error('zgreseni',error.message);

@@ -37,8 +37,8 @@ const r0 = dva[0].rezultat; t('metri = redkost × hitrost', r0.vm === Math.round
 t('ponovna oddaja ne spremeni', (await a.f('odgovor', { mesto: 0, vnos: 'karkoli' })).rezultat.vm === r0.vm);
 await a.f('vprasanje', { mesto: 1 }); await premakni(a.uid, 1, 29); const poc = await a.f('odgovor', { mesto: 1, vnos: odgovori(1)[1].odgovor, signali: clovek }); t('počasen ne izgubi', poc.rezultat.hitrost >= 1 && poc.rezultat.hitrost < 1.03 && poc.rezultat.vm >= poc.rezultat.osnova, JSON.stringify(poc));
 await a.f('vprasanje', { mesto: 2 }); await premakni(a.uid, 2, 40); t('po izteku je megla', (await a.f('odgovor', { mesto: 2, vnos: odgovori(2)[0].odgovor, signali: clovek })).rezultat.vm === 0);
-// tipkarska napaka → predlog → potrditev
-await a.f('vprasanje', { mesto: 3 }); const d3 = odgovori(3).find((o) => /^[a-zčšž]{8,}$/i.test(o.odgovor)); if (d3) { const n = d3.odgovor.slice(0, 4) + (d3.odgovor[4] === 'b' ? 'm' : 'b') + d3.odgovor.slice(5); /* ne q: ta zveni kot k in je sprejet takoj */ const p = await a.f('odgovor', { mesto: 3, vnos: n, signali: clovek }); t('predlog', p.stanje === 'predlog', n + JSON.stringify(p)); if (p.stanje === 'predlog') t('potrjen predlog', (await a.f('odgovor', { mesto: 3, vnos: n, potrdi: true, signali: clovek })).rezultat?.ans === p.predlog); }
+// tipkarska napaka → sprejeto takoj, brez potrjevanja
+await a.f('vprasanje', { mesto: 3 }); const d3 = odgovori(3).find((o) => /^[a-zčšž]{8,}$/i.test(o.odgovor)); if (d3) { const n = d3.odgovor.slice(0, 4) + (d3.odgovor[4] === 'b' ? 'm' : 'b') + d3.odgovor.slice(5); /* ne q: ta zveni kot k in je sprejet takoj */ const p = await a.f('odgovor', { mesto: 3, vnos: n, signali: clovek }); t('približen zapis velja takoj', p.stanje === 'sprejeto' && !!p.rezultat?.ans, n + JSON.stringify(p)); }
 { const s = await a.f('stanje'); if (s.i === 3) await a.f('odgovor', { mesto: 3, vnos: odgovori(3)[0].odgovor, signali: clovek }); }
 // AI sprejme nov odgovor
 presodi(async ({ vid, vnos }) => { await pg.query("insert into odgovori (vprasanje_id,rang,odgovor,vir,potrjeno) values ($1,9999,$2,'ai',false)", [vid, vnos]); return { stanje: 'sprejeto', odgovor: vnos }; });
