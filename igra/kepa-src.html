@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Kepa – Do vrha?</title>
+<meta name="description" content="Odgovori in podaj kepo, preden se razleti. Igra za 2–8 prijateljev.">
+<meta name="theme-color" content="#24425f">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon.png">
+<link rel="apple-touch-icon" href="ikona-180.png">
+<meta property="og:title" content="Kepa – Do vrha?">
+<meta property="og:description" content="Odgovori in podaj kepo, preden se razleti. Igra za 2–8 prijateljev.">
+<meta property="og:image" content="https://dovrha.top/og.png">
+<meta property="og:locale" content="sl_SI">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f1a24;--ink2:#3d4b58;--mute:#5f6d79;--red:#e0312d;--night:#13202c;--papir:rgba(250,252,253,.96);--senca:0 24px 60px -20px rgba(8,18,30,.65)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:Manrope,system-ui,sans-serif;color:var(--ink);background:#24425f}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit}
+.disp{font-family:"Bricolage Grotesque",Manrope,sans-serif;letter-spacing:-.02em}
+.hidden{display:none!important}
+:focus-visible{outline:3px solid #7cc4f5;outline-offset:2px}
+#nebo{position:fixed;inset:0;background:linear-gradient(180deg,#1d3854 0%,#4a789f 45%,#b9cfdf 72%,#e6eef3 100%)}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+#oznake{position:fixed;inset:0;visibility:hidden;pointer-events:none;overflow:hidden;z-index:2}
+.igra #oznake{visibility:visible}
+/* igralec nad glavo */
+.ig{position:absolute;left:0;top:0;text-align:center;white-space:nowrap;transition:opacity .3s}
+.ig .t{display:inline-block;background:rgba(19,32,44,.82);color:#fff;border-radius:12px;padding:4px 10px 5px;font-size:13px;font-weight:800;line-height:1.25}
+.ig.jaz .t{background:#fff;color:var(--ink)}
+.ig.drzi .t{background:var(--red);color:#fff}
+.ig .s{display:block;font-size:11px;letter-spacing:1px;min-height:14px}
+.ig .m{display:block;height:3px;border-radius:3px;background:rgba(140,160,178,.45);margin-top:2px;overflow:hidden}.ig .m i{display:block;height:100%;background:#7cc4f5;transition:width .4s}
+.ig .ime{display:block;max-width:150px;overflow:hidden;text-overflow:ellipsis}.ig.drzi{z-index:3}
+.gneca .t{padding:3px 7px 4px;font-size:12px;border-radius:10px}.gneca .s{letter-spacing:0}@media (max-width:600px){.gneca .ime{max-width:62px}.gneca .t{font-size:11px;padding:2px 6px 3px}}
+.tesno .ig:not(.jaz):not(.drzi) .t{opacity:0}
+.ig.ven{opacity:.6}.ig.stran .t{opacity:.55}
+.ig .o{position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);background:#fff;color:var(--ink);font-size:15px;font-weight:800;padding:6px 12px;border-radius:13px;box-shadow:0 8px 20px -8px rgba(0,0,0,.45);max-width:230px;overflow:hidden;text-overflow:ellipsis;animation:oblak 1.9s ease both}
+@keyframes oblak{0%{opacity:0;transform:translate(-50%,8px) scale(.8)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}
+.vrh{position:fixed;left:0;right:0;top:0;z-index:7;display:flex;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 14px 0;pointer-events:none}
+.vrh>*{pointer-events:auto}
+.gumb{display:inline-flex;align-items:center;height:44px;padding:0 15px;border-radius:999px;background:rgba(250,252,253,.86);font-size:14px;font-weight:800;color:var(--ink);text-decoration:none}
+.gumb:hover{background:#fff}
+/* okna */
+.okno{position:fixed;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 24px));max-height:calc(100dvh - 130px);overflow:auto;background:var(--papir);border-radius:26px;padding:26px 24px 22px;box-shadow:var(--senca)}
+.okno h1{font-size:58px;line-height:.9;margin:0 0 10px;font-weight:800}.okno h1 em{font-style:normal;color:var(--red)}
+.okno h2{font-size:32px;line-height:1;margin:0 0 6px;font-weight:800;overflow-wrap:anywhere}
+.uvod{font-size:16px;line-height:1.5;color:var(--ink2);margin:0 0 18px;font-weight:500}
+label{display:block;font-size:13px;font-weight:700;color:var(--ink2);margin:0 0 6px}
+.polje{width:100%;height:52px;border:0;border-radius:14px;padding:0 16px;font:700 17px Manrope,sans-serif;color:var(--ink);background:#fff;box-shadow:inset 0 0 0 1.5px rgba(15,26,36,.16);margin-bottom:14px}
+.polje:focus{outline:none;box-shadow:inset 0 0 0 2.5px var(--ink)}
+.glavni{width:100%;min-height:54px;background:var(--red);color:#fff;font-weight:800;font-size:17px;border-radius:16px;padding:12px}
+.glavni:hover{background:#c72723}.glavni:disabled{background:#c3ccd3;color:#55636f;cursor:default}
+.drugi{min-height:52px;background:var(--night);color:#fff;font-weight:800;font-size:15px;border-radius:14px;padding:0 18px}.drugi:hover{background:#000}
+.tih{background:rgba(15,26,36,.07);color:var(--ink)}.tih:hover{background:rgba(15,26,36,.13)}
+.vrsta{display:flex;gap:8px}.vrsta .polje{margin:0;flex:1;min-width:0}
+.ali{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:13px;font-weight:700;margin:18px 0 14px}.ali::before,.ali::after{content:"";flex:1;height:1px;background:rgba(15,26,36,.14)}
+#koda{text-transform:uppercase;letter-spacing:.2em;text-align:center}#koda::placeholder{letter-spacing:.02em;text-transform:none;font-weight:600}
+.nap:empty{display:none}.nap{font-size:14px;font-weight:700;color:#b8211e;margin:10px 0 0}
+.velika{font-size:76px;font-weight:800;line-height:1;letter-spacing:.06em;margin:2px 0 12px;text-align:center;user-select:all}
+.lj{list-style:none;margin:16px 0;padding:0;display:grid;gap:6px}
+.lj li{display:flex;align-items:center;gap:10px;background:#fff;border-radius:13px;padding:10px 13px;font-weight:800;font-size:15px}
+.lj li i{flex:none;width:14px;height:14px;border-radius:50%}.lj li span{margin-left:auto;font-size:12px;font-weight:700;color:var(--mute);text-align:right}.lj li.stran{opacity:.5}
+.lj li b.n{flex:none;width:24px;font-size:18px}.lj li div{min-width:0;overflow-wrap:anywhere}.lj small{display:block;font-size:12px;font-weight:600;color:var(--mute)}
+details{font-size:14px;color:var(--ink2);font-weight:600;margin-top:14px}summary{cursor:pointer;font-weight:800;padding:6px 0}details ul{margin:6px 0 0;padding-left:20px;display:grid;gap:6px;line-height:1.4}
+/* igra */
+#oder{position:fixed;left:0;right:0;top:0;height:var(--vh,100dvh);z-index:4;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(66px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
+#oder>*{width:min(620px,100%);pointer-events:auto}
+.kart{background:var(--night);color:#fff;border-radius:22px;padding:15px 18px 13px;box-shadow:var(--senca);transition:opacity .25s,transform .35s cubic-bezier(.2,.9,.25,1)}
+.kart.skrit{opacity:0;transform:translateY(-24px)}
+.kart h2{font-size:clamp(21px,4.6vw,32px);line-height:1.08;font-weight:800;margin:0;text-wrap:balance}
+.kart p{margin:4px 0 0;font-size:14px;font-weight:600;color:#b3c5d3}
+#bili{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin-top:9px}#bili:empty{display:none}#bili span{flex:none;font-size:12px;font-weight:700;color:#cfdde8;background:rgba(255,255,255,.12);border-radius:999px;padding:4px 10px}
+.vnos{background:var(--papir);border-radius:22px;padding:11px;box-shadow:var(--senca);transition:box-shadow .2s}
+.vnos.moj{box-shadow:0 0 0 4px var(--red),var(--senca)}
+.vnos form{display:flex;gap:8px}
+#odg{flex:1;min-width:0;height:54px;border:0;border-radius:14px;padding:0 16px;font:800 18px Manrope,sans-serif;color:var(--ink);background:#fff;box-shadow:inset 0 0 0 1.5px rgba(15,26,36,.14)}
+#odg:focus{outline:none;box-shadow:inset 0 0 0 2px var(--ink)}
+#odg.slab{animation:strese .32s}@keyframes strese{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+#poslji{width:54px;height:54px;border-radius:14px;background:#c3ccd3;color:#fff;display:grid;place-items:center}.moj #poslji{background:var(--red)}
+#spor{font-size:14px;font-weight:700;color:var(--ink2);min-height:20px;margin:0 6px 7px}#spor.err{color:#b8211e}.moj #spor.vrsta1{color:#b8211e}
+.pred{background:var(--night);color:#fff;border-radius:9px;padding:5px 11px;font-size:14px;font-weight:800}
+#pok{position:fixed;inset:0;z-index:5;display:grid;place-items:start center;padding-top:max(8vh,64px);pointer-events:none;text-align:center;color:#fff;opacity:0}
+#pok.on{animation:pokk 2.3s ease both}#pok b{display:block;font-size:min(clamp(58px,15vw,130px),17vh);line-height:.85;font-weight:800;text-shadow:0 10px 40px rgba(10,30,50,.5)}#pok span{font-size:20px;font-weight:800;background:var(--night);border-radius:999px;padding:8px 18px;display:inline-block;margin-top:14px}
+@keyframes pokk{0%{opacity:0;transform:scale(.5)}9%{opacity:1;transform:scale(1.08)}16%,82%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+#stej{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;font-size:110px;font-weight:800;color:#fff;text-shadow:0 8px 30px rgba(10,30,50,.5);pointer-events:none}
+#zveza{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;background:var(--red);color:#fff;font-weight:800;font-size:14px;border-radius:999px;padding:9px 16px}
+@media (max-height:560px){#oder{padding-top:calc(8px + env(safe-area-inset-top))}.igra .vrh{opacity:0;pointer-events:none}.kart{padding:10px 14px}.kart p{display:none}}
+@media (min-width:1100px){#konec{left:auto!important;right:5vw!important;margin:0!important;transform:translateY(-50%)!important;top:50%!important;bottom:auto!important}}
+@media (prefers-reduced-motion:reduce){#odg.slab{animation:none}#pok.on{animation:pokm 2.3s both}@keyframes pokm{0%,85%{opacity:1}100%{opacity:0}}}
+</style>
+</head>
+<body>
+<div id="nebo"></div><canvas id="gl" aria-hidden="true"></canvas><div id="oznake"></div>
+<header class="vrh"><button class="gumb" id="nazaj">← Do vrha?</button><button class="gumb" id="zvok" aria-pressed="true"></button></header>
+
+<section class="okno" id="vstop">
+  <h1 class="disp">Kepa<em>!</em></h1>
+  <p class="uvod">Odgovori in podaj kepo naprej, preden se razleti. Nihče ne ve, kdaj bo počilo.</p>
+  <form id="fIme"><label for="ime">Tvoje ime</label><input class="polje" id="ime" maxlength="16" autocomplete="nickname" placeholder="npr. Bor">
+  <button class="glavni" id="ustvari">Ustvari sobo</button></form>
+  <div class="ali" id="ali">ali se pridruži</div>
+  <form class="vrsta" id="fKoda"><input class="polje" id="koda" maxlength="4" placeholder="koda sobe" aria-label="Koda sobe" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="drugi">Vstopi</button></form>
+  <p class="nap" id="nap1" role="alert"></p>
+</section>
+
+<section class="okno hidden" id="lobi">
+  <label style="text-align:center;margin:0">Koda sobe</label>
+  <div class="velika disp" id="lKoda"></div>
+  <button class="drugi tih" id="deli" style="width:100%">Pošlji povezavo prijateljem</button>
+  <ul class="lj" id="lIgr"></ul>
+  <button class="glavni" id="zacni">Začni igro</button>
+  <button class="drugi tih hidden" id="bot" style="width:100%;margin-top:8px">＋ Testni igralec (samo dev)</button>
+  <p class="nap" id="nap2" role="alert"></p>
+  <details><summary>Pravila</summary><ul><li>Vsi imate isto vprašanje. Kdor drži kepo, odgovori in jo s tem poda naprej.</li><li>Odgovor, ki je že bil, ne velja.</li><li>Kepa se razleti ob skritem času. Kdor jo takrat drži, izgubi srce. Vsak ima 3.</li><li>Po podaji ima naslednji vsaj 8 sekund. Dlje ko traja krog, manj časa ostane, najmanj 3 sekunde.</li><li>Redki odgovori hitreje polnijo črto pod imenom. Ko je polna, dobiš dodatno srce.</li><li>Zmaga zadnji, ki ostane.</li></ul></details>
+</section>
+
+<main id="oder" class="hidden">
+  <div class="kart" id="kart" aria-live="polite"><h2 class="disp" id="vpr"></h2><p id="nam"></p><div id="bili"></div></div>
+  <div class="vnos" id="vnos"><div id="spor" aria-live="polite"></div><form id="fOdg" autocomplete="off"><input id="odg" maxlength="60" aria-label="Tvoj odgovor" placeholder="Pripravi odgovor …" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><button id="poslji" aria-label="Podaj kepo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form></div>
+</main>
+<div id="pok" aria-live="assertive"><div><b class="disp" id="pokB">POK!</b><span id="pokT"></span></div></div><div id="stej" class="disp hidden"></div>
+
+<section class="okno hidden" id="konec"><h2 class="disp" id="kNas"></h2><p class="uvod" id="kPod" style="margin-bottom:4px"></p><ul class="lj" id="kLj"></ul><button class="glavni" id="znova">Še enkrat</button><button class="drugi tih" id="vSobo" style="width:100%;margin-top:8px">Povabi še koga</button><p class="nap" id="nap3" role="alert"></p></section>
+<div id="zveza" class="hidden" role="status">Ni povezave, poskušam znova …</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const SUPA=/*SUPA*/null, DEV=/*DEV*/false, $=i=>document.getElementById(i), Q=new URLSearchParams(location.search);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mirno=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const BARVE=[['#e0312d','#2f7fbf'],['#2f7fbf','#f2c230'],['#f2a516','#13202c'],['#2f9e63','#ffffff'],['#8a4fbf','#f2c230'],['#ff7a45','#2f9e63'],['#1fa5a5','#e0312d'],['#d6488c','#ffffff']];
+
+/* ================= PRIZOR ================= */
+// Človeček za Kepo: velika glava, puhovka, šal, palčniki. Vsak igralec ima drugo kapo, lase in polt.
+const POLT=[0xf3cba8,0xe8b48c,0xf7d7bd,0xc98f66,0xf0c39c,0x9a6543,0xf3cba8,0xe2ab82], LASJE=[0x4a2f1c,0xd9a441,0x1d1713,0x8a4a25,0x2c2119,0x15100d,0xb5532a,0x5b3a22];
+function clovek(maj,dod,n){ const M=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r}), jak=M(maj,.62), akc=M(dod,.9), koza=M(POLT[n%8],.7), las=M(LASJE[n%8],1), hl=M(0x2c3b49), cev=M(0x5a3d28), bel=M(0xffffff,.95), crn=M(0x1a2027,.35);
+  const g=new THREE.Group(), telo=new THREE.Group(), glava=new THREE.Group(); g.add(telo);
+  const K=(st,geo,mat,x=0,y=0,z=0,sx=1,sy=1,sz=1)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.scale.set(sx,sy,sz); m.castShadow=true; m.receiveShadow=true; st.add(m); return m; }, kr=(r,a=22,b=16)=>new THREE.SphereGeometry(r,a,b);
+  const noge=[-1,1].map(s=>{ const L=new THREE.Group(); L.position.set(s*.15,.52,0); K(L,new THREE.CapsuleGeometry(.115,.22,4,12),hl,0,-.17,0); K(L,kr(.15),cev,0,-.42,.05,.95,.72,1.35); K(L,new THREE.TorusGeometry(.115,.035,8,18),akc,0,-.31,0).rotation.x=Math.PI/2; g.add(L); return L; });
+  // puhovka iz prešitih obročev
+  [[.31,.6],[.345,.75],[.34,.9],[.3,1.04]].forEach(([r,y])=>K(telo,kr(r,26,14),jak,0,y,0,1,.46,.86)); K(telo,kr(.27),jak,0,.82,0,1,1.05,.86);
+  K(telo,new THREE.CapsuleGeometry(.012,.34,3,6),akc,0,.84,.285); K(telo,kr(.24),jak,0,1.1,-.13,1,.55,.8); // zadrga, kapuca
+  K(telo,new THREE.TorusGeometry(.17,.075,10,24),akc,0,1.17,0).rotation.x=Math.PI/2; const sal=K(telo,new THREE.CapsuleGeometry(.055,.24,4,8),akc,.13,1.0,.245,1,1,.5); sal.rotation.z=.16;
+  const roke=[-1,1].map(s=>{ const A=new THREE.Group(); A.position.set(s*.31,1.07,0); K(A,kr(.125),jak); [[-.13,.118],[-.28,.11],[-.43,.102]].forEach(([y,r])=>K(A,kr(r,18,12),jak,0,y,0,1,.86,1)); K(A,new THREE.TorusGeometry(.085,.03,8,16),akc,0,-.53,0).rotation.x=Math.PI/2; K(A,kr(.105),akc,0,-.62,0,.9,1.1,1); K(A,kr(.045,10,8),akc,-s*.085,-.58,.04); telo.add(A); return A; });
+  // glava
+  glava.position.set(0,1.5,0); telo.add(glava); K(glava,kr(.3,30,24),koza,0,0,0,1,.97,.95); [-1,1].forEach(s=>K(glava,kr(.055,12,10),koza,s*.29,-.02,0)); K(glava,kr(.042,12,10),koza,0,-.035,.29);
+  const oci=[-1,1].map(s=>{ const o=new THREE.Group(); o.position.set(s*.105,.03,.262); K(o,kr(.043,14,12),crn,0,0,0,.85,1.15,.5); K(o,kr(.014,8,6),new THREE.MeshBasicMaterial({color:0xffffff}),.014,.02,.02); glava.add(o); return o; });
+  const obrvi=[-1,1].map(s=>{ const o=K(glava,new THREE.CapsuleGeometry(.011,.06,3,6),las,s*.105,.115,.268); o.rotation.z=Math.PI/2; return o; });
+  [-1,1].forEach(s=>K(glava,kr(.05,12,8),new THREE.MeshStandardMaterial({color:0xf0857a,transparent:true,opacity:.5,roughness:1}),s*.175,-.065,.225,1,.65,.4));
+  const nasmeh=K(glava,new THREE.TorusGeometry(.06,.011,6,16,Math.PI),crn,0,-.095,.267); nasmeh.rotation.z=Math.PI; const usta=K(glava,kr(.045,14,12),M(0x5b1f22),0,-.13,.262,1,1.1,.4); usta.visible=false;
+  K(glava,kr(.305,26,18),las,0,.02,-.035,1,1,.95); // lasje zadaj
+  const v=n%4, rob=(m,y=.09,r=.285,d=.062)=>{ const o=K(glava,new THREE.TorusGeometry(r,d,10,28),m,0,y,-.01); o.rotation.x=Math.PI/2-.1; }, pol=(m,r=.318,h=1)=>K(glava,new THREE.SphereGeometry(r,28,14,0,Math.PI*2,0,Math.PI/2),m,0,.08,-.012,1,h,1);
+  if(v===0){ pol(akc,.312,1.02); rob(bel); K(glava,kr(.095),bel,0,.44,-.02); }                                   // kapa s cofom
+  else if(v===1){ const m=pol(M(dod,.3),.33,.95); K(glava,new THREE.TorusGeometry(.325,.018,6,28),crn,0,.085,-.012).rotation.x=Math.PI/2; [-.1,0,.1].forEach(x=>K(glava,new THREE.CapsuleGeometry(.014,.16,3,6),crn,x,.375-Math.abs(x)*.35,-.02).rotation.x=Math.PI/2); } // čelada
+  else if(v===2){ pol(akc,.312,.95); rob(M(0xd9c3a0,1),.1,.285,.075); [-1,1].forEach(s=>K(glava,kr(.1),M(0xd9c3a0,1),s*.29,-.07,-.02,.5,1.35,.9)); }          // ušanka
+  else { K(glava,kr(.312,26,16),las,0,.055,-.02,1,1,.96).position.z=-.045; rob(akc,.115,.282,.055); K(glava,kr(.12),las,0,.33,-.1); if(n%8===7) [-1,1].forEach(s=>K(glava,new THREE.CapsuleGeometry(.055,.24,4,8),las,s*.27,-.2,-.03)); } // trak in figa
+  const kup=K(glava,new THREE.SphereGeometry(.36,22,12,0,Math.PI*2,0,Math.PI/2),bel,0,.14,0,1.05,.95,1.05); kup.visible=false; // sneg na glavi po poku
+  return {g,up:telo,arms:roke,noge,glava,oci,obrvi,nasmeh,usta,kup}; }
+const scena=new THREE.Scene(); scena.fog=new THREE.Fog(0xb4cbdc,17,48);
+const kam=new THREE.PerspectiveCamera(38,1,.1,120); let ris=null;
+try{ ris=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true,alpha:true}); ris.setPixelRatio(Math.min(2,devicePixelRatio)); ris.shadowMap.enabled=true; ris.shadowMap.type=THREE.PCFSoftShadowMap; ris.outputColorSpace=THREE.SRGBColorSpace; ris.toneMapping=THREE.ACESFilmicToneMapping; ris.toneMappingExposure=1.22; }catch(e){ console.log('brez 3D',e.message); }
+scena.add(new THREE.HemisphereLight(0xdcecfa,0xa9c0d4,2.1));
+const sonce=new THREE.DirectionalLight(0xffecd2,2.5); sonce.position.set(-7,9,5); sonce.castShadow=true; sonce.shadow.mapSize.set(1024,1024); Object.assign(sonce.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:1,far:28}); sonce.shadow.bias=-.0006; sonce.shadow.normalBias=.03; scena.add(sonce);
+const rnd=(()=>{ let s=7; return ()=>(s=(s*16807)%2147483647)/2147483647; })();
+{ // zasnežena planota, smreke in gore
+  const g=new THREE.PlaneGeometry(90,90,90,90); g.rotateX(-Math.PI/2); const p=g.attributes.position;
+  for(let i=0;i<p.count;i++){ const x=p.getX(i),z=p.getZ(i),r=Math.hypot(x,z); p.setY(i,Math.min(1,Math.max(0,(r-4.5)/8))*(Math.sin(x*.55)*.22+Math.cos(z*.7+x*.2)*.22+.12)); } g.computeVertexNormals();
+  const tla=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xeef6ff,roughness:.95})); tla.receiveShadow=true; scena.add(tla);
+  const zel=new THREE.MeshStandardMaterial({color:0x24483f,roughness:1,flatShading:true}), sneg=new THREE.MeshStandardMaterial({color:0xf6fafd,roughness:.9,flatShading:true}), deb=new THREE.MeshStandardMaterial({color:0x4a3426});
+  for(let i=0;i<34;i++){ const a=Math.PI*(1.02+rnd()*.96)+(i%6===0?Math.PI*.9:0), r=9+rnd()*13, v=1+rnd()*1.1, t=new THREE.Group(); if(Math.sin(a)>.1) continue;
+    const d=new THREE.Mesh(new THREE.CylinderGeometry(.1,.14,.6,6),deb); d.position.y=.3; t.add(d);
+    [[.95,1.3,1],[.72,1.1,1.75],[.46,.9,2.4]].forEach(([w,h,y])=>{ const k=new THREE.Mesh(new THREE.ConeGeometry(w,h,8),zel), s=new THREE.Mesh(new THREE.ConeGeometry(w*.72,h*.62,8),sneg); k.position.y=y; s.position.y=y+h*.22; t.add(k,s); });
+    t.position.set(Math.cos(a)*r,0,Math.sin(a)*r); t.scale.setScalar(v); t.traverse(o=>{ o.castShadow=r<11; }); scena.add(t); }
+  const gora=(x,z,w,h)=>{ const g=new THREE.ConeGeometry(w,h,9,7), p=g.attributes.position, b=[], A=new THREE.Color(0x8aa3b8), B=new THREE.Color(0xf4f8fb); for(let i=0;i<p.count;i++){ const y=p.getY(i); if(y<h/2-.01){ const X=p.getX(i),Z=p.getZ(i),q=Math.round(X*50)*1.7+Math.round(Z*50)*2.3+y*5; p.setX(i,X+Math.sin(q)*w*.07); p.setZ(i,Z+Math.cos(q*1.3)*w*.07); } } const n=g.toNonIndexed(), q=n.attributes.position; for(let i=0;i<q.count;i+=3){ const y=(q.getY(i)+q.getY(i+1)+q.getY(i+2))/3/h+.5, c=y+Math.sin(i*2.3)*.09>.5?B:A; for(let k=0;k<3;k++) b.push(c.r,c.g,c.b); } n.setAttribute('color',new THREE.Float32BufferAttribute(b,3)); n.computeVertexNormals();
+    const m=new THREE.Mesh(n,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true,fog:false})); m.position.set(x,h/2-1.5,z); scena.add(m); };
+  gora(0,-40,15,17); gora(-9,-38,10,12.5); gora(10,-39,10,12); gora(-23,-36,13,11); gora(24,-37,13,10.5); gora(-36,-32,12,9); gora(37,-33,12,9);
+}
+// sneženje
+const SN=520, snp=new Float32Array(SN*3); for(let i=0;i<SN;i++){ snp[i*3]=(rnd()-.5)*26; snp[i*3+1]=rnd()*11; snp[i*3+2]=(rnd()-.5)*22; }
+const pika=(()=>{ const c=document.createElement('canvas'); c.width=c.height=32; const x=c.getContext('2d'), g=x.createRadialGradient(16,16,0,16,16,16); g.addColorStop(0,'#fff'); g.addColorStop(.5,'rgba(255,255,255,.8)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(0,0,32,32); return new THREE.CanvasTexture(c); })();
+const sneg=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(snp,3)),new THREE.PointsMaterial({size:.09,map:pika,transparent:true,depthWrite:false,opacity:.85})); sneg.frustumCulled=false; scena.add(sneg);
+// kepa
+const kepa=(()=>{ const g=new THREE.IcosahedronGeometry(.24,14), p=g.attributes.position, v=new THREE.Vector3(), sum=(x,y,z)=>Math.sin(x*1.7+y*2.3)*Math.cos(z*1.9-x*1.1), b=[], A=new THREE.Color(0xb9d6ec), B=new THREE.Color(0xffffff), c=new THREE.Color();
+  for(let i=0;i<p.count;i++){ v.fromBufferAttribute(p,i); const q=sum(v.x*14,v.y*14,v.z*14)*.055+sum(v.y*31,v.z*31,v.x*31)*.03+sum(v.z*74,v.x*74,v.y*74)*.012; v.multiplyScalar(1+q); p.setXYZ(i,v.x,v.y,v.z); c.copy(A).lerp(B,Math.min(1,Math.max(0,.62+q*7))); b.push(c.r,c.g,c.b); } g.setAttribute('color',new THREE.Float32BufferAttribute(b,3));
+  const n=new Float32Array(p.count*3); for(let i=0;i<p.count;i+=3){ const P=[0,1,2].map(k=>new THREE.Vector3().fromBufferAttribute(p,i+k)), N=P[1].clone().sub(P[0]).cross(P[2].clone().sub(P[0])).normalize(); P.forEach((q,k)=>{ const r=q.clone().normalize().lerp(N,.55).normalize(); n.set([r.x,r.y,r.z],(i+k)*3); }); } g.setAttribute('normal',new THREE.BufferAttribute(n,3));
+  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.7,emissive:0x5fb4ff,emissiveIntensity:.1})); m.castShadow=true; m.visible=false; scena.add(m); return m; })();
+// snežni prah: sled za kepo, met, ulov, padec
+const PR=220, prp=new Float32Array(PR*3).fill(-50), prv=Array.from({length:PR},()=>[0,0,0,0]); let pri=0; const prah=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(prp,3)),new THREE.PointsMaterial({size:.13,map:pika,transparent:true,depthWrite:false,opacity:.95})); prah.frustumCulled=false; scena.add(prah);
+function posuj(p,n,v=1,g=.5){ for(let k=0;k<n;k++){ const i=pri=(pri+1)%PR, a=Math.random()*6.283; prv[i]=[Math.cos(a)*v*Math.random(),(Math.random()*.9+.1)*v,Math.sin(a)*v*Math.random(),g+Math.random()*.4]; prp.set([p.x+(Math.random()-.5)*.25,p.y+(Math.random()-.5)*.25,p.z+(Math.random()-.5)*.25],i*3); } }
+// udarni val po tleh
+const val=new THREE.Mesh(new THREE.RingGeometry(.82,1,48),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false})); val.rotation.x=-Math.PI/2; val.position.y=.05; scena.add(val); let valOb=-1e9;
+{ // shojen krog z nizkim snežnim robom
+  const t=new THREE.Mesh(new THREE.CircleGeometry(1,56),new THREE.MeshStandardMaterial({color:0xd9e7f3,roughness:1,transparent:true,opacity:.75})); t.rotation.x=-Math.PI/2; t.position.y=.012; t.receiveShadow=true; scena.add(t); const rob=new THREE.Group(), m=new THREE.MeshStandardMaterial({color:0xf6faff,roughness:.95}); for(let i=0;i<40;i++){ const a=i/40*Math.PI*2, k=new THREE.Mesh(new THREE.SphereGeometry(.1,12,8),m); k.position.set(Math.cos(a),0,Math.sin(a)); k.userData.v=.75+rnd()*.7; k.receiveShadow=true; k.castShadow=true; rob.add(k); } scena.add(rob);
+  scena.userData.krog=r=>{ t.scale.set(r,r*.9,1); rob.children.forEach((k,i)=>{ const a=i/40*Math.PI*2; k.position.set(Math.cos(a)*r,0,Math.sin(a)*r*.9); k.scale.set(k.userData.v*2.1,k.userData.v,k.userData.v*2.1); }); }; scena.userData.krog(2.7); }
+// drobci ob poku
+const DR=420, drp=new Float32Array(DR*3).fill(-50), drv=[]; const drobci=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(drp,3)),new THREE.PointsMaterial({size:.2,map:pika,transparent:true,depthWrite:false})); drobci.frustumCulled=false; scena.add(drobci);
+function razleti(p){ for(let i=0;i<DR;i++){ const a=Math.random()*6.283,e=Math.random()*1.7-.35,v=2+Math.random()*5; drv[i]=[Math.cos(a)*Math.cos(e)*v,Math.sin(e)*v+1.5,Math.sin(a)*Math.cos(e)*v]; drp.set([p.x,p.y,p.z],i*3); } val.position.x=p.x; val.position.z=p.z; valOb=performance.now(); }
+function snezak(){ const g=new THREE.Group(), s=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9}), c=new THREE.MeshStandardMaterial({color:0x1c242b}), k=new THREE.MeshStandardMaterial({color:0xf07a1f});
+  const kr=(r,x,y,z,m)=>{ const o=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),m); o.position.set(x,y,z); o.castShadow=true; g.add(o); }; kr(.46,0,.38,0,s); kr(.32,0,1,0,s); kr(.22,0,1.45,0,s); kr(.03,-.08,1.5,.2,c); kr(.03,.08,1.5,.2,c); kr(.035,0,1.1,.31,c); kr(.035,0,.95,.32,c);
+  const n=new THREE.Mesh(new THREE.ConeGeometry(.04,.26,8),k); n.rotation.x=Math.PI/2; n.position.set(0,1.44,.32); g.add(n); return g; }
+
+/* ================= IGRALCI V KROGU ================= */
+const liki=new Map(); let kljucLikov='', R=2;
+function postaviLike(){
+  const I=S?S.igralci:[], k=I.map(i=>i.uid).join(); if(k!==kljucLikov){ kljucLikov=k;
+    for(const [u,l] of liki) if(!I.some(i=>i.uid===u)){ scena.remove(l.g); l.el.remove(); liki.delete(u); }
+    const n=Math.max(I.length,1), j=Math.max(0,I.findIndex(i=>i.uid===jaz)); R=n<=2?1.45:n<=4?1.8:n<=6?2.25:2.7;
+    scena.userData.krog(R*1.12+.95); I.forEach((i,x)=>{ let l=liki.get(i.uid); if(!l){ const b=BARVE.find(b=>![...liki.values()].some(l=>l.b===b))||BARVE[0], st=BARVE.indexOf(b), p=clovek(b[0],b[1],st), g=new THREE.Group(), el=document.createElement('div'); g.add(p.g); scena.add(g); el.className='ig'; $('oznake').appendChild(el); l={g,p,b,el,sn:null,pade:0,met:-1e9,ujel:-1e9,mig:0,pg:0,faza:Math.random()*6,w:0,h:0}; liki.set(i.uid,l); }
+      const a=Math.PI/2-((x-j)/n)*Math.PI*2+(n===2?.6:n%2?0:1.15/n); l.kot=a; l.g.position.set(Math.cos(a)*R*(n<=3?1.15:1.12),0,Math.sin(a)*R*.86); l.g.rotation.y=Math.atan2(-l.g.position.x,-l.g.position.z); }); }
+  for(const i of I){ const l=liki.get(i.uid), ven=S.stanje!=='cakanje'&&i.srca<=0; if(ven&&!l.sn){ l.sn=snezak(); l.sn.visible=false; l.g.add(l.sn); l.snOb=performance.now()+(prvic?0:1500); } if(!ven&&l.sn){ l.g.remove(l.sn); l.sn=null; l.p.g.visible=true; } }
+}
+const roka=new THREE.Vector3(); function drzi(u,out){ const l=liki.get(u); if(!l) return false; out.set(0,2.02+kepa.scale.x*.2,.12).applyAxisAngle(new THREE.Vector3(0,1,0),l.g.rotation.y).add(l.g.position); return true; }
+let let_=null, drzalec=null, velikost=1, drziOd=0; // kepa v zraku
+function vrzi(od,komu){ const a=new THREE.Vector3(); if(!drzi(od,a)){ drzalec=komu; return; } const l=liki.get(od); l.met=performance.now(); posuj(a,10,.9); let_={a,od,komu,t:performance.now()+110}; drzalec=null; }
+
+/* ---------- kamera: krog je vedno v prostoru med vprašanjem in vnosom ---------- */
+let W=0,Hh=0,cilj={d:9,y:0},zdajK=null;
+function izmeri(){ W=innerWidth; Hh=innerHeight; const vv=window.visualViewport, h=vv?vv.height:Hh; document.documentElement.style.setProperty('--vh',h+'px'); $('oder').style.transform=vv&&vv.offsetTop?`translateY(${vv.offsetTop}px)`:'';
+  let zg=70,sp=h-20; if(!$('oder').classList.contains('hidden')){ zg=$('kart').offsetTop+$('kart').offsetHeight+(liki.size>4?72:44); sp=$('vnos').offsetTop-46; } $('oznake').classList.toggle('tesno',sp-zg<(liki.size>4?112:90)); const fr=Math.max(110,sp-zg), t=2*Math.tan(THREE.MathUtils.degToRad(19));
+  const dv=(R*1.0+2.7)*Hh/(fr*t), ds=(2*R*1.12+1.5)*Hh/(W*.96*t); cilj={d:Math.max(dv,ds,6.2),y:(zg+sp)/2-Hh/2};
+  if(ris){ ris.setSize(W,Hh,false); } kam.aspect=W/Hh; }
+addEventListener('resize',izmeri); if(window.visualViewport){ visualViewport.addEventListener('resize',izmeri); visualViewport.addEventListener('scroll',izmeri); }
+
+const v3=new THREE.Vector3(); let zadnjiT=performance.now(), tresi=0;
+function slika(t){ requestAnimationFrame(slika); const dt=Math.min(.05,(t-zadnjiT)/1000); zadnjiT=t;
+  if(!zdajK) zdajK={...cilj}; const f=1-Math.exp(-dt*5); zdajK.d+=(cilj.d-zdajK.d)*f; zdajK.y+=(cilj.y-zdajK.y)*f; tresi=Math.max(0,tresi-dt*1.6);
+  const nih=mirno?0:Math.sin(t/5200)*.05, sh=mirno?0:tresi*.18; kam.position.set(Math.sin(nih)*zdajK.d+(Math.random()-.5)*sh,1.05+zdajK.d*.43+(Math.random()-.5)*sh,Math.cos(nih)*zdajK.d*.9); kam.lookAt(0,1.05,0); kam.setViewOffset(W,Hh,0,-zdajK.y,W,Hh); kam.updateMatrixWorld();
+  for(let i=0;i<SN;i++){ snp[i*3+1]-=dt*(.7+(i%7)*.12); snp[i*3]+=Math.sin(t/1400+i)*dt*.25; if(snp[i*3+1]<0) snp[i*3+1]=11; } sneg.geometry.attributes.position.needsUpdate=true;
+  if(drv.length){ for(let i=0;i<DR;i++){ if(drp[i*3+1]<-9) continue; const v=drv[i]; v[1]-=9.8*dt; drp[i*3]+=v[0]*dt; drp[i*3+1]+=v[1]*dt; drp[i*3+2]+=v[2]*dt; if(drp[i*3+1]<.03) drp[i*3+1]=-50; } drobci.geometry.attributes.position.needsUpdate=true; }
+  // kepa
+  const cv=.85+Math.min(14,S&&S.uporabljeni?S.uporabljeni.length:0)*.085; velikost+=(cv-velikost)*Math.min(1,dt*4); kepa.scale.setScalar(velikost);
+  // sij in tresenje rasteta s časom, ko kdo kepo drži – ne s skritim časom, tega brskalnik ne pozna
+  const drza=drzalec?Math.min(1,(t-drziOd)/9000):0; kepa.material.emissiveIntensity=.08+drza*(.3+.25*Math.sin(t/(170-drza*95)));
+  if(let_){ const x=Math.min(1,Math.max(0,(t-let_.t)/540)); if(drzi(let_.komu,v3)){ kepa.position.lerpVectors(let_.a,v3,x); kepa.position.y+=Math.sin(x*Math.PI)*1.35; kepa.rotation.x+=dt*11; kepa.rotation.z+=dt*4; const n=Math.sin(x*Math.PI)*.16; kepa.scale.set(velikost*(1-n*.5),velikost*(1+n),velikost*(1-n*.5)); if(x>0&&!mirno) posuj(kepa.position,2,.25,.35); }
+    if(x>=1){ drzalec=let_.komu; drziOd=t; const l=liki.get(drzalec); if(l) l.ujel=t; posuj(kepa.position,12,1); let_=null; zvok('ujem'); } kepa.visible=true; }
+  else if(drzalec&&drzi(drzalec,v3)){ const l=liki.get(drzalec), n=mirno?0:drza*.05, u=(t-l.ujel)/260, st=u<1&&!mirno?Math.sin(u*Math.PI)*.2:0; kepa.position.copy(v3); kepa.position.x+=Math.sin(t/23)*n; kepa.position.y+=Math.sin(t/31)*n-st*.45; kepa.scale.set(velikost*(1+st*.6),velikost*(1-st),velikost*(1+st*.6)); kepa.rotation.y+=dt*.5; if(!mirno&&Math.random()<drza*.25){ v3.y-=.2; posuj(v3,1,.15,.6); } kepa.visible=true; } else kepa.visible=false;
+  for(let i=0;i<PR;i++){ const v=prv[i]; if(v[3]<=0) continue; v[3]-=dt; v[1]-=3.2*dt; prp[i*3]+=v[0]*dt; prp[i*3+1]=v[3]<=0?-50:Math.max(.03,prp[i*3+1]+v[1]*dt); prp[i*3+2]+=v[2]*dt; } prah.geometry.attributes.position.needsUpdate=true;
+  { const x=(t-valOb)/650; val.visible=x<1; if(x<1){ val.scale.setScalar(.3+x*4.2); val.material.opacity=.75*(1-x); } }
+  const kam_=let_||drzalec?kepa.position:null, meh=(a,b,h)=>a+(b-a)*Math.min(1,dt*h);
+  for(const [u,l] of liki){ const p=l.p, ima=drzalec===u, dvig=ima||(let_&&let_.komu===u), f=l.faza, m=(t-l.met)/420, uj=(t-l.ujel)/380, cas=(t-l.pade)/1000, lezi=l.pade>0&&cas<2.7, pan=ima&&!mirno?drza:0; l.r=meh(l.r||0,dvig?1:0,dvig?13:9);
+    // roke: dvig nad glavo, zamah ob metu, zmagoslavje; sicer mirno ob telesu
+    const zamah=m<1?Math.sin(Math.min(1,m*1.5)*Math.PI)*(m<.66?1:0):0, slavi=l.zmaga&&!mirno?1:0, dv=Math.max(l.r,slavi);
+    p.arms.forEach((A,k)=>{ const s=k?1:-1; A.rotation.x=-dv*3.02+(m<1&&!ima?-1.7*(1-m):0)+Math.sin(t/620+f+k)*.05*(1-dv)+(slavi?Math.sin(t/110+k*2)*.22:0)+Math.sin(t/38+k)*.07*pan; A.rotation.z=s*(.2-dv*.12+(slavi?.3:0)); });
+    p.up.rotation.x=zamah*.42-(uj<1?Math.sin(uj*Math.PI)*.16:0); const dih=mirno?0:Math.sin(t/520+f)*.013, st=uj<1&&!mirno?Math.sin(uj*Math.PI)*.12:0; p.up.scale.set(1+st*.5,1+dih-st,1+st*.5); p.up.position.x=Math.sin(t/27)*.012*pan;
+    p.noge.forEach((L,k)=>{ L.rotation.x=pan>.35?Math.max(0,Math.sin(t/(125-pan*45)+k*Math.PI))*-.5*pan:0; L.position.y=.52+(pan>.35?Math.max(0,Math.sin(t/(125-pan*45)+k*Math.PI))*.07*pan:0); }); // cepetanje
+    // pogled sledi kepi
+    let yaw=mirno?0:Math.sin(t/1900+f)*.22, nag=0; if(ima) nag=-.3; else if(kam_){ const a=Math.atan2(kam_.x-l.g.position.x,kam_.z-l.g.position.z)-l.g.rotation.y; yaw=Math.max(-1,Math.min(1,Math.atan2(Math.sin(a),Math.cos(a)))); nag=-.1; }
+    p.glava.rotation.y=meh(p.glava.rotation.y,yaw,8); p.glava.rotation.x=meh(p.glava.rotation.x,nag,8);
+    if(t>l.mig) l.mig=t+1800+Math.random()*3200; const zaprto=l.mig-t<130||lezi, siroko=ima?1.15+pan*.3:1; p.oci.forEach(o=>o.scale.set(siroko,zaprto?.12:siroko,1)); p.usta.visible=(ima&&drza>.12)||lezi||slavi>0; p.nasmeh.visible=!p.usta.visible; p.usta.scale.set(slavi?1.5:1,slavi?1:1.1+pan*.5,.4); p.obrvi.forEach((o,k)=>{ o.position.y=.115+(ima?.03:0); o.rotation.z=Math.PI/2+(ima?(k?-.3:.3):0); });
+    // pok: pade vznak, obsedi s snegom na glavi in vstane
+    p.kup.visible=lezi&&cas>.05; const pad=lezi?(cas<.28?Math.pow(cas/.28,2):cas<1.9?1:Math.max(0,1-(cas-1.9)/.55)):0; p.g.rotation.x=-1.42*pad; p.g.position.y=pad*.2+(lezi&&cas>.28&&cas<.5?Math.sin((cas-.28)/.22*Math.PI)*.1:0)+(slavi?Math.abs(Math.sin(t/190))*.34:0); p.g.rotation.y=slavi?Math.sin(t/760)*.6:0;
+    if(l.pg<.95&&pad>=.95&&!mirno) posuj(l.g.position,26,1.6); l.pg=pad;
+    if(lezi&&cas<1.9) p.arms.forEach((A,k)=>{ A.rotation.x=-1.2; A.rotation.z=(k?1:-1)*1.25; });
+    if(l.sn){ const x=Math.min(1,Math.max(0,(t-l.snOb)/450)); l.sn.visible=x>0; l.sn.scale.setScalar(Math.max(.01,x)); p.g.visible=x<.5; }
+    v3.copy(l.g.position); const moj=u===jaz||(liki.size>4&&l.g.position.z>R*.45); l.pod=moj; v3.y=moj?-.06:l.sn&&l.sn.visible?1.85:ima?2.42+velikost*.45:2.1; v3.project(kam); const x=(v3.x+1)/2*W, y=(1-v3.y)/2*Hh; l.x=Math.max(l.w/2+4,Math.min(W-l.w/2-4,x)); l.y=y; }
+  razporedi();
+  if(ris) ris.render(scena,kam); uraVidno(t); }
+
+// oznake se ne prekrivajo: zgornje se umikajo navzgor, spodnje navzdol
+const vrste=[[],[]];
+function razporedi(){ vrste[0].length=vrste[1].length=0; const tesno=$('oznake').classList.contains('tesno'); for(const [u,l] of liki) if(!tesno||u===jaz||(S&&S.na_vrsti===u)) vrste[l.pod?1:0].push(l); vrste[0].sort((a,b)=>b.y-a.y); vrste[1].sort((a,b)=>a.y-b.y);
+  vrste.forEach((v,s)=>v.forEach((l,i)=>{ for(let k=0;k<i;k++){ const o=v[k]; if(Math.abs(o.x-l.x)<(o.w+l.w)/2+3){ if(!s&&l.y>o.y-o.h-2&&l.y-l.h<o.y) l.y=o.y-o.h-2; if(s&&l.y<o.y+o.h+2&&l.y+l.h>o.y) l.y=o.y+o.h+2; } }
+    l.vy=l.vy===undefined||Math.abs(l.vy-l.y)>90?l.y:l.vy+(l.y-l.vy)*.35; l.el.style.transform=`translate(${l.x.toFixed(1)}px,${l.vy.toFixed(1)}px) translate(-50%,${s?'0':'-100%'})`; })); }
+
+/* ================= ZVOK ================= */
+let ac=null, zv=true; try{ zv=localStorage.getItem('kepa-zvok')!=='0'; }catch(e){}
+function ton(f,d,v=.12,tip='sine',f2=f,k=0){ const t=ac.currentTime+k,o=ac.createOscillator(),g=ac.createGain(); o.type=tip; o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f2,t+d); g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t+d); }
+function sum(d,v,f){ const n=ac.sampleRate*d,b=ac.createBuffer(1,n,ac.sampleRate),x=b.getChannelData(0); for(let i=0;i<n;i++) x[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.4); const s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain(); s.buffer=b; q.type='lowpass'; q.frequency.value=f; g.gain.value=v; s.connect(q).connect(g).connect(ac.destination); s.start(); }
+function zvok(k){ if(!zv) return; try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==='suspended') ac.resume();
+  if(k==='met') sum(.22,.25,1500); else if(k==='ujem') sum(.09,.4,700); else if(k==='pok'){ sum(.9,1,900); ton(120,.5,.5,'sine',38); } else if(k==='moj'){ ton(660,.12,.13,'triangle'); ton(990,.2,.13,'triangle',990,.1); } else if(k==='ne') ton(190,.18,.1,'square',140); else if(k==='srce') [660,880,1175].forEach((f,i)=>ton(f,.22,.12,'triangle',f,i*.09)); else if(k==='srcni') ton(62,.13,.28,'sine',48); else if(k==='zmaga') [523,659,784,1047].forEach((f,i)=>ton(f,.4,.13,'triangle',f,i*.13)); }catch(e){} }
+const risiZvok=()=>{ $('zvok').innerHTML=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/>${zv?'<path d="M15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.500a8 8 0 0 1 0 11"/>':'<path d="M16 9.500l5 5M21 9.500l-5 5"/>'}</svg>`; $('zvok').setAttribute('aria-pressed',zv); $('zvok').setAttribute('aria-label','Zvok'); }; $('zvok').onclick=()=>{ zv=!zv; try{ localStorage.setItem('kepa-zvok',zv?'1':'0'); }catch(e){} risiZvok(); zvok('ujem'); }; risiZvok();
+
+/* ================= STREŽNIK ================= */
+let sb,jaz=null,koda=null,S=null,ver=0,zadnji=0,prvic=true,zacne=0,posiljam=false,casovnik=0,napak=0,pokDo=0, slavjeDo=0,prej=null;
+const NAPAKE={ime:'Ime naj ima 2–16 znakov.',ime_nedovoljeno:'To ime ni dovoljeno. Izberi drugo.',ni_sobe:'Te sobe ni. Preveri kodo.',ze_tece:'V tej sobi igra že teče. Počakaj na konec in poskusi znova.',polna:'Soba je polna (8 igralcev).',ime_zasedeno:'To ime je v sobi že zasedeno. Izberi drugo.',premalo:'Za igro sta potrebna vsaj dva.',ni_gostitelj:'Igro začne, kdor vodi sobo.',prevec_sob:'Preveč novih sob. Poskusi čez eno uro.',ni_vprasanj:'Vprašanj trenutno ni. Poskusi pozneje.'};
+const besedilo=m=>{ const k=Object.keys(NAPAKE).sort((a,b)=>b.length-a.length).find(k=>new RegExp('(^|\\W)'+k+'($|\\W)').test(m)); return k?NAPAKE[k]:'Ni povezave. Poskusi še enkrat.'; };
+const rpc=async(f,p)=>{ const {data,error}=await sb.rpc(f,p); if(error) throw new Error(error.message); return data; };
+const priprava=(async()=>{ const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm'); const n=DEV&&Q.get('igralec'); // dev: ?igralec=2 → drug igralec v istem brskalniku
+  sb=createClient(SUPA.url,SUPA.key,n?{auth:{storageKey:'dev-igralec-'+n}}:{}); let {data:{session}}=await sb.auth.getSession(); if(!session){ const r=await sb.auth.signInAnonymously(); if(r.error) throw r.error; session=r.data.session; } jaz=session.user.id;
+  if(!$('ime').value){ const {data}=await sb.from('profili').select('vzdevek').eq('uid',jaz).maybeSingle(); if(data&&data.vzdevek&&!$('ime').value) $('ime').value=data.vzdevek.trim().slice(0,16); } })();
+priprava.catch(e=>{ console.log('prijava',e); $('nap1').textContent='Ni povezave s strežnikom. Osveži stran.'; });
+try{ $('ime').value=localStorage.getItem('kepa-ime')||''; }catch(e){}
+
+async function vstopi(delo,polje){ if(vstopi.dela) return; vstopi.dela=true; $('nap1').textContent=''; const ime=$('ime').value.trim();
+  try{ if(ime.length<2){ $('ime').focus(); throw new Error('ime'); } await priprava; const k=await delo(ime); try{ localStorage.setItem('kepa-ime',ime); }catch(e){} odpri(k); }
+  catch(e){ const mrtva=povabljen()&&/ni_sobe/.test(e.message); if(mrtva){ povabljen.ne=true; $('ustvari').textContent='Ustvari sobo'; $('ali').classList.remove('hidden'); $('fKoda').classList.remove('hidden'); } // stara povezava: ponudi novo sobo
+    $('nap1').textContent=mrtva?'Te sobe ni več. Ustvari novo ali vpiši drugo kodo.':besedilo(e.message); } vstopi.dela=false; }
+function odpri(k){ koda=k; S=null; ver=0; prvic=true; prej=null; const u=new URL(location.href); u.searchParams.set('soba',k); history.replaceState(null,'',u); clearTimeout(casovnik); osvezi(); }
+$('fIme').onsubmit=e=>{ e.preventDefault(); const k=povabljen(); vstopi(ime=>k?rpc('kepa_pridruzi',{p_koda:k,p_ime:ime}):rpc('kepa_ustvari',{p_ime:ime})); };
+$('fKoda').onsubmit=e=>{ e.preventDefault(); const k=$('koda').value.trim().toUpperCase(); if(!/^[A-Z]{4}$/.test(k)){ $('nap1').textContent='Koda ima 4 črke.'; $('koda').focus(); return; } vstopi(ime=>rpc('kepa_pridruzi',{p_koda:k,p_ime:ime})); };
+const povabljen=()=>{ const k=(Q.get('soba')||'').toUpperCase(); return !povabljen.ne&&/^[A-Z]{4}$/.test(k)?k:null; };
+if(povabljen()){ const k=povabljen(); $('ustvari').textContent=`Vstopi v sobo ${k}`; $('ali').classList.add('hidden'); $('fKoda').classList.add('hidden');
+  priprava.then(()=>rpc('kepa_stanje',{p_koda:k,p_v:0})).then(()=>odpri(k)).catch(()=>{}); } // osvežena stran: nazaj v isto sobo
+async function zapusti(){ clearTimeout(casovnik); const k=koda; koda=null; if(k) try{ await rpc('kepa_odidi',{p_koda:k}); }catch(e){} }
+$('nazaj').onclick=async()=>{ if(!koda){ location.href='./'; return; } if(S&&S.stanje==='igra'&&zivim()&&!confirm('Zapustiš igro? Kepa bo šla naprej brez tebe.')) return; await zapusti(); location.href=location.pathname+(DEV&&Q.get('igralec')?'?igralec='+Q.get('igralec'):''); };
+
+async function osvezi(){ clearTimeout(casovnik); const k=koda; if(!k) return;
+  try{ const d=await rpc('kepa_stanje',{p_koda:k,p_v:ver}); if(k!==koda) return; napak=0; $('zveza').classList.add('hidden'); if(d.stanje){ ver=d.v; prej=S; S=d; zacne=performance.now()+(d.cez_ms||0); novo(); } }
+  catch(e){ if(k!==koda) return; if(/nisi_v_sobi/.test(e.message)){ koda=null; S=null; postaviLike(); povabljen.ne=true; ['lobi','oder','konec'].forEach(i=>$(i).classList.add('hidden')); $('vstop').classList.remove('hidden'); $('ustvari').textContent='Ustvari sobo'; $('ali').classList.remove('hidden'); $('fKoda').classList.remove('hidden'); $('nap1').textContent='Soba je zaprta ali pa te v njej ni več.'; return; } if(++napak>2) $('zveza').classList.remove('hidden'); }
+  clearTimeout(casovnik); casovnik=setTimeout(osvezi,napak?1500:document.hidden?2500:S&&S.stanje==='igra'?600:1300); }
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&koda) osvezi(); });
+
+const kdo=u=>S.igralci.find(i=>i.uid===u)||(prej&&prej.igralci.find(i=>i.uid===u))||{ime:'Nekdo'}, zivim=()=>{ const i=S&&S.igralci.find(i=>i.uid===jaz); return !!(i&&i.srca>0); }, naVrsti=()=>S&&S.stanje==='igra'&&S.na_vrsti===jaz&&performance.now()>=zacne;
+function novo(){
+  postaviLike(); const nova=S.dogodki.filter(d=>d.st>zadnji); zadnji=S.dogodki.length?S.dogodki.at(-1).st:0;
+  if(prvic){ drzalec=S.stanje==='igra'?S.na_vrsti:null; drziOd=performance.now(); }
+  else for(const d of nova){
+    if(d.tip==='zacetek'){ liki.forEach(l=>{ l.zmaga=false; l.pade=0; }); drzalec=null; let_=null; }
+    if(d.tip==='podaja'){ vrzi(d.uid,d.komu); zvok('met'); oblak(d.uid,d.odgovor+(d.srce?' ❤️':'')); if(d.srce) zvok('srce'); }
+    if(d.tip==='pok'){ const l=liki.get(d.uid); let_=null; if(drzi(d.uid,v3)) razleti(v3); drzalec=null; if(l) l.pade=performance.now(); tresi=1; zvok('pok'); if(navigator.vibrate) navigator.vibrate(d.uid===jaz?[160,60,160]:60);
+      $('pokB').textContent='POK!'; $('pokT').textContent=(d.uid===jaz?'Ti':kdo(d.uid).ime)+(d.srca===0?(d.uid===jaz?' izpadeš':': konec igre'):': −1 srce'); $('pok').classList.remove('on'); void $('pok').offsetWidth; $('pok').classList.add('on'); pokDo=performance.now()+2100; if(d.uid===jaz) $('odg').value=''; }
+    if(d.tip==='konec'){ const l=liki.get(d.uid); const cak=Math.max(0,pokDo-performance.now()); slavjeDo=performance.now()+cak+2700; // najprej vsi vidijo zmagovalca, šele nato tabelo
+      setTimeout(()=>{ if(!S||S.stanje!=='konec') return; if(l) l.zmaga=true; zvok('zmaga'); $('pokB').textContent='Zmaga!'; $('pokT').textContent=d.uid===jaz?'Ti':kdo(d.uid)?.ime||''; $('pok').classList.remove('on'); void $('pok').offsetWidth; $('pok').classList.add('on'); },cak); }
+    if(d.tip==='odsel'&&d.uid!==jaz){ drzalec=S.na_vrsti; }
+  }
+  if(S.stanje!=='igra'){ drzalec=null; let_=null; }
+  if(prej&&prej.runda!==S.runda){ $('odg').value=''; predlog=null; }
+  prvic=false; risi(); }
+function oblak(u,t){ const l=liki.get(u); if(!l||u===jaz) return; l.obl=t; l.oblOb=performance.now(); }
+const srcki=n=>'❤️'.repeat(Math.max(0,n)), naz=(l)=>`<i style="background:${l?l.b[0]:'#999'}"></i>`;
+function pokazi(k){ for(const i of ['vstop','lobi','oder','konec']) $(i).classList.toggle('hidden',i!==k); document.body.classList.toggle('igra',k==='oder'); $('nazaj').textContent=k==='vstop'?'← Do vrha?':'← Zapusti'; }
+let vabi=false;
+function risi(){
+  const gost=S.gostitelj===jaz, tu=S.igralci.filter(i=>i.tu).length, zaslon=S.stanje==='igra'?'oder':S.stanje==='konec'&&!vabi?'konec':'lobi'; if(S.stanje==='igra') vabi=false;
+  const doKdaj=Math.max(pokDo,slavjeDo), zakasni=zaslon==='konec'&&doKdaj>performance.now(); if(zakasni) setTimeout(()=>S&&risi(),doKdaj-performance.now()+50); const bil=$('oder').classList.contains('hidden'); if(!zakasni) pokazi(zaslon);
+  const gneca=S.igralci.length>4; $('oznake').classList.toggle('gneca',gneca); if(gneca!==risi.gneca){ risi.gneca=gneca; liki.forEach(l=>l.w=0); }
+  for(const i of S.igralci){ const l=liki.get(i.uid); if(!l) continue; const html=`<span class="t"><span class="ime">${i.uid===jaz?'Ti':esc(i.ime)}</span>${S.stanje==='igra'||S.stanje==='konec'?`<span class="s">${i.srca>0?(gneca?i.srca+' ❤️':srcki(i.srca)):'izpad'}</span>${i.srca>0?`<span class="m"><i style="width:${i.metr}%"></i></span>`:''}`:''}</span>`; if(l.html!==html||!l.w){ l.html=html; const o=l.el.querySelector('.o'); l.el.innerHTML=html; if(o) l.el.appendChild(o); l.w=l.el.offsetWidth; l.h=l.el.offsetHeight; }
+    l.el.className='ig'+(i.uid===jaz?' jaz':'')+(S.na_vrsti===i.uid?' drzi':'')+(i.tu?'':' stran')+(S.stanje!=='cakanje'&&i.srca<=0?' ven':''); if(l.obl){ const o=document.createElement('div'); o.className='o'; o.textContent=l.obl; l.el.querySelector('.o')?.remove(); l.el.appendChild(o); l.obl=null; setTimeout(()=>o.remove(),1950); } }
+  if(zaslon==='lobi'){ $('lKoda').textContent=S.koda; $('lIgr').innerHTML=S.igralci.map(i=>`<li class="${i.tu?'':'stran'}">${naz(liki.get(i.uid))}<div>${esc(i.ime)}</div><span>${[i.uid===jaz?'ti':'',i.uid===S.gostitelj?'vodi sobo':'',i.tu?'':'ni na strani'].filter(Boolean).join(' · ')}</span></li>`).join('');
+    $('zacni').disabled=!gost||tu<2; $('zacni').textContent=tu<2?'Čakamo še vsaj enega':gost?`Začni igro (${tu})`:`Igro začne ${kdo(S.gostitelj).ime}`; $('bot').classList.toggle('hidden',!DEV||S.igralci.length>7); }
+  if(zaslon==='oder'){ $('vpr').textContent=S.vprasanje.t; $('nam').textContent=S.vprasanje.h; const b=S.uporabljeni.slice().reverse().map(o=>`<span>${esc(o)}</span>`).join(''); if($('bili').innerHTML!==b){ $('bili').innerHTML=b; $('bili').scrollLeft=0; } if(bil&&zivim()) $('odg').focus({preventScroll:true}); stanjeVnosa(); }
+  if(zaslon==='konec'&&!zakasni){ const z=kdo(S.zmagovalec), jz=S.zmagovalec===jaz; $('kNas').textContent=jz?'Zmaga je tvoja!':`Zmaga: ${z.ime}`; $('kPod').textContent=jz?'Kepa te ni dobila.':'Kepa je dobila vse ostale.';
+    $('kLj').innerHTML=[...S.igralci].sort((a,b)=>(a.mesto_konec||9)-(b.mesto_konec||9)).map(i=>`<li><b class="n">${i.mesto_konec?i.mesto_konec+'.':'–'}</b>${naz(liki.get(i.uid))}<div>${esc(i.ime)}${i.naj?`<small>najredkejši: ${esc(i.naj)}</small>`:''}</div><span>${i.podaj} ${podaj(i.podaj)}</span></li>`).join('');
+    $('znova').disabled=!gost||tu<2; $('znova').textContent=tu<2?'Čakamo še vsaj enega':gost?'Še enkrat':`Novo igro začne ${kdo(S.gostitelj).ime}`; }
+  izmeri(); }
+const podaj=n=>{ const m=n%100; return m===1?'podaja':m===2?'podaji':m===3||m===4?'podaje':'podaj'; };
+let bilNaVrsti=false, predlog=null, napDo=0;
+function sporoci(t,c=''){ $('spor').textContent=t; $('spor').className=c; }
+function stanjeVnosa(){ const moj=naVrsti(); $('vnos').classList.toggle('moj',!!moj); if(moj&&!bilNaVrsti){ zvok('moj'); if(navigator.vibrate) navigator.vibrate(40); napDo=0; $('odg').focus({preventScroll:true}); $('odg').placeholder='Odgovori in podaj!'; } if(!moj&&bilNaVrsti){ predlog=null; $('odg').placeholder='Pripravi odgovor …'; } bilNaVrsti=moj;
+  if(performance.now()<napDo||predlog) return; if(!zivim()) return sporoci('Zdaj navijaš. Kepa te je že dobila.'); if(moj) return sporoci('Kepo držiš ti! Odgovori in jo podaj.','vrsta1'); if(performance.now()<zacne) return sporoci(S.na_vrsti===jaz?'Pripravi se, začneš ti.':`Začne ${kdo(S.na_vrsti).ime}.`); sporoci(`Kepo drži ${kdo(S.na_vrsti).ime}. Odgovor si lahko že pripraviš.`); }
+let zadStej='', zadUtrip=0;
+function uraVidno(t){ const igra=S&&S.stanje==='igra', o=igra?zacne-t:0, pok=t<pokDo; $('kart').classList.toggle('skrit',!igra||pok); $('vnos').style.visibility=S&&S.stanje==='konec'?'hidden':''; const n=igra&&!pok&&o>0?String(Math.min(3,Math.ceil(o/1000))):''; if(n!==zadStej){ zadStej=n; $('stej').textContent=n; $('stej').classList.toggle('hidden',!n); if(n) zvok('ujem'); }
+  if(igra&&o<=0){ if(!drzalec&&!let_&&S.na_vrsti){ drzalec=S.na_vrsti; drziOd=t; } if(naVrsti()!==bilNaVrsti||(!bilNaVrsti&&$('spor').textContent.startsWith('Začne'))) stanjeVnosa();
+    // srčni utrip se pospešuje s trajanjem kroga, ne s skritim časom – tega brskalnik ne pozna
+    const int=Math.max(420,1100-(t-zacne)*.022); if(t-zadUtrip>int){ zadUtrip=t; if(!document.hidden) zvok('srcni'); } } }
+
+/* ================= VNOS ================= */
+$('fOdg').onsubmit=e=>{ e.preventDefault(); const v=$('odg').value.trim(); $('odg').focus({preventScroll:true}); if(!v) return; if(!zivim()) return; if(!naVrsti()){ napaka('Počakaj, da dobiš kepo.',900); return; } oddaj(v,predlog&&predlog.v===v?{brezPredloga:true}:{}); };
+function napaka(t,ms=2600){ napDo=performance.now()+ms; sporoci(t,'err'); $('odg').classList.remove('slab'); void $('odg').offsetWidth; $('odg').classList.add('slab'); setTimeout(()=>S&&S.stanje==='igra'&&stanjeVnosa(),ms+30); }
+async function oddaj(v,dod){ if(posiljam) return; posiljam=true; const r0=S.runda; let r=null; try{ const x=await sb.functions.invoke('kepa',{body:{koda,runda:r0,vnos:v,...dod}}); if(!x.error) r=x.data; }catch(e){} posiljam=false; predlog=null; if(!S||S.runda!==r0){ return; }
+  if(!r) napaka('Ni povezave. Pritisni še enkrat.'); else if(r.stanje==='sprejeto'){ $('odg').value=''; napDo=0; osvezi(); }
+  else if(r.stanje==='predlog'){ predlog={v}; $('spor').className=''; $('spor').innerHTML=`Si mislil/a <button type="button" class="pred">${esc(r.predlog)}</button> ?`; $('spor').querySelector('button').onclick=()=>{ $('odg').focus({preventScroll:true}); oddaj(v,{potrdi:true}); }; }
+  else if(r.stanje==='uporabljen'){ zvok('ne'); napaka(`»${r.odgovor}« je že bilo. Poskusi z drugim.`); $('odg').select(); } else if(r.stanje==='zavrnjeno'){ zvok('ne'); napaka(`»${v}« ni na seznamu. Poskusi z drugim.`); $('odg').select(); } else osvezi(); }
+$('odg').oninput=()=>{ if(predlog){ predlog=null; stanjeVnosa(); } };
+
+/* ================= GUMBI ================= */
+async function zacniIgro(n){ $(n).textContent=''; try{ await rpc('kepa_zacni',{p_koda:koda}); vabi=false; await osvezi(); }catch(e){ $(n).textContent=besedilo(e.message); } }
+$('zacni').onclick=()=>zacniIgro('nap2'); $('znova').onclick=()=>zacniIgro('nap3'); $('vSobo').onclick=()=>{ vabi=true; risi(); };
+$('deli').onclick=async()=>{ const url=`${location.origin}${location.pathname}?soba=${koda}`, b=$('deli'); try{ if(navigator.share&&matchMedia('(pointer:coarse)').matches){ await navigator.share({title:'Kepa',text:`Pridruži se igri Kepa! Koda: ${koda}`,url}); return; } await navigator.clipboard.writeText(url); b.textContent='Povezava je kopirana'; }catch(e){ if(e.name==='AbortError') return; b.textContent=url; } setTimeout(()=>b.textContent='Pošlji povezavo prijateljem',4000); };
+$('bot').onclick=async()=>{ const r=await sb.functions.invoke('dev',{body:{kaj:'bot',koda}}); if(r.error) $('nap2').textContent='Bota ni bilo mogoče dodati.'; osvezi(); };
+
+izmeri(); requestAnimationFrame(slika); if(matchMedia('(pointer:fine)').matches) $('ime').focus();
+if(DEV) window.kepaDev={get S(){return S;},get jaz(){return jaz;}};
+</script>
+</body>
+</html>

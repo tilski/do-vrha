@@ -27,7 +27,7 @@ src/
     igra-pogled.tsx
   utils/                     # pomožne funkcije in podatki
     dnevne-kategorije.ts     # dnevni izbor 8 vprašanj
-    baza.ts                  # branje vprašanj iz Supabase
+    baza.ts                  # današnja področja iz Supabase
   theme.ts                   # skupne barve in slogi
 igra/                        # izvorna koda 3D igre (HTML, višinski podatki)
   baza/kategorije/*.json     # izvorne datoteke za uvoz vprašanj v bazo
@@ -56,6 +56,17 @@ pa s kamero. Telefon in računalnik morata biti v istem omrežju (če ne gre, po
 `npx expo start --tunnel`). Telefon potrebuje internet (three.js in pisave se naložijo s CDN).
 
 Ko spremeniš igro v `igra/src.html` ali nastavitve v `.env`, poženi `npm run igra`.
+
+## Razvoj in testi
+
+```bash
+npm run dev              # http://localhost:8765 – cela igra na lokalni bazi, produkcije se ne dotakne
+npm test                 # pravila, čas, goljufanje, razpored, iskanje
+npm run test:brskalnik   # (ob zagnanem npm run dev) odigra celo igro na računalniku in telefonu, slike v .dev/posnetki
+npm run nacrt -- --suho  # razpored vprašanj vnaprej, brez zapisa
+```
+
+Igro vodi strežnik (`supabase/functions/igra`): brskalnik dobi eno vprašanje naenkrat, odgovorov in redkosti pa nikoli.
 
 ## Viri podatkov
 

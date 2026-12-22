@@ -1,5 +1,6 @@
 // Testi AI preverjanja odgovorov.
-//   npm run test:ai            varovala brez povezave (+ pravi Gemini, če je GEMINI_API_KEY v .env)
+//   npm run test:ai            varovala brez povezave
+//   npm run test:ai -- --pravi  še pravi Gemini (porablja isto dnevno kvoto kot igra!)
 // Pravi klici samo berejo lokalne datoteke vprašanj – v bazo se nič ne zapiše.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -11,8 +12,8 @@ let ok = 0, fail = 0;
 const t = (ime, pogoj, info = '') => { if (pogoj) ok++; else { fail++; console.log(`  ✕ ${ime} ${info}`); } };
 
 // --- 1) norm je enak kot v igri ---
-const src = fs.readFileSync(new URL('../igra/src.html', import.meta.url), 'utf8');
-const igraNorm = new Function(src.match(/function norm\(s\)\{[^\n]*?\}/)[0] + '; return norm;')();
+const src = fs.readFileSync(new URL('../supabase/functions/igra/iskanje.mjs', import.meta.url), 'utf8');
+const igraNorm = new Function(src.match(/function norm\(s\)\{[^\n]*?;\}/)[0] + '; return norm;')();
 for (const s of ['Čevapčiči', 'Đuveč', '  Star   Wars! ', 'Žganje-šnops', 'E.T.', 'Mönchengladbach', 'Ćevapi']) t(`norm ${s}`, norm(s) === igraNorm(s), `${norm(s)} ≠ ${igraNorm(s)}`);
 
 // --- 2) vnos ---
@@ -79,8 +80,8 @@ t('Gemini 3+: thinkingLevel', nastavitveModela('gemini-3.5-flash-lite').thinking
 console.log(`Varovala: ${ok} uspešnih, ${fail} neuspešnih.`);
 
 // --- 5) pravi Gemini (če je ključ) ---
-const KLJUC = env.GEMINI_API_KEY || process.env.GEMINI_API_KEY;
-if (!KLJUC) { console.log('\nGEMINI_API_KEY ni v .env – pravi klici AI preskočeni.'); process.exit(fail ? 1 : 0); }
+const KLJUC = process.argv.includes('--pravi') ? env.GEMINI_API_KEY || process.env.GEMINI_API_KEY : '';
+if (!KLJUC) { console.log('\nPravi klici AI preskočeni (dodaj --pravi in GEMINI_API_KEY v .env).'); process.exit(fail ? 1 : 0); }
 const MODELI = (env.GEMINI_MODELI || process.env.GEMINI_MODELI || 'gemini-3.5-flash-lite,gemini-3.6-flash,gemini-3.5-flash,gemini-2.5-flash,gemini-flash-lite-latest').split(',');
 const PREMOR = Number(process.env.PREMOR_MS || 3000);
 const vprasanje = (dat, id) => { const k = JSON.parse(fs.readFileSync(new URL(`../igra/baza/kategorije/${dat}.json`, import.meta.url))); const q = k.vprasanja.find((v) => v.id === id);

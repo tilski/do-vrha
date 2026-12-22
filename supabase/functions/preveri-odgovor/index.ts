@@ -2,7 +2,7 @@
 // Objava:   npx supabase functions deploy preveri-odgovor --no-verify-jwt --project-ref <ref>
 // Skrivnost: npx supabase secrets set GEMINI_API_KEY=… --project-ref <ref>
 //   (neobvezno GEMINI_MODELI = seznam z vejicami; AI_DNEVNA_MEJA, privzeto 40)
-// Prijavo preverimo sami (getUser), zato --no-verify-jwt.
+// Skrivnost NOTRANJI_KLJUC mora biti nastavljena: klic dovoli samo funkciji igra (zato --no-verify-jwt).
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 import { ocistiVnos, kljuciOdgovorov, presodi, vprasajAI } from './logika.mjs';
 
@@ -45,25 +45,25 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return odgovor(req, 'ok');
   if (req.method !== 'POST') return odgovor(req, { napaka: 'samo POST' }, 405);
 
-  // 1) prijavljen igralec (tudi anonimni) – drugače nič
-  const jwt = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
-  const { data: u } = jwt ? await db.auth.getUser(jwt) : { data: null };
-  const uid = u?.user?.id;
-  if (!uid) return odgovor(req, { stanje: 'napaka', razlog: 'prijava' }, 401);
+  // 1) kliče nas samo funkcija igra (skupna skrivnost) – sicer bi lahko kdorkoli poizvedoval po odgovorih in redkosti
+  const skrivnost = Deno.env.get('NOTRANJI_KLJUC') || '';
+  if (!skrivnost || req.headers.get('x-notranji') !== skrivnost) return odgovor(req, { stanje: 'napaka', razlog: 'dostop' }, 403);
+  let telo: { uid?: string; vprasanje_id?: string; vnos?: string };
+  try { telo = await req.json(); } catch { return odgovor(req, { stanje: 'napaka', razlog: 'zahteva' }, 400); }
+  const uid = String(telo.uid || '');
+  if (!uid) return odgovor(req, { stanje: 'napaka', razlog: 'igralec' }, 400);
 
   // Med preverjanjem igralcu čas stoji: trajanje zapišemo kot premor vprašanja (tabela zacetki,
   // supabase/cas-vprasanj.sql). Samo tu – igralec premora ne more dodati sam.
   const t0 = Date.now(); let vidP = '';
-  try { return await obdelaj(req, uid, (v) => { vidP = v; }); }
+  try { return await obdelaj(req, uid, telo, (v) => { vidP = v; }); }
   finally {
     if (vidP) { const { error } = await db.rpc('ai_premor', { p_uid: uid, p_vid: vidP, p_ms: Date.now() - t0 }); if (error) console.error('premor', error.message); }
   }
 });
 
-async function obdelaj(req: Request, uid: string, zapomni: (vid: string) => void) {
+async function obdelaj(req: Request, uid: string, telo: { vprasanje_id?: string; vnos?: string }, zapomni: (vid: string) => void) {
   // 2) vnos
-  let telo: { vprasanje_id?: string; vnos?: string };
-  try { telo = await req.json(); } catch { return odgovor(req, { stanje: 'napaka', razlog: 'zahteva' }, 400); }
   const vid = String(telo.vprasanje_id || '').slice(0, 100);
   zapomni(vid);
   const cist = ocistiVnos(telo.vnos);

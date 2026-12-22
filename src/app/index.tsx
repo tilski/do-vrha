@@ -6,12 +6,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Gumb from "@/components/gumb";
 import KarticaKategorije from "@/components/kartica-kategorije";
 import { barve, MIN_VISINA, razmik, skupniSlogi, VISINA_VRHA } from "@/theme";
-import { useVprasanja } from "@/utils/baza";
+import { usePodrocja } from "@/utils/baza";
 import {
   danes,
-  dnevneKategorije,
   formatDatuma,
-  oznakaKategorije,
   stevilkaVzpona,
 } from "@/utils/dnevne-kategorije";
 
@@ -20,8 +18,7 @@ export default function ZacetniZaslon() {
   const [pokaziKategorije, setPokaziKategorije] = useState(false);
 
   const datum = danes();
-  const { vprasanja, napaka, nalaganje, znova } = useVprasanja();
-  const kategorije = vprasanja.length ? dnevneKategorije(datum, vprasanja) : [];
+  const { podrocja, napaka, nalaganje, znova } = usePodrocja();
 
   return (
     <SafeAreaView style={skupniSlogi.zaslon}>
@@ -97,13 +94,13 @@ export default function ZacetniZaslon() {
           </>
         )}
         {pokaziKategorije &&
-          kategorije.map((k, i) => (
+          podrocja.map((p) => (
             <KarticaKategorije
-              key={k.id}
-              stevilka={i + 1}
-              skupina={oznakaKategorije(k)}
-              naslov={k.t}
-              namig={k.h}
+              key={p.mesto}
+              stevilka={p.mesto}
+              skupina={p.slovenija ? "Slovenija" : "Svet"}
+              naslov={p.podrocje}
+              namig="Vprašanje vidiš, ko je na vrsti."
             />
           ))}
       </ScrollView>

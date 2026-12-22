@@ -96,23 +96,15 @@ async function izvozi(n, pot) {
   console.log(`Zapisano ${naloga.vprasanja.length} vprašanj v ${pot} (brez ocene jih je skupaj ${zaOceno.length}).`);
 }
 
-// Vprašanja, ki jih igra pokaže na dani dan – izbira je vzeta naravnost iz igra/src.html (pickDay), da se vedno ujema z igro.
-function izbiraDneva() {
-  const src = fs.readFileSync(require('path').join(__dirname, '..', 'igra/src.html'), 'utf8');
-  const a = src.indexOf('function hash('), b = src.indexOf('const $=id=>');
-  if (a < 0 || b < a) throw new Error('igra/src.html: ne najdem kode za izbiro vprašanj (hash … pickDay).');
-  return new Function(src.slice(a, b) + '\nreturn pickDay;')();
-}
+// Vprašanja za dani dan pridejo iz razporeda (tabela dnevi, npm run nacrt).
 const jutri = () => { const d = new Date(Date.now() + 864e5); return d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Ljubljana' }); };
 
 async function izvoziDan(datum, dni, pot) {
-  const pickDay = izbiraDneva();
-  const vprVse = await beri('vprasanja?select=id,kategorija_id,slovenija&aktivno=eq.true&order=vrstni_red,id');
-  const cats = vprVse.map((v) => ({ id: v.id, g: v.kategorija_id, s: v.slovenija ? 0 : 1 }));
+  const razpored = await beri('dnevi?select=datum,vprasanje_id&order=datum,mesto');
   const ids = new Set(); const poDnevih = [];
   for (let i = 0; i < dni; i++) {
     const d = new Date(Date.parse(datum) + i * 864e5).toISOString().slice(0, 10);
-    const dan = pickDay(d, cats).map((c) => c.id); poDnevih.push(`${d}: ${dan.join(', ')}`); dan.forEach((x) => ids.add(x));
+    const dan = razpored.filter((x) => x.datum === d).map((x) => x.vprasanje_id); if (!dan.length) throw new Error(`Za ${d} ni razporeda – zaženi npm run nacrt.`); poDnevih.push(`${d}: ${dan.join(', ')}`); dan.forEach((x) => ids.add(x));
   }
   const { zaOceno, poVpr, vpr } = await podatki();
   const izbor = (vse ? vpr.filter((v) => ids.has(v.id) && poVpr.has(v.id)) : zaOceno.filter((v) => ids.has(v.id)));

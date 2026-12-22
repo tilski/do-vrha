@@ -43,3 +43,6 @@ example
 /ios
 /android
 supabase/.temp/
+
+# lokalna baza za razvoj (vsebuje vse odgovore)
+.dev/

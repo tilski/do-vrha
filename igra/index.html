@@ -61,7 +61,7 @@ button{font-family:inherit;cursor:pointer;border:0}
 .top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:16px 18px;pointer-events:none;z-index:5}
 .brand{display:flex;align-items:center;gap:10px;pointer-events:auto;background:var(--glass);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid var(--stroke);padding:8px 14px 8px 9px;border-radius:999px;box-shadow:var(--shadow)}
 .mark{width:30px;height:30px;flex:none}
-.brand b{font-size:17px}
+.brand{transition:opacity .3s}.brand b{font-size:17px}
 .brand span{font-size:12px;color:var(--mute);font-weight:600}
 .alti{pointer-events:auto;background:var(--night);color:#fff;border-radius:18px;padding:10px 16px 10px;box-shadow:var(--shadow);text-align:right;min-width:150px;transform-origin:top right;transition:transform .5s cubic-bezier(.2,.9,.3,1.2),opacity .4s}
 .alti.hide{opacity:0;transform:scale(.85) translateY(-10px)}
@@ -91,6 +91,7 @@ body.zacetek .alti,body.okno .alti{opacity:0;pointer-events:none}
 .hstat{display:inline-block;font-size:13px;font-weight:700;color:var(--ink);background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--stroke);border-radius:999px;padding:7px 14px;margin:0 4px 10px;box-shadow:0 6px 18px -10px rgba(12,28,44,.5)}
 .hstat:empty{display:none}
 #status{display:none!important}
+.kepalnk{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 12px;padding:13px;border-radius:16px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--stroke);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}.kepalnk b{font-size:16px;font-weight:800}.kepalnk:hover{background:#fff}
 .hlinks{display:flex;justify-content:center;gap:18px}
 .hlnk{background:none;padding:4px;font:inherit;font-size:13px;font-weight:800;color:#fff;text-decoration:none;text-shadow:0 1px 6px rgba(0,0,0,.55);cursor:pointer}
 #intro h1{font-size:54px;line-height:.95;margin:4px 0 10px;font-weight:800}
@@ -122,31 +123,43 @@ body.zacetek .alti,body.okno .alti{opacity:0;pointer-events:none}
 .rules li b{flex:none;width:32px;height:22px;border-radius:7px;background:#fff;display:grid;place-items:center;font-size:11px}
 .status{font-size:12px;color:var(--mute);margin-top:12px;font-weight:600}
 
-/* question */
-#qp{left:50%;bottom:22px;width:min(600px,calc(100% - 28px));transform:translateX(-50%);padding:18px 20px 18px}
-#qp.out{transform:translateX(-50%) translateY(40px) scale(.97)}
+/* question: vprašanje zgoraj, plezalec v sredini, vnos spodaj */
+.oder{position:fixed;left:0;right:0;top:0;bottom:var(--kb,0px);z-index:6;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:12px;padding:22px 16px calc(22px + env(safe-area-inset-bottom));transition:opacity .4s,bottom .2s ease}
+.oder>*{pointer-events:auto;width:min(620px,100%);transition:transform .6s cubic-bezier(.2,.9,.25,1)}
+.oder.out{opacity:0;visibility:hidden}.oder.out>*{pointer-events:none}.oder.out .qcard{transform:translateY(-40px)}.oder.out .qbar{transform:translateY(40px)}
+.qcard{position:relative;overflow:hidden;background:var(--night);color:#fff;border-radius:24px;padding:20px 22px 16px;box-shadow:0 24px 60px -20px rgba(8,18,30,.7)}
+.qcard.mudi{box-shadow:0 0 0 3px var(--red),0 24px 60px -20px rgba(224,49,45,.7)}
+.tbar{position:absolute;left:0;right:0;top:0;height:6px;background:rgba(255,255,255,.1)}
+.tbar i{display:block;height:100%;transform-origin:left;background:linear-gradient(90deg,#7cc4f5,#fff);transition:transform .1s linear}
+.mudi .tbar i{background:var(--red)}
 .qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.chip{font-size:10px;font-weight:800;letter-spacing:.14em;padding:5px 10px;border-radius:999px;background:var(--night);color:#fff}
-.dots{display:flex;gap:5px}
-.dots i{width:9px;height:9px;border-radius:50%;background:rgba(15,26,36,.14);transition:.4s}
-.dots i.cur{background:var(--ink);transform:scale(1.25)}
+.chip{font-size:11px;font-weight:800;letter-spacing:.1em;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.12)}
+.qvis{display:none;margin-left:auto;margin-right:14px;font-size:13px;font-weight:800;color:#fff}
+.qnum{font-size:13px;font-weight:800;color:#9fb3c4}
 .qbody{display:flex;gap:16px;align-items:center}
-.ring{width:66px;height:66px;flex:none;position:relative}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring .t{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:18px}
-.ring circle{transition:stroke-dashoffset .15s linear, stroke .3s}
 .qtxt{flex:1;min-width:0}
-.qtitle{font-size:clamp(20px,3.6vw,27px);font-weight:800;line-height:1.1;margin:0 0 4px}
-.qhint{font-size:13px;color:var(--mute);font-weight:600}
+.qtitle{font-size:clamp(23px,4.4vw,34px);font-weight:800;line-height:1.08;margin:0 0 6px;text-wrap:balance;overflow-wrap:break-word}
+.qhint{font-size:14px;color:#a9bccb;font-weight:600}
+.ura{flex:none;min-width:58px;text-align:right;font-size:46px;font-weight:800;line-height:1}
+.ura.mir{opacity:.35}.mudi .ura{color:#ff6b66}
+.ura.utrip{animation:utrip .5s ease-out}@keyframes utrip{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+.dots{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:14px}
+.dots i{height:26px;border-radius:8px;background:rgba(255,255,255,.08);display:grid;place-items:center;font-style:normal;font-size:14px;transition:.3s}
+.dots i.cur{background:rgba(255,255,255,.3)}.dots i.bilo{background:rgba(255,255,255,.14)}
+#napetost{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .3s;box-shadow:inset 0 0 120px 30px rgba(224,49,45,.6)}
+.qbar{background:#fafcfd;border-radius:24px;padding:12px;box-shadow:0 24px 60px -20px rgba(8,18,30,.6)}
+.qbar .msg{padding:0 6px}
+.posiljam .send{opacity:.55}
+@media (prefers-reduced-motion:reduce){.ura.utrip,.slide{animation:none}}
 .slide{animation:slideIn .55s cubic-bezier(.2,.9,.25,1)}
 @keyframes slideIn{from{opacity:0;transform:translateX(26px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
-.ansrow{display:flex;gap:8px;margin-top:14px;position:relative}
-.ansrow input{flex:1;min-width:0;border:2px solid transparent;background:#fff;border-radius:14px;padding:15px 16px;font-size:17px;font-family:inherit;font-weight:600;color:var(--ink);outline:none;box-shadow:inset 0 0 0 1px rgba(15,26,36,.08);transition:border-color .2s, box-shadow .2s}
+.ansrow{display:flex;gap:8px;position:relative}
+.ansrow input{flex:1;min-width:0;border:2px solid transparent;background:#fff;border-radius:16px;padding:16px 16px;font-size:19px;font-family:inherit;font-weight:700;color:var(--ink);outline:none;box-shadow:inset 0 0 0 1px rgba(15,26,36,.12);transition:border-color .2s, box-shadow .2s}
 .ansrow input:focus{border-color:var(--ink);box-shadow:0 0 0 5px rgba(15,26,36,.08)}
 .ansrow input.bad{animation:shake .4s; border-color:var(--red)}
 @keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
-.send{width:54px;border-radius:14px;background:var(--night);color:#fff;display:grid;place-items:center;transition:.2s}
-.send:hover{background:var(--red)}
+.send{width:60px;border-radius:16px;background:var(--red);color:#fff;display:grid;place-items:center;transition:.2s}
+.send:hover{background:var(--red2)}
 .send:active{transform:scale(.94)}
 .msg{font-size:12px;color:var(--mute);margin-top:8px;min-height:16px;font-weight:600;transition:color .2s}
 .msg.err{color:var(--red)}
@@ -170,10 +183,35 @@ body.zacetek .alti,body.okno .alti{opacity:0;pointer-events:none}
 .msg.ai .stoji{margin-left:auto;font-size:11px;color:var(--mute);font-weight:700}
 @media (prefers-reduced-motion:reduce){.ansrow.preverja input,.ansrow.preverja::after,.ansrow.preverja .send::after,.msg.ai .iskra,.msg.ai .aitxt.nov,.msg.ai .pike i{animation:none}.msg.ai .pike i{opacity:1}}
 .sug{font:inherit;font-weight:800;color:#fff;background:#0f1a24;border:0;border-radius:999px;padding:3px 10px;margin:0 2px;cursor:pointer}
-.res{display:flex;align-items:center;gap:14px;animation:resIn .6s cubic-bezier(.2,1.3,.4,1)}
+.res{animation:resIn .5s cubic-bezier(.2,1.2,.4,1);padding:6px 6px 0}
+.rtop{display:flex;align-items:center;gap:14px}.rt{min-width:0;flex:1}
 @keyframes resIn{from{opacity:0;transform:scale(.92) translateY(10px)}to{opacity:1;transform:none}}
-.res .big{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;font-size:34px;flex:none;background:#fff;box-shadow:0 8px 18px -8px rgba(0,0,0,.3)}
-.res .a{font-size:20px;font-weight:800;line-height:1.1}
+.res .big{width:62px;height:62px;border-radius:20px;display:grid;place-items:center;font-size:34px;flex:none;background:#fff;box-shadow:inset 0 0 0 3px var(--c)}
+.kolo{position:relative;height:78px;margin:14px -6px 10px;overflow:hidden;border-radius:16px;background:var(--ice);-webkit-mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent);mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent)}
+.kolo::before{content:"";position:absolute;z-index:2;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--night);border-radius:3px;transition:opacity .2s}
+.kolo::after{content:"";position:absolute;z-index:2;left:50%;top:0;transform:translateX(-50%);border:8px solid transparent;border-top-color:var(--night);border-bottom:0}
+.kolo.ustavljeno::after{opacity:0}
+.kolo.ustavljeno::before{opacity:0}
+.trak{display:flex;gap:6px;position:absolute;left:0;top:8px;will-change:transform}
+.trak i,.letece{flex:none;width:84px;height:62px;border-radius:11px;font-style:normal;display:grid;place-content:center;justify-items:center;gap:1px;color:#fff;text-shadow:0 1px 2px rgba(8,18,30,.55);background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 55%) var(--c);box-shadow:inset 0 -5px 0 rgba(8,18,30,.2),inset 0 1px 0 rgba(255,255,255,.5);position:relative;overflow:hidden;transition:opacity .3s,filter .3s,transform .35s cubic-bezier(.3,1.7,.5,1)}
+.trak i.pod{transform:translateY(-3px) scale(1.07);transition-duration:.09s}.trak i.pod b{transform:rotate(-8deg) scale(1.12)}.trak b{transition:transform .12s}
+.trak b,.letece b{font-size:25px;line-height:1.1}.trak span,.letece span{font-size:11px;font-weight:800}
+.ustavljeno .trak i{opacity:.42;transform:scale(.94)}.ustavljeno .trak i.on{opacity:1;z-index:1;transform:scale(1.13);box-shadow:0 0 0 3px #fff,inset 0 -5px 0 rgba(8,18,30,.2);animation:zadel .6s cubic-bezier(.3,1.7,.5,1)}
+.ustavljeno .trak i.on b{animation:poskok .7s .08s cubic-bezier(.3,1.7,.5,1)}
+.ustavljeno .trak i.on::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);transform:translateX(-110%);animation:lesk 1.9s .25s ease-in-out 2}
+.kolo.ustavljeno{background:var(--ice);background:color-mix(in srgb,var(--c) 26%,#fff)}
+.res .big.rang{background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 60%) var(--c);box-shadow:inset 0 -5px 0 rgba(8,18,30,.18)}body.vrti .res .big.rang{background:#fff}body:not(.vrti) .big.rang{animation:zadel .6s cubic-bezier(.3,1.7,.5,1)}
+@keyframes zadel{0%{transform:scale(.8)}45%{transform:scale(1.24)}}@keyframes poskok{40%{transform:translateY(-7px) rotate(-10deg) scale(1.2)}}@keyframes lesk{60%,100%{transform:translateX(110%)}}
+@media (prefers-reduced-motion:reduce){.ustavljeno .trak i.on,.ustavljeno .trak i.on *,.ustavljeno .trak i.on::after,.big.rang{animation:none!important}}
+.big .pred{color:var(--mute);font-weight:800}.po{transition:opacity .3s}
+body:not(.vrti) .pred{display:none}body.vrti .racun.po,body.vrti .gain.po{opacity:0}body.vrti .big .po,body.vrti .s.po{display:none}body.vrti .res .big{box-shadow:inset 0 0 0 3px #c9d3da}
+.rez .dots,.rez .qhint{display:none}
+.hv .qcard{opacity:0;pointer-events:none;transition:opacity .3s}
+@media (pointer:coarse){.next kbd{display:none}.brand,.pbtn,.viewbtn,.hstat,.kepalnk{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(246,249,252,.93)}} /* zamegljeno ozadje nad 3D sliko je na telefonih drago */
+@media (max-width:760px){.res .a{font-size:18px!important}}
+@media (max-width:760px) and (max-height:740px){.rez .qhead,.rez .ura{display:none}.rez .qcard{padding:13px 16px 11px}.rez .qtitle{font-size:18px!important}.rez .kolo{margin-top:8px;margin-bottom:8px}.rez .next{margin-top:9px;padding:12px}}
+.racun{display:flex;flex-wrap:wrap;gap:6px}.racun span{font-size:12px;font-weight:700;color:var(--ink2);background:rgba(15,26,36,.06);border-radius:999px;padding:5px 11px}
+.res .a{overflow-wrap:anywhere;font-size:21px;font-weight:800;line-height:1.1}
 .res .s{font-size:13px;color:var(--ink2);font-weight:600;margin-top:3px}
 .res .gain{margin-left:auto;text-align:right}
 .res .gain b{display:block;font-size:30px;font-weight:800;line-height:1}
@@ -184,8 +222,26 @@ body.zacetek .alti,body.okno .alti{opacity:0;pointer-events:none}
 .next kbd{font-family:inherit;font-size:11px;background:rgba(255,255,255,.15);padding:2px 6px;border-radius:5px}
 
 /* float gain */
-.float{position:fixed;z-index:9;pointer-events:none;font-weight:800;font-size:26px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.4);animation:floatUp 1.8s ease-out forwards}
-@keyframes floatUp{0%{opacity:0;transform:translate(-50%,0) scale(.6)}15%{opacity:1;transform:translate(-50%,-20px) scale(1.1)}100%{opacity:0;transform:translate(-50%,-110px) scale(1)}}
+.float{position:fixed;z-index:5;pointer-events:none;white-space:nowrap;font-weight:800;font-size:22px;color:#fff;background:var(--night);border-radius:999px;padding:6px 14px;box-shadow:0 8px 22px -6px rgba(8,18,30,.6);animation:floatUp 1.8s ease-out forwards}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,0) scale(.6)}15%{opacity:1;transform:translate(-50%,calc(var(--dy)*.2)) scale(1.1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,var(--dy)) scale(1)}}
+.uc{pointer-events:none}
+.blisk{position:fixed;inset:0;z-index:28;background:radial-gradient(circle at var(--x) var(--y),#fff 0,#ffe27a 22%,rgba(255,110,30,.75) 48%,rgba(255,47,58,0) 82%);animation:blisk .55s ease-out forwards;will-change:opacity}@keyframes blisk{to{opacity:0}}
+.udar{position:fixed;z-index:29;left:var(--x);top:var(--y);width:480px;height:480px;margin:-240px 0 0 -240px;border-radius:50%;border:26px solid #fff;animation:udar .9s cubic-bezier(.1,.7,.3,1) both;will-change:transform,opacity}.udar.dva{border-color:#ff8412;animation-delay:.12s}@keyframes udar{0%{transform:scale(.03);opacity:1}100%{transform:scale(2.3);opacity:0}}
+#iskre{position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none}
+.letece{position:fixed!important;z-index:29;margin:0;opacity:1;text-shadow:none!important;will-change:transform}
+.sivo{position:fixed;inset:0;z-index:4;background:rgba(52,66,88,.42);animation:sivo 3.3s ease both}@keyframes sivo{0%,100%{opacity:0}14%,80%{opacity:1}}
+.oblak{position:fixed;z-index:31;left:var(--x);font-size:74px;line-height:1;margin-left:-37px;animation:oblak 3.2s ease both;will-change:transform,opacity}@keyframes oblak{0%{opacity:0;transform:translateX(-120px)}14%{opacity:1;transform:none}50%{transform:translateX(7px)}84%{opacity:1;transform:translateX(-3px)}100%{opacity:0;transform:translateX(70px)}}
+.cepin{position:fixed;z-index:32;left:var(--x);top:var(--y);font-size:92px;line-height:1;margin:-88px 0 0 -10px;transform-origin:85% 90%;animation:cepin .85s both;will-change:transform}@keyframes cepin{0%{opacity:0;transform:rotate(80deg) scale(1.3)}18%{opacity:1;transform:rotate(95deg) scale(1.3);animation-timing-function:cubic-bezier(.7,0,1,.5)}36%{transform:rotate(-12deg)}75%{opacity:1;transform:rotate(-6deg)}100%{opacity:0;transform:rotate(-6deg)}}
+.razpoke{position:fixed;z-index:28;width:460px;height:460px;margin:-230px 0 0 -230px;animation:blisk .7s .75s ease-in both}.razpoke path{fill:none;stroke:#8b45ff;stroke-width:3;stroke-linejoin:round;stroke-dasharray:1;animation:razpoka .22s ease-out both}@keyframes razpoka{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.kozel{position:fixed;z-index:32;left:var(--x);font-size:104px;line-height:1;margin-left:-20px;animation:kozel 1.45s both;will-change:transform}@keyframes kozel{0%{transform:translateX(70vw)}7%{transform:translate(58vw,-16px) rotate(7deg)}14%{transform:translateX(44vw) rotate(-5deg)}21%{transform:translate(28vw,-16px) rotate(7deg)}30%{transform:translateX(0) rotate(-16deg)}38%{transform:translate(46px,-24px) rotate(10deg)}50%,82%{opacity:1;transform:translate(30px,0)}100%{opacity:0;transform:translate(30px,-12px)}}
+.rnap{position:fixed;z-index:31;left:50%;white-space:nowrap;font-size:min(11vw,76px);line-height:.95;font-weight:800;color:#fff;-webkit-text-stroke:.14em var(--c);paint-order:stroke fill;text-shadow:0 .1em 0 color-mix(in srgb,var(--c) 65%,#000);animation:n-heli 1.9s cubic-bezier(.2,1.5,.4,1) both;will-change:transform,opacity}
+.rnap.heli{font-size:min(13vw,92px)}.rnap.hoja,.rnap.zalost{font-size:min(10vw,58px)}
+.rnap.zalost{transform-origin:0 50%;animation:n-zalost 2.7s ease-in both}.rnap.hoja{animation:n-hoja 2.1s linear both}.rnap.stop{animation-name:n-stop}.rnap.veter{animation:n-veter 1.7s cubic-bezier(.2,.8,.3,1) both}.rnap.trk{animation-delay:.4s}.rnap.led{animation-delay:.28s}
+@keyframes n-heli{0%{opacity:0;transform:translate(-50%,-50%) scale(3) rotate(9deg)}16%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-4deg)}80%{opacity:1;transform:translate(-50%,-50%) scale(1.05) rotate(-4deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.25) rotate(-4deg)}}
+@keyframes n-zalost{0%{opacity:0;transform:translate(-50%,-90%)}14%{opacity:1;transform:translate(-50%,-50%)}42%{transform:translate(-50%,-50%)}52%{transform:translate(-50%,-50%) rotate(15deg)}58%{transform:translate(-50%,-50%) rotate(9deg)}64%,80%{opacity:1;transform:translate(-50%,-50%) rotate(12deg)}100%{opacity:0;transform:translate(-50%,160%) rotate(26deg)}}
+@keyframes n-hoja{0%{opacity:0;transform:translate(-95%,-50%) rotate(-3deg)}15%{opacity:1;transform:translate(-80%,-62%) rotate(3deg)}30%{transform:translate(-68%,-50%) rotate(-3deg)}45%{transform:translate(-57%,-62%) rotate(3deg)}60%,85%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-50%)}}
+@keyframes n-stop{0%{opacity:0;transform:translate(-50%,-260%)}22%{opacity:1;transform:translate(-50%,-50%) scale(1.12,.8)}32%{transform:translate(-50%,-75%)}42%,82%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-80%)}}
+@keyframes n-veter{0%{opacity:0;transform:translate(-160%,-50%) skewX(-28deg)}28%{opacity:1;transform:translate(-46%,-50%) skewX(-12deg)}70%{opacity:1;transform:translate(-50%,-50%) skewX(-12deg)}100%{opacity:0;transform:translate(90%,-50%) skewX(-28deg)}}
 
 /* end */
 #endp{left:50%;top:50%;width:min(560px,calc(100% - 28px));max-height:calc(100vh - 110px);transform:translate(-50%,-50%)}
@@ -241,6 +297,14 @@ body.zacetek .alti,body.okno .alti{opacity:0;pointer-events:none}
 .btnrow{display:flex;gap:8px;margin:16px 0 6px}
 .btn2{flex:1;background:#fff;border-radius:12px;padding:12px;font-weight:800;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(15,26,36,.1);transition:.2s}
 .btn2:hover{background:var(--night);color:#fff}
+.skini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.skin{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border-radius:14px;padding:6px 4px 8px;font-weight:800;font-size:13px;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(15,26,36,.1);transition:.2s}
+.skin img{width:72px;height:88px;object-fit:contain}
+.skin .ni{font-size:44px;height:88px;display:grid;place-items:center}
+.skin:hover{box-shadow:inset 0 0 0 2px rgba(15,26,36,.25)}
+.skin.on{box-shadow:inset 0 0 0 3px var(--red);background:#fff5f4}
+.skin.zaklenjen img{opacity:.55;filter:grayscale(.5)}
+.skin .cena{font-size:11px;font-weight:800;color:#fff;background:var(--night);border-radius:999px;padding:2px 8px;margin-top:2px}
 .sec{font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--mute);margin:20px 0 8px}
 .lb{display:grid;gap:4px}
 .lbr{display:grid;grid-template-columns:28px 1fr auto;gap:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.6);font-size:14px;font-weight:600}
@@ -261,7 +325,6 @@ body.zacetek .alti,body.okno .alti{opacity:0;pointer-events:none}
 .pops{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 10px}
 .pops span{font-size:12px;font-weight:700;background:rgba(255,255,255,.75);border-radius:999px;padding:4px 10px}
 .small{font-size:12px;color:var(--mute);font-weight:600}
-.confetti{position:fixed;top:-20px;z-index:20;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 .hidden{display:none!important}
 #loading{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:linear-gradient(180deg,#5d8fc4,#e3ebf1);transition:opacity .8s}
@@ -271,17 +334,22 @@ body.zacetek .alti,body.okno .alti{opacity:0;pointer-events:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 #loading p{font-weight:700;color:var(--night);margin:12px 0 0;text-align:center}
 
+@media (min-width:761px) and (max-width:1060px){body.vpr .brand{opacity:0;pointer-events:none}}
+@media (min-width:761px) and (max-width:1380px){body.vpr .alti{opacity:0;pointer-events:none}body.vpr .qvis{display:inline}}
 @media (max-width:760px){
   .top{padding:10px}
   .brand span{display:none}
-  .alti{min-width:0;padding:8px 12px}
+  .alti{min-width:0;padding:8px 12px}.topl{flex:none}.topr{min-width:0}.topr>:not(.alti){flex:none}
   .alti .val{font-size:26px}
   #intro{top:auto;bottom:10px;transform:translateX(-50%);width:calc(100% - 20px);max-height:84vh}
   .pin{padding:20px 18px}
   #intro.out{transform:translateX(-50%) translateY(40px)}
   #intro h1{font-size:40px}
   .profile{height:70px}
-  #qp{bottom:calc(10px + var(--kb,0px));padding:14px;transition:opacity .55s ease, transform .65s cubic-bezier(.2,.9,.25,1), filter .55s, bottom .2s ease}
+  .oder{padding:96px 10px calc(10px + env(safe-area-inset-bottom))}
+  .qcard{padding:16px 16px 12px;border-radius:20px}
+  .ura{font-size:38px;min-width:46px}
+  .qbar{border-radius:20px;padding:10px}
   .alti{padding:7px 11px;border-radius:14px}
   .alti .lab{font-size:8.5px}
   .alti .sub{font-size:10.5px;max-width:44vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:auto}
@@ -291,14 +359,11 @@ body.zacetek .alti,body.okno .alti{opacity:0;pointer-events:none}
   .mode .e{font-size:20px}
   /* med tipkanjem: več prostora za odgovor */
   body.tipkam .top{opacity:0;pointer-events:none;transition:opacity .2s}
-  body.tipkam #qp{padding:12px 14px}
-  body.tipkam .ring{width:44px;height:44px}
-  body.tipkam .ring .t{font-size:14px}
-  body.tipkam .qtitle{font-size:19px}
+  body.tipkam .oder{padding:calc(8px + env(safe-area-inset-top)) 8px 8px}
+  body.tipkam .qcard{padding:14px 14px 10px}
+  body.tipkam .dots{display:none}
+  body.tipkam .qtitle{font-size:21px}
   body.tipkam .qhead{margin-bottom:6px}
-  body.tipkam .ansrow{margin-top:10px}
-  .ring{width:54px;height:54px}
-  
   .brand b{white-space:nowrap}
   #endp{top:auto;bottom:10px;transform:translateX(-50%);max-height:calc(100% - 84px)}
   #endp.out{transform:translateX(-50%) translateY(40px)}
@@ -393,6 +458,7 @@ body.zacetek .alti,body.okno .alti{opacity:0;pointer-events:none}
   <div class="hstat hidden" id="zmag"></div>
   <button class="cta" id="startBtn"><span id="startTxt">Na pot</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   <div class="hstat" id="status"></div>
+  <a class="kepalnk" id="kepaLnk" href="kepa.html"><b>❄️ Kepa</b><span>igra za 2–8 prijateljev</span></a>
   <div class="hlinks"><button class="hlnk" id="howBtn">Kako igrati?</button><a class="hlnk hidden" id="zasebnost" href="zasebnost.html" target="_blank" rel="noopener">Zasebnost</a></div>
 </div>
 
@@ -415,31 +481,36 @@ body.zacetek .alti,body.okno .alti{opacity:0;pointer-events:none}
       <li><b>🚁</b><span>največ 2 helikopterja na igro – vsak naslednji zelo redek odgovor šteje kot kozorog.</span></li>
       <li><b>🥇</b><span>če si prvi danes s takim odgovorom, dobiš značko (brez dodatnih metrov).</span></li>
       <li><b>↻</b><span>če odgovora ni na seznamu, poskusi znova, dokler teče čas.</span></li>
-      <li><b>⚡</b><span>hitreje ko odgovoriš, več metrov (do ×1,2); počasen odgovor jih da manj.</span></li>
+      <li><b>⚡</b><span>hiter odgovor doda do 20 % metrov. Počasen ne izgubi ničesar.</span></li>
       <li><b>🌫️</b><span>brez odgovora: megla, ostaneš na mestu.</span></li>
-      <li><b>📅</b><span>vprašanja so vsak dan enaka za vse, nova pot ob polnoči.</span></li>
+      <li><b>🤖</b><span>igraj sam: AI pomočniki tu ne smejo odgovarjati namesto igralca. Tak rezultat ne pride na lestvico.</span></li>
+      <li><b>📅</b><span>vprašanja so vsak dan enaka za vse in se ne ponovijo. Nova pot ob polnoči.</span></li>
     </ul>
   </details>
   </div>
 </section>
 
 <!-- QUESTION -->
-<section class="panel out" id="qp">
-  <div class="qhead"><span class="chip" id="qChip">LJUDJE</span><div class="dots" id="dots"></div></div>
-  <div id="ask">
-    <div class="qbody slide" id="qBody">
-      <div class="ring"><svg viewBox="0 0 66 66"><circle cx="33" cy="33" r="28" fill="none" stroke="rgba(15,26,36,.1)" stroke-width="6"/><circle id="ringC" cx="33" cy="33" r="28" fill="none" stroke="#0f1a24" stroke-width="6" stroke-linecap="round" stroke-dasharray="175.9" stroke-dashoffset="0"/></svg><div class="t num" id="ringT">25</div></div>
-      <div class="qtxt"><h2 class="qtitle disp" id="qTitle"></h2><div class="qhint" id="qHint"></div></div>
-    </div>
-    <form class="ansrow" id="form" autocomplete="off">
-      <input id="ans" placeholder="Tvoj odgovor …" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
-      <button class="send" type="submit" aria-label="Pošlji"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-    </form>
-    <div class="msg" id="msg">Vpiši odgovor in pritisni Enter.</div>
+<div id="napetost"></div>
+<section class="oder out" id="qp">
+  <div class="qcard" id="qCard">
+    <div class="tbar"><i id="tBar"></i></div>
+    <div class="qhead"><span class="chip" id="qChip">…</span><span class="qvis num" id="qVis"></span><span class="qnum num" id="qNum">1 / 8</span></div>
+    <div class="qbody"><div class="qtxt"><h2 class="qtitle disp" id="qTitle" aria-live="polite"></h2><div class="qhint" id="qHint"></div></div><div class="ura num disp" id="ringT" role="timer">25</div></div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
   </div>
-  <div id="done" class="hidden">
-    <div class="res" id="res"></div>
-    <button class="next" id="nextBtn"><span id="nextTxt">Naprej</span> <kbd>Enter</kbd></button>
+  <div class="qbar" id="qBar">
+    <div id="ask">
+      <form class="ansrow" id="form" autocomplete="off">
+        <input id="ans" maxlength="60" aria-label="Tvoj odgovor" placeholder="Tvoj odgovor …" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+        <button class="send" type="submit" aria-label="Pošlji"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      </form>
+      <div class="msg" id="msg" aria-live="polite"></div>
+    </div>
+    <div id="done" class="hidden">
+      <div class="res" id="res"></div>
+      <button class="next" id="nextBtn"><span id="nextTxt">Naprej</span> <kbd>Enter</kbd></button>
+    </div>
   </div>
 </section>
 
@@ -453,6 +524,9 @@ body.zacetek .alti,body.okno .alti{opacity:0;pointer-events:none}
   <div class="prow"><input id="nickIn" maxlength="20" placeholder="npr. Gamsek" autocomplete="off"><button class="btn2" id="nickSave">Shrani</button></div>
   <label class="chk"><input type="checkbox" id="anonIn"><span>Na javni lestvici me prikaži kot »Planinec« (prijatelji v skupinah te še vedno vidijo)</span></label>
   <div class="msg" id="nickMsg"></div>
+  <div class="sec hidden" id="skiniSec">TVOJ LIK</div>
+  <div class="skini hidden" id="skini"></div>
+  <div class="msg" id="skinMsg"></div>
   <div class="sec">STATISTIKA</div>
   <div class="stgrid" id="stGrid"><div><b>–</b><span>Nalagam</span></div></div>
   <div class="sec">SKUPINE PRIJATELJEV</div>
@@ -532,6 +606,7 @@ import * as THREE from 'three';
 const SUPA={"url":"https://bwcipetdvzkiqxaomwmb.supabase.co","key":"sb_publishable_HLX7bHacgJmNtNd7VbSc7w_eE9vAi8D"};
 
 /* ================= MODES ================= */
+// Točkovanje – en vir za strežnik (funkcija igra) in prikaz v igri (npm run igra ga vstavi v igra/src.html).
 const MODES = [
   {id:'polz', name:'Polž',          e:'🐌', c:'#a1887f', min:0.18},
   {id:'poh',  name:'Pohodnik',      e:'🚶', c:'#5c8d4e', min:0.10},
@@ -541,17 +616,16 @@ const MODES = [
   {id:'koz',  name:'Kozorog',       e:'🐐', c:'#e07a1f', min:0.005},
   {id:'heli', name:'Helikopter GRS',e:'🚁', c:'#e0312d', min:0},
 ];
-// zvezna lestvica: metri so odvisni od točnega deleža igralcev z istim odgovorom
-// GAIN_F: vrh (1849 m) naj doseže ~1 % iger – simulacija 25. 11.–2. 12. 2026 (159 iger): 0,92 → 1,3 %, 1 → 2,5 %
-const GAIN_F=0.92;
+// GAIN_F: vrh (1849 m) naj doseže ~1 % iger – simulacija 4.–22. 12. 2026 (357 iger) s hitrostjo ×1,0–×1,2
+const GAIN_F=0.91;
 const gainFor=share=>{ const t=Math.max(0,Math.min(1,Math.log(0.45/Math.max(share,1e-4))/Math.log(0.45/0.002))); return Math.round((5+335*Math.pow(t,1.25))*GAIN_F); };
 MODES.forEach((m,i)=>{ m.hi=gainFor(m.min||0.002); m.lo=i?MODES[i-1].hi+1:1; m.vm=m.hi; });
-// način se določi iz končnih metrov (že s hitrostjo), da se ujema z razponi na začetnem zaslonu
 const modeFor=vm=>MODES.find(m=>vm<=m.hi)||MODES[MODES.length-1];
+const PRE=5, DUR=25, MAX_HELI=2;
+// hitrost samo doda: takoj ×1,2, na koncu ×1,0
+const hitrostFor=sek=>Math.round((1.2-0.2*Math.min(1,Math.max(0,sek)/DUR))*100)/100;
+
 const razpon=(m,i)=>i===0?`do ${m.hi} m`:i===MODES.length-1?`${m.lo}+ m`:`${m.lo}–${m.hi} m`;
-// Odgovor, ki ga je sprejel AI in ga nočni pregled še ni potrdil, začne kot srednje redek (Planinec, ~100 m), ne kot najredkejši –
-// sicer bi vsak smiseln obskuren vnos prinesel največ metrov. Pravi odgovori drugih igralcev ga nato premaknejo kot vsakega drugega.
-const AI_PRIOR=0.06;
 
 /* ================= PRAVI TEREN (Copernicus DEM 30 m + OpenStreetMap) ================= */
 // x = vzhod (km), z = jug (km), višina v m. Vrh Triglava v izhodišču.
@@ -602,10 +676,10 @@ const nearestIdx=(x,z)=>{ let b=0,bd=1e9; RT.forEach((p,i)=>{const d=(p.x-x)**2+
 const iPrag=RT.findIndex(p=>p.h>1720);
 const WP=[
   {n:'Aljažev dom v Vratih', e:1015, i:0},
-  {n:'Prag', e:Math.round(RT[iPrag].h/10)*10, i:iPrag},
-  {n:'Kredarica · Triglavski dom', e:2515, i:nearestIdx(0.9466,-0.0891)},
-  {n:'Mali Triglav', e:2725, i:nearestIdx(0.4894,0.1471)},
-  {n:'Triglav', e:2864, i:RT.length-1},
+  {n:'Prag', pod:'Pragom', e:Math.round(RT[iPrag].h/10)*10, i:iPrag},
+  {n:'Kredarica · Triglavski dom', pod:'Kredarico', e:2515, i:nearestIdx(0.9466,-0.0891)},
+  {n:'Mali Triglav', pod:'Malim Triglavom', e:2725, i:nearestIdx(0.4894,0.1471)},
+  {n:'Triglav', pod:'Triglavom', e:2864, i:RT.length-1},
 ];
 WP.forEach(w=>{ w.vmAt=Math.round(CG[w.i]/GPLUS*GAIN); w.x=RT[w.i].x; w.z=RT[w.i].z; w.show=1; });
 const PEAKS=(META.peaks||[]).filter(p=>['Stenar','Cmir','Begunjski vrh','Rjavina','Kanjavec','Bovški Gamsovec','Rž','Vernar','Dolkova špica','Visoka Vrbanova špica','Glava v Zaplanji'].includes(p[0]));
@@ -614,31 +688,34 @@ function vmToU(vm){ if(vm>=GAIN) return 1; const [a,b,f]=idxForVm(vm); return le
 // prikazana višina: Aljažev dom + pridobljeni metri (da se številke ujemajo)
 function visina(vm){ return Math.min(TOP,BASE+Math.max(0,Math.round(vm))); }
 function altAt(vm){ if(vm>=GAIN) return TOP; const [a,b,f]=idxForVm(vm); const h=lerp(RT[a].h,RT[b].h,f); const t=clamp01(vm/GAIN); return Math.min(TOP-1,Math.round(h+(BASE-RT[0].h)*(1-t)+(TOP-RT[RT.length-1].h)*t)); }
-function placeName(vm){ let p=WP[0]; for(const w of WP){ if(w.vmAt<=vm+0.5) p=w; } const nx=WP.find(w=>w.vmAt>vm+0.5); if(!nx||vm-p.vmAt<40) return p.n; return 'pod: '+nx.n.split(' · ')[0]; }
+function placeName(vm){ let p=WP[0]; for(const w of WP){ if(w.vmAt<=vm+0.5) p=w; } const nx=WP.find(w=>w.vmAt>vm+0.5); if(!nx||vm-p.vmAt<40) return p.n; return 'pod '+nx.pod; }
 
 /* ================= THREE SETUP ================= */
 const canvas=document.getElementById('gl');
 let renderer,scene,camera,ok=true;
 const EX=1.08, Y=e=>e/1000*EX;
-try{ renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance',logarithmicDepthBuffer:innerWidth>=760}); /* riše se vsako sliko – iOS ob izpuščenih slikah pokaže smeti */ }catch(e){ok=false;}
+try{ renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'}); /* brez logarithmicDepthBuffer: na nekaterih gonilnikih (Safari/Mac, Windows) z MSAA in sencami kvari sliko */ /* riše se vsako sliko – iOS ob izpuščenih slikah pokaže smeti */ }catch(e){ok=false;}
 const MOB=innerWidth<760;
 // Samodejna kakovost: 0 = polna, 1 = nižja ločljivost, 2 = še brez senc. Zapomni si jo za naslednji obisk.
 let kakovost=0; try{ kakovost=Math.min(2,+localStorage.getItem('dovrha-kakovost')||0); }catch(e){}
-const razmerjeSlike=()=>kakovost>=1?1:(MOB?1.5:2);
+// največ ~4,2 milijona pikslov platna (≈ 2560×1640): na 4K/Retina zaslonih pri razmerju 2 sicer zmanjka grafičnega pomnilnika
+const MAX_PIKSLOV=4.2e6;
+const razmerjeSlike=()=>Math.min(devicePixelRatio, kakovost>=2?1:kakovost===1?1.4:(MOB?1.5:2), Math.max(1,Math.sqrt(MAX_PIKSLOV/(innerWidth*innerHeight))));
+const BLIZU=0.02, BLIZU_KRST=0.002; /* near kamere: večji = natančnejša globina (brez log. globine ne sme biti premajhen) */
 let senceSe=20; /* koliko slik še posodobi sence (prizor se ob zagonu še gradi) */
 const meritev={t:[],krog:0};
 function preveriHitrost(dt){
-  if(!MOB||kakovost>=2||meritev.krog>=2||document.hidden||viewMode==='krst') { meritev.t.length=0; return; }
+  if(kakovost>=2||meritev.krog>=2||document.hidden||viewMode==='krst') { meritev.t.length=0; return; }
   if(dt<=0||dt>=0.05){ return; } // preskoki (zavihek v ozadju, nalaganje) ne štejejo
   meritev.t.push(dt); if(meritev.t.length<120) return;
   const urejeno=meritev.t.slice().sort((a,b)=>a-b), fps=1/urejeno[urejeno.length>>1]; meritev.t.length=0; meritev.krog++;
   const nova=fps<26?2:fps<45?Math.max(kakovost,1):kakovost;
   if(nova>kakovost){ kakovost=Math.min(2,nova); try{ localStorage.setItem('dovrha-kakovost',kakovost); }catch(e){}
-    renderer.setPixelRatio(Math.min(devicePixelRatio,razmerjeSlike())); renderer.setSize(innerWidth,innerHeight);
+    renderer.setPixelRatio(razmerjeSlike()); renderer.setSize(innerWidth,innerHeight);
     if(kakovost>=2&&renderer.shadowMap.enabled){ renderer.shadowMap.enabled=false; scene.traverse(o=>{ if(o.material) [].concat(o.material).forEach(m=>m.needsUpdate=true); }); }
     narisiSe=3; console.log('kakovost',kakovost,'fps',Math.round(fps)); }
 }
-let naslov=null, narisiSe=5; /* narisiSe: koliko slik še narisati, tudi če se nič ne premika */ const N_D=1.6, N_Y=innerWidth<760?0.04:0.02;
+let snezinke=null, naslov=null, narisiSe=5; /* narisiSe: koliko slik še narisati, tudi če se nič ne premika */ const N_D=1.6, N_Y=innerWidth<760?0.04:0.02;
 // naslov postavi za vrh, gledano iz začetnega pogleda kamere; velikost glede na širino zaslona
 function postaviNaslov(){ if(!naslov) return; const S=RT[RT.length-1]; const sum=new THREE.Vector3(S.x,Y(S.h),S.z);
   const camP=new THREE.Vector3(1.05,Y(MOB?3500:3150),MOB?-6.6:-5.6); const dir=sum.clone().sub(camP); dir.y=0; dir.normalize();
@@ -646,22 +723,76 @@ function postaviNaslov(){ if(!naslov) return; const S=RT[RT.length-1]; const sum
   const dist=p.distanceTo(camP), visH=2*dist*Math.tan(THREE.MathUtils.degToRad(19)), visW=visH*innerWidth/innerHeight; const w=Math.min(visW*0.9,visH*1.15); naslov.scale.set(w,w,1); }
 /* ================= LIKI ================= */
 // 3D človeček (planinca na vrhu in lik na poti)
-function person(shirt,helmet,pants){ const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.75});
-  const skin=M(0xf1c7a3), sh=M(shirt), pt=M(pants), hm=new THREE.MeshStandardMaterial({color:helmet,roughness:.35,metalness:.1}), bt=M(0x4a3426);
+// o (neobvezno, za skine): lasje (barva namesto čelade), cevlji, majicaTex/hlaceTex (vzorec), kratke {nogavice} = kratke hlače, kratkiRokavi
+function person(shirt,helmet,pants,o={}){ const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.75});
+  const skin=M(0xf1c7a3), sh=M(o.majicaTex?0xffffff:shirt), pt=M(o.hlaceTex?0xffffff:pants), hm=o.lasje!=null?new THREE.MeshStandardMaterial({color:o.lasje,roughness:1}):new THREE.MeshStandardMaterial({color:helmet,roughness:.35,metalness:.1}), bt=M(o.cevlji!=null?o.cevlji:0x4a3426);
+  if(o.majicaTex) sh.map=o.majicaTex; if(o.hlaceTex) pt.map=o.hlaceTex;
   const g=new THREE.Group(); const hips=new THREE.Group(); hips.position.y=0.92; g.add(hips);
-  const legs=[]; [-0.11,0.11].forEach(x=>{ const L=new THREE.Group(); L.position.set(x,0,0); const leg=new THREE.Mesh(new THREE.CapsuleGeometry(0.085,0.62,4,10),pt); leg.position.y=-0.43; const boot=new THREE.Mesh(new THREE.BoxGeometry(0.15,0.12,0.27),bt); boot.position.set(0,-0.86,0.05); L.add(leg,boot); hips.add(L); legs.push(L); });
+  const legs=[]; [-0.11,0.11].forEach(x=>{ const L=new THREE.Group(); L.position.set(x,0,0); const leg=new THREE.Mesh(new THREE.CapsuleGeometry(0.085,0.62,4,10),o.kratke?skin:pt); leg.position.y=-0.43; const boot=new THREE.Mesh(new THREE.BoxGeometry(0.15,0.12,0.27),bt); boot.position.set(0,-0.86,0.05); L.add(leg,boot);
+    if(o.kratke){ const k=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,0.3,12),pt); k.position.y=-0.16; const n=new THREE.Mesh(new THREE.CylinderGeometry(0.092,0.088,0.4,12),M(o.kratke.nogavice)); n.position.y=-0.6; L.add(k,n); } hips.add(L); legs.push(L); });
   const butt=new THREE.Mesh(new THREE.SphereGeometry(0.17,18,14),pt); butt.scale.set(1.25,0.85,0.85); butt.position.set(0,0.02,-0.08); hips.add(butt);
   const up=new THREE.Group(); hips.add(up);
   const torso=new THREE.Mesh(new THREE.CapsuleGeometry(0.17,0.4,6,14),sh); torso.position.y=0.36; torso.scale.set(1.12,1,0.8);
   const head=new THREE.Mesh(new THREE.SphereGeometry(0.12,20,16),skin); head.position.y=0.84;
-  const helm=new THREE.Mesh(new THREE.SphereGeometry(0.135,20,12,0,Math.PI*2,0,Math.PI/2),hm); helm.position.y=0.86;
+  const helm=new THREE.Mesh(new THREE.SphereGeometry(0.135,20,12,0,Math.PI*2,0,Math.PI/2),hm); helm.position.y=0.86; if(o.lasje!=null){ helm.scale.set(0.95,0.75,0.97); helm.position.set(0,0.875,-0.008); }
   const eyeM=M(0x222222); [-0.045,0.045].forEach(x=>{ const e=new THREE.Mesh(new THREE.SphereGeometry(0.016,8,6),eyeM); e.position.set(x,0.86,0.11); up.add(e); });
   up.add(torso,head,helm);
-  const arms=[]; [-0.25,0.25].forEach(x=>{ const A=new THREE.Group(); A.position.set(x,0.58,0); const arm=new THREE.Mesh(new THREE.CapsuleGeometry(0.058,0.42,4,8),sh); arm.position.y=-0.25; const hand=new THREE.Mesh(new THREE.SphereGeometry(0.06,10,8),skin); hand.position.y=-0.52; A.add(arm,hand); up.add(A); arms.push(A); });
+  const arms=[]; [-0.25,0.25].forEach(x=>{ const A=new THREE.Group(); A.position.set(x,0.58,0); const arm=new THREE.Mesh(new THREE.CapsuleGeometry(0.058,0.42,4,8),o.kratkiRokavi?skin:sh); arm.position.y=-0.25; const hand=new THREE.Mesh(new THREE.SphereGeometry(0.06,10,8),skin); hand.position.y=-0.52; A.add(arm,hand);
+    if(o.kratkiRokavi){ const r=new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.07,0.2,10),sh); r.position.y=-0.08; A.add(r); } up.add(A); arms.push(A); });
   g.traverse(o=>{ if(o.isMesh){o.castShadow=true;o.receiveShadow=true;} });
-  return {g,hips,up,legs,arms,butt}; }
-// Skin = videz lika (barve oblačil). Za zdaj en sam; izbira skinov pride kasneje.
-const SKINI={ osnovni:{majica:0xe0312d,kapa:0x2f7fbf,hlace:0x2f3e4a} };
+  return {g,hips,up,legs,arms,butt,head,helm,torso}; }
+
+// Skini = videz lika: barve oblačil (person) in dodatki. dodaj(p,M) pripne dodatke in vrne predmete v rokah,
+// ki se skrijejo, ko lik rabi roke (palice, plezanje, jahanje, vrv).
+const tekstura=(w,h,risi,rx=1,ry=1)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; risi(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rx,ry); return t; };
+const kos=(geo,mat,x,y,z,rx=0,ry=0,rz=0)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.rotation.set(rx,ry,rz); return m; };
+const SKINI={
+  osnovni:{ime:'Klasik',majica:0xe0312d,kapa:0x2f7fbf,hlace:0x2f3e4a},
+  nogometas:{ime:'Nogometaš',majica:0x1e88e5,kapa:0,hlace:0xf4f6f8,
+    o:{lasje:0x3b2716,cevlji:0x15181b,kratke:{nogavice:0x1e88e5},kratkiRokavi:true},
+    dodaj(p,M){ // številka na hrbtu, žoga v roki
+      const st=new THREE.Mesh(new THREE.PlaneGeometry(0.2,0.2),new THREE.MeshStandardMaterial({map:tekstura(64,64,(x)=>{ x.fillStyle='#fff'; x.font='800 50px sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText('10',32,35); }),transparent:true,roughness:.8}));
+      st.position.set(0,0.42,-0.142); st.rotation.y=Math.PI; p.up.add(st);
+      const zoga=kos(new THREE.SphereGeometry(0.12,16,12),new THREE.MeshStandardMaterial({roughness:.6,map:tekstura(128,64,(x,w,h)=>{ x.fillStyle='#fff'; x.fillRect(0,0,w,h); x.fillStyle='#16191c'; for(let i=0;i<10;i++){ x.beginPath(); x.arc((i%5)*26+(i<5?6:19),i<5?18:46,8,0,7); x.fill(); } })}),0.06,-0.6,0.1);
+      p.arms[1].add(zoga); return [zoga]; } },
+  pilot:{ime:'Pilot',majica:0x1b2a4a,kapa:0,hlace:0x1b2a4a,
+    o:{lasje:0x2a1d12,cevlji:0x0d0f12},
+    dodaj(p,M){ const zl=new THREE.MeshStandardMaterial({color:0xe8b630,metalness:.6,roughness:.35}), mo=M(0x1b2a4a), bel=M(0xf4f6f8), crn=M(0x111417);
+      const kapa=new THREE.Group(); kapa.position.set(0,0.95,0);
+      kapa.add(kos(new THREE.CylinderGeometry(0.16,0.13,0.08,22),bel,0,0.02,0), kos(new THREE.CylinderGeometry(0.133,0.133,0.04,22),mo,0,-0.035,0), kos(new THREE.CylinderGeometry(0.134,0.134,0.012,22),zl,0,-0.02,0),
+        kos(new THREE.CylinderGeometry(0.12,0.12,0.014,16,1,false,-Math.PI/2,Math.PI),crn,0,-0.055,0.06,0.22), kos(new THREE.BoxGeometry(0.05,0.035,0.01),zl,0,-0.01,0.14));
+      p.up.add(kapa);
+      [-1,1].forEach(s=>{ p.up.add(kos(new THREE.BoxGeometry(0.065,0.04,0.02),crn,s*0.047,0.865,0.118)); p.up.add(kos(new THREE.BoxGeometry(0.12,0.02,0.09),zl,s*0.2,0.71,0)); });
+      p.up.add(kos(new THREE.BoxGeometry(0.03,0.01,0.01),crn,0,0.872,0.12), kos(new THREE.BoxGeometry(0.1,0.025,0.01),zl,-0.07,0.55,0.138), kos(new THREE.BoxGeometry(0.035,0.2,0.012),crn,0,0.5,0.14));
+      return []; } },
+  kuhar:{ime:'Kuhar',majica:0xf4f4f0,kapa:0,hlace:0,
+    o:{lasje:0x5a3a22,cevlji:0x15181b,hlaceTex:tekstura(32,32,(x)=>{ for(let i=0;i<4;i++) for(let j=0;j<4;j++){ x.fillStyle=(i+j)%2?'#2a2d31':'#e9e9e4'; x.fillRect(i*8,j*8,8,8); } },4,10)},
+    dodaj(p,M){ const bel=M(0xffffff);
+      p.up.add(kos(new THREE.CylinderGeometry(0.13,0.125,0.2,20),bel,0,1.03,0), kos(new THREE.SphereGeometry(0.17,18,12),bel,0,1.16,0));
+      p.up.children[p.up.children.length-1].scale.set(1,0.7,1);
+      p.up.add(kos(new THREE.TorusGeometry(0.1,0.03,8,18),M(0xe0312d),0,0.72,0.02,Math.PI/2));
+      [0.5,0.38,0.26].forEach(y=>[-1,1].forEach(s=>p.up.add(kos(new THREE.SphereGeometry(0.016,6,5),M(0x8a8f94),s*0.05,y,0.136))));
+      const kuh=new THREE.Group(); kuh.add(kos(new THREE.CylinderGeometry(0.014,0.016,0.5,6),M(0xb07a45),0,-0.72,0.06), kos(new THREE.SphereGeometry(0.055,10,8),M(0xb07a45),0,-0.98,0.06));
+      kuh.children[1].scale.set(1,1.3,0.45); p.arms[0].add(kuh); return [kuh]; } },
+  smucar:{ime:'Smučar',majica:0xff7a1a,kapa:0,hlace:0x22272c,
+    o:{lasje:0x1e88e5,cevlji:0x2b2f33},
+    dodaj(p,M){ const bel=M(0xffffff);
+      p.helm.scale.set(1.0,0.95,1.0); p.helm.position.y=0.865;
+      p.up.add(kos(new THREE.TorusGeometry(0.133,0.028,8,22),bel,0,0.9,0,Math.PI/2), kos(new THREE.SphereGeometry(0.055,10,8),bel,0,1.0,0));
+      p.up.add(kos(new THREE.BoxGeometry(0.2,0.07,0.04),new THREE.MeshStandardMaterial({color:0xffa726,metalness:.8,roughness:.15}),0,0.86,0.11), kos(new THREE.TorusGeometry(0.126,0.012,6,22),M(0x15181b),0,0.86,0,Math.PI/2));
+      const smuci=new THREE.Group(); smuci.position.set(0,0.42,-0.34); smuci.rotation.z=0.35;
+      [-0.05,0.05].forEach(x=>{ smuci.add(kos(new THREE.BoxGeometry(0.08,1.75,0.02),M(0xe0312d),x,0,0)); smuci.add(kos(new THREE.BoxGeometry(0.08,0.12,0.02),M(0xe0312d),x,0.9,0.03,-0.5)); });
+      p.up.add(smuci); return []; } },
+  pirat:{ime:'Pirat',majica:0,kapa:0,hlace:0x3b2a1e,
+    o:{lasje:0x1d140c,cevlji:0x111111,majicaTex:tekstura(8,64,(x)=>{ for(let i=0;i<8;i++){ x.fillStyle=i%2?'#c62828':'#f3efe4'; x.fillRect(0,i*8,8,8); } },1,2)},
+    dodaj(p,M){ const crn=M(0x15181b), zl=new THREE.MeshStandardMaterial({color:0xe8b630,metalness:.6,roughness:.35});
+      p.up.add(kos(new THREE.CylinderGeometry(0.29,0.29,0.03,3),crn,0,0.95,0), kos(new THREE.SphereGeometry(0.135,18,10,0,Math.PI*2,0,Math.PI/2),crn,0,0.95,0), kos(new THREE.CylinderGeometry(0.29,0.29,0.012,3),zl,0,0.932,0));
+      p.up.add(kos(new THREE.CylinderGeometry(0.038,0.038,0.012,14),crn,0.047,0.865,0.118,Math.PI/2), kos(new THREE.TorusGeometry(0.124,0.007,5,24),crn,0,0.885,0,Math.PI/2+0.25,0,0));
+      const brada=kos(new THREE.SphereGeometry(0.1,14,10),M(0x2a1d12),0,0.775,0.045); brada.scale.set(1,0.6,0.75); p.up.add(brada);
+      p.up.add(kos(new THREE.TorusGeometry(0.2,0.045,8,22),M(0xc62828),0,0.03,0,Math.PI/2)); p.up.children[p.up.children.length-1].scale.set(1.05,0.82,1);
+      const sablja=new THREE.Group(); sablja.add(kos(new THREE.BoxGeometry(0.02,0.6,0.06),new THREE.MeshStandardMaterial({color:0xd5dbe0,metalness:.8,roughness:.25}),0,-0.88,0.04), kos(new THREE.TorusGeometry(0.06,0.012,6,14),zl,0,-0.56,0.02,0,Math.PI/2));
+      p.arms[1].add(sablja); return [sablja]; } },
+};
 // Lik na poti je povečan (1 m lika = 30 m terena), sicer bi bil na gori neviden. Mere spodaj so v »metrih lika«.
 const LIK_M=0.030;
 // Vsak rang ima svoj način premikanja: hz = koraki na sekundo, vrh = višina nad potjo za mehurček z ikono.
@@ -670,7 +801,7 @@ let LIK=null;
 function gradiLik(sk){
   const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.75},o||{}));
   const root=new THREE.Group(); root.scale.setScalar(LIK_M);
-  const p=person(sk.majica,sk.kapa,sk.hlace); root.add(p.g);
+  const p=person(sk.majica,sk.kapa,sk.hlace,sk.o); root.add(p.g); const vRokah=sk.dodaj?sk.dodaj(p,M):[];
   // --- oprema (vidna glede na rang)
   const nahrbtnik=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.44,0.2),M(0x4c5d38,{roughness:.8})); nahrbtnik.position.set(0,0.42,-0.2); p.up.add(nahrbtnik);
   const kovina=M(0x9aa3aa,{metalness:.5,roughness:.4});
@@ -714,17 +845,47 @@ function gradiLik(sk){
     const vrv=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,1,5),M(0xf2c230)); nihalo.add(vrv);
     heli.userData={rotor,zRot,vrv}; root.add(heli); }
   root.traverse(o=>{ if(o.isMesh){ o.castShadow=false; o.receiveShadow=false; } });
-  return {root,p,nahrbtnik,palice,cepin,vrv,polz,koz,heli,nihalo,nacin:null,ph:0,amp:0,yaw:null,pop:-1e9};
+  return {root,p,nahrbtnik,palice,cepin,vrv,polz,koz,heli,nihalo,vRokah,nacin:null,ph:0,amp:0,yaw:null,pop:-1e9};
 }
 // zamenjaj način premikanja (ob vsakem odgovoru); lik ob menjavi »poskoči«
-function nastaviLik(id){
-  if(!LIK||!GIB[id]) return; const L=LIK; const novo=L.nacin!==id; L.nacin=id;
+function nastaviLik(id,L=LIK){
+  if(!L||!GIB[id]) return; const novo=L.nacin!==id; L.nacin=id;
   L.polz.visible=id==='polz'; L.koz.visible=id==='koz'; L.heli.visible=id==='heli';
   L.nahrbtnik.visible=id==='plan'||id==='alp'||id==='poh'; L.nahrbtnik.scale.set(id==='poh'?0.8:1,id==='poh'?0.75:1.15,1);
   L.palice.forEach(s=>s.visible=id==='plan'); L.cepin.visible=id==='alp'; L.vrv.visible=id==='alp';
+  L.vRokah.forEach(o=>o.visible=!['plan','alp','koz','heli'].includes(id));
   const {p}=L; // postavi človečka na prevozno sredstvo
   if(id==='heli'){ L.nihalo.add(p.g); p.g.position.set(0,-4.65,0); } else { L.root.add(p.g); p.g.position.set(0,id==='polz'?0.68:id==='koz'?0.38:0,id==='polz'?-0.12:id==='koz'?-0.08:0); }
   if(novo) L.pop=performance.now();
+}
+// Enkrat med nalaganjem nariši vsa prevozna sredstva, da se slika ob prvem kozorogu ali helikopterju ne zatakne.
+function ogrejLike(){ try{ const L=LIK; if(!L||!renderer) return; const st=[]; L.root.traverse(o=>{ st.push([o,o.visible,o.frustumCulled]); o.visible=true; o.frustumCulled=false; }); renderer.render(scene,camera); st.forEach(([o,v,f])=>{ o.visible=v; o.frustumCulled=f; }); }catch(e){ console.warn('ogrejLike',e.message); } }
+// Klasik je zastonj, Smučarja odkleneš na vrhu, ostale kupiš (cena je v supabase/functions/kupi-skin).
+const SKIN_CENA='0,50 €', SKIN_VRH='smucar', V_APLIKACIJI=!!window.ReactNativeWebView;
+const mojiSkini=new Set(['osnovni']);
+// izbrani skin (shranjen na tej napravi)
+let skinId='osnovni'; try{ const v=localStorage.getItem('dovrha-skin'); if(SKINI[v]) skinId=v; }catch(e){}
+function zamenjajSkin(id){
+  if(!SKINI[id]) return; skinId=id; try{ localStorage.setItem('dovrha-skin',id); }catch(e){}
+  if(!LIK) return; const star=LIK, L=gradiLik(SKINI[id]);
+  star.root.parent.add(L.root); star.root.removeFromParent(); star.root.traverse(o=>{ if(o.isMesh){ o.geometry.dispose(); [].concat(o.material).forEach(m=>{ if(m.map) m.map.dispose(); m.dispose(); }); } });
+  L.yaw=star.yaw; L.root.position.copy(star.root.position); L.root.rotation.y=star.yaw||0; LIK=L; nastaviLik(star.nacin||'poh',L); L.pop=performance.now();
+}
+// slike likov za izbiro skina (enkrat narisane v ozadju, z istim izrisovalnikom kot gora)
+let slikeSkinov=null;
+function narisiSkine(){
+  if(slikeSkinov) return slikeSkinov; if(!renderer||renderer.getContext().isContextLost()) return {}; slikeSkinov={};
+  const W=180,H=220, rt=new THREE.WebGLRenderTarget(W,H); rt.texture.colorSpace=THREE.SRGBColorSpace;
+  const sc=new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xeef4ff,0x8a7a66,1.6)); const sl=new THREE.DirectionalLight(0xffffff,2.2); sl.position.set(2,4,3); sc.add(sl);
+  const kam=new THREE.PerspectiveCamera(30,W/H,0.1,20); kam.position.set(1.9,1.55,3.6); kam.lookAt(0,0.98,0);
+  const buf=new Uint8Array(W*H*4), cv=document.createElement('canvas'); cv.width=W; cv.height=H; const cx=cv.getContext('2d'), img=cx.createImageData(W,H);
+  const cc=new THREE.Color(); renderer.getClearColor(cc); const ca=renderer.getClearAlpha(), sm=renderer.shadowMap.enabled; renderer.setClearColor(0,0); renderer.shadowMap.enabled=false;
+  for(const id in SKINI){ const L=gradiLik(SKINI[id]); L.root.scale.setScalar(1); L.root.rotation.y=-0.25; nastaviLik('poh',L); sc.add(L.root);
+    renderer.setRenderTarget(rt); renderer.clear(); renderer.render(sc,kam); renderer.readRenderTargetPixels(rt,0,0,W,H,buf);
+    for(let y=0;y<H;y++) img.data.set(buf.subarray((H-1-y)*W*4,(H-y)*W*4),y*W*4); cx.putImageData(img,0,0); slikeSkinov[id]=cv.toDataURL();
+    sc.remove(L.root); L.root.traverse(o=>{ if(o.isMesh){ o.geometry.dispose(); [].concat(o.material).forEach(m=>{ if(m.map) m.map.dispose(); m.dispose(); }); } }); }
+  renderer.setRenderTarget(null); renderer.setClearColor(cc,ca); renderer.shadowMap.enabled=sm; rt.dispose();
+  return slikeSkinov;
 }
 const ponastavi=(p)=>{ p.legs.forEach(l=>l.rotation.set(0,0,0)); p.arms.forEach(a=>a.rotation.set(0,0,0)); p.up.rotation.set(0,0,0); p.hips.position.y=0.92; p.g.rotation.set(0,0,0); };
 // vsako sliko: postavi lik na pot, obrni ga v smer poti in animiraj (amp: 0 = stoji, 1 = polna hitrost)
@@ -735,6 +896,7 @@ function posodobiLik(now,dt,poz,smer,premika){
   L.root.position.set(poz.x,poz.y-0.0052,poz.z);
   const cy=Math.atan2(smer.x,smer.z); if(L.yaw===null) L.yaw=cy; let d=cy-L.yaw; d=Math.atan2(Math.sin(d),Math.cos(d)); L.yaw+=d*Math.min(1,dt*6); L.root.rotation.y=L.yaw;
   { const t=(now-L.pop)/480; const s=t<1?0.45+0.55*(1+2.2*Math.pow(t-1,3)+1.2*Math.pow(t-1,2)):1; L.root.scale.setScalar(LIK_M*s); }
+  const zal=clamp01((zalostDo-performance.now())/500)*clamp01((performance.now()-zalostDo+3300)/500);
   ponastavi(p); const s=Math.sin(L.ph), c=Math.cos(L.ph), dih=Math.sin(now/650)*0.02;
   switch(L.nacin){
     case 'poh': case 'plan': case 'tek': { const T=L.nacin==='tek', P=L.nacin==='plan';
@@ -753,16 +915,17 @@ function posodobiLik(now,dt,poz,smer,premika){
       p.g.position.y=0.38+sk*1.15; p.g.rotation.x=c*0.1*a;
       p.legs.forEach((l,i)=>{ l.rotation.x=-0.45; l.rotation.z=(i?1:-1)*0.5; }); p.arms.forEach((x,i)=>{ x.rotation.x=-1.0-c*0.15*a; x.rotation.z=(i?-1:1)*0.15; }); p.up.rotation.x=0.2*a+dih; break; }
     case 'heli': { const H=L.heli.userData; H.rotor.rotation.y+=dt*28; H.zRot.rotation.x+=dt*40;
-      L.heli.position.y=6.2+Math.sin(now/700)*0.12; L.heli.rotation.x=0.2*a; L.heli.rotation.z=Math.sin(now/1100)*0.04;
+      L.heli.position.y=6.2+Math.sin(now/700)*0.12+Math.pow(Math.max(0,1-(performance.now()-L.pop)/1100),3)*14; /* prileti z neba */ L.heli.rotation.x=0.2*a; L.heli.rotation.z=Math.sin(now/1100)*0.04;
       const dol=2.62; H.vrv.scale.y=dol; H.vrv.position.y=-dol/2; // vrv od trupa do rok
       L.nihalo.rotation.x=-0.28*a+Math.sin(now/850)*0.06; L.nihalo.rotation.z=Math.sin(now/1000)*0.07;
       p.arms.forEach((x,i)=>{ x.rotation.x=-Math.PI+0.05; x.rotation.z=(i?-1:1)*0.42; }); p.legs.forEach((l,i)=>l.rotation.x=Math.sin(now/600+i*2)*0.18+0.1); break; }
   }
+  if(zal>0){ p.up.rotation.x+=.75*zal; p.arms.forEach((x,i)=>{ x.rotation.x=lerp(x.rotation.x,-.35,zal); x.rotation.z=(i?-1:1)*.05*zal; }); } // polž: povešena glava in roke
 }
 
 let pathCurve, tubeMain, tubeDone, tubeSegs=1600, climberMesh, ringMesh, clouds=[], KS=null, KR=null, flag=null;
 // barvna lestvica (sRGB 0..1)
-const PAL={meadow:[.50,.60,.33],forest:[.20,.30,.18],pine:[.28,.35,.22],grass:[.55,.55,.38],scree:[.74,.71,.65],rock:[.66,.64,.60],dark:[.45,.43,.41],snow:[.95,.97,.98]};
+const PAL={meadow:[.42,.53,.48],forest:[.18,.33,.29],pine:[.24,.37,.33],grass:[.48,.55,.52],scree:[.70,.74,.79],rock:[.58,.63,.70],dark:[.38,.43,.51],snow:[.95,.97,.98]};
 const mix3=(a,b,t,o)=>{o[0]=a[0]+(b[0]-a[0])*t;o[1]=a[1]+(b[1]-a[1])*t;o[2]=a[2]+(b[2]-a[2])*t;return o;};
 function terrainColor(h,slope,x,z,o){
   const v=fbm(x*4.5+h*0.002,z*4.5,3); const t=[0,0,0];
@@ -772,25 +935,25 @@ function terrainColor(h,slope,x,z,o){
   else { o[0]=PAL.scree[0];o[1]=PAL.scree[1];o[2]=PAL.scree[2]; }
   if(slope>0.3||h>2050){ mix3(slope>0.6?PAL.dark:PAL.rock,PAL.scree,clamp01(0.5-slope+v*0.6),t); mix3(o,t,clamp01((slope-0.25)*3+(h>2150?0.7:0)),o); }
   const sl=2150+v*550; if(h>sl&&slope<0.42) mix3(o,PAL.snow,clamp01((h-sl)/150)*clamp01((0.42-slope)*5),o);
-  if(h>2600&&slope<0.55) mix3(o,PAL.snow,0.5*(1-slope*1.5),o);
+  mix3(o,PAL.snow,clamp01((0.48+0.5*clamp01((h-700)/1000)+v*0.5)*clamp01((0.6-slope)*3)),o);
   const k=0.95+v*0.14; o[0]*=k;o[1]*=k;o[2]*=k; return o;
 }
 if(ok){
-  renderer.setPixelRatio(Math.min(devicePixelRatio,razmerjeSlike())); /* telefon: nižja ločljivost = manj zatikanja */
+  renderer.setPixelRatio(razmerjeSlike()); /* telefon: nižja ločljivost = manj zatikanja */
   renderer.setSize(innerWidth,innerHeight);
   renderer.shadowMap.enabled=kakovost<2; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate=false; /* gora se ne premika: sence izračunaj nekajkrat ob nalaganju, ne vsako sliko */
-  renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.16;
   scene=new THREE.Scene();
-  scene.fog=new THREE.FogExp2(0xdfe8ef,0.042);
+  scene.fog=new THREE.FogExp2(0xd3e4f5,0.036);
   // nebo kot ozadje prizora (neprozorno platno – iOS sicer na prozornih delih kaže barvni šum)
   { const sc=document.createElement('canvas'); sc.width=4; sc.height=512; const sx=sc.getContext('2d'); const g=sx.createLinearGradient(0,0,0,512);
-    g.addColorStop(0,'#5d8fc4'); g.addColorStop(.38,'#9fc0de'); g.addColorStop(.62,'#e3ebf1'); g.addColorStop(1,'#eef1f2'); sx.fillStyle=g; sx.fillRect(0,0,4,512);
+    g.addColorStop(0,'#2a74c9'); g.addColorStop(.34,'#7dbbef'); g.addColorStop(.56,'#dcebf7'); g.addColorStop(.64,'#fbeedd'); g.addColorStop(1,'#e2edf7'); sx.fillStyle=g; sx.fillRect(0,0,4,512);
     const bt=new THREE.CanvasTexture(sc); bt.colorSpace=THREE.SRGBColorSpace; scene.background=bt; }
-  camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,0.01,90);
-  scene.add(new THREE.HemisphereLight(0xd6e8ff,0x6b5d48,1.15));
-  const sun=new THREE.DirectionalLight(0xfff1dc,2.6);
-  sun.position.set(5,9,-6); sun.target.position.set(0,1.5,-1); scene.add(sun.target);
+  camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,BLIZU,90);
+  scene.add(new THREE.HemisphereLight(0xc2dcff,0x9db6d6,1.1));
+  const sun=new THREE.DirectionalLight(0xfff2e0,2.8);
+  sun.position.set(7.5,6.6,-6.5); sun.target.position.set(0,1.5,-1); scene.add(sun.target);
   sun.castShadow=true; sun.shadow.mapSize.set(MOB?1024:2048,MOB?1024:2048); const sc=sun.shadow.camera; sc.left=-6;sc.right=6;sc.top=6;sc.bottom=-6;sc.near=1;sc.far=30;
   sun.shadow.bias=-0.0004; sun.shadow.normalBias=0.03;
   scene.add(sun);
@@ -819,7 +982,7 @@ if(ok){
     const d=rock>0? (1-Math.abs(noise(x*38+DEMC[k]*0.01,z*38)*2.2))*7 + noise(x*95,z*95)*2.5 : 0;
     DH[k]=DEMC[k]+rock*d; }
   const sm=(e0,e1,v)=>{ const t=clamp01((v-e0)/(e1-e0)); return t*t*(3-2*t); };
-  const C={forest:[.19,.28,.17],meadow:[.46,.55,.31],krum:[.25,.30,.20],grass:[.52,.53,.37],lime:[.70,.68,.64],lime2:[.81,.79,.75],scree:[.80,.78,.73],snow:[.93,.95,.975]};
+  const C={forest:[.20,.33,.31],meadow:[.42,.51,.50],krum:[.24,.36,.33],grass:[.46,.54,.52],lime:[.60,.65,.72],lime2:[.73,.77,.83],scree:[.72,.76,.81],snow:[.90,.94,.99]};
   const t1=[0,0,0], t2=[0,0,0];
   for(let r=0;r<TH;r++){ const j=TH-1-r; // vrstica teksture 0 = jug
     for(let i=0;i<TW;i++){ const k=j*TW+i, h=DEMC[k], slope=SL[k], x=CM.x0+i*CM.step, z=CM.z0+j*CM.step;
@@ -836,11 +999,10 @@ if(ok){
       mix3(o,t1,rockAmt,o);
       if(c2<0&&slope>0.12&&slope<0.5&&h>1500){ mix3(o,C.scree,clamp01(-c2/60)*0.6*sm(0.12,0.25,slope),o); } // melišča
       // sneg: na položnih policah in v grapah, mehko
-      const sMask=sm(2000,2300,h+n1*260)*sm(0.46,0.2,slope)*clamp01(0.55+n2*0.7-c1/25);
-      mix3(o,C.snow,clamp01(sMask*1.05),o);
+      const sMask=clamp01((0.66+0.32*sm(1150,2000,h+n1*300))*sm(0.60,0.22,slope)*1.25-c1/60+n2*0.10);
       // senčenje grap / grebenov
       const ao=Math.max(0.6,Math.min(1.12,0.98+c1/45+c2/220)); o[0]*=ao; o[1]*=ao; o[2]*=ao;
-      alb[q]=Math.min(255,o[0]*255); alb[q+1]=Math.min(255,o[1]*255); alb[q+2]=Math.min(255,o[2]*255); alb[q+3]=255; } }
+      alb[q]=Math.min(255,o[0]*255); alb[q+1]=Math.min(255,o[1]*255); alb[q+2]=Math.min(255,o[2]*255); alb[q+3]=sMask*255; } } // alfa = količina snega, rob izostri senčilnik
   const nTex=new THREE.DataTexture(nrm,TW,TH,THREE.RGBAFormat); nTex.needsUpdate=true; nTex.generateMipmaps=true; nTex.minFilter=THREE.LinearMipmapLinearFilter; nTex.magFilter=THREE.LinearFilter; nTex.anisotropy=8;
   const aTex=new THREE.DataTexture(alb,TW,TH,THREE.RGBAFormat); aTex.colorSpace=THREE.SRGBColorSpace; aTex.needsUpdate=true; aTex.generateMipmaps=true; aTex.minFilter=THREE.LinearMipmapLinearFilter; aTex.magFilter=THREE.LinearFilter; aTex.anisotropy=8;
   const tMat=new THREE.MeshStandardMaterial({map:aTex,normalMap:nTex,roughness:.93,metalness:0});
@@ -854,22 +1016,24 @@ float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);
  return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
             mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fb(vec3 p){float s=0.0,a=0.5;for(int i=0;i<3;i++){s+=a*vn(p);p=p*2.07+vec3(1.7,9.2,3.1);a*=0.5;}return s/0.875;}
-float PX;
+float PX; float vSneg=0.0;
 float aa(float f){ return 1.0-smoothstep(0.12,0.45,f*PX); }
 float rockMask(){ float sl=1.0-clamp(vNw.y,0.0,1.0); return smoothstep(0.26,0.55,sl); }
 float strataF(){ return (sin(vW.y*150.0+fb(vW*9.0)*9.0+fb(vW*30.0)*2.0)*0.5+0.5)*aa(30.0); }
-float bumpH(){ float r=rockMask(); return fb(vW*vec3(30.0,45.0,30.0))*aa(80.0)*(0.4+0.6*r) + r*0.08*strataF() + 0.25*fb(vW*90.0)*aa(180.0); }`)
+float bumpH(){ float r=rockMask(); return fb(vW*vec3(30.0,45.0,30.0))*aa(80.0)*(0.4+0.6*r) + r*0.03*strataF() + 0.25*fb(vW*90.0)*aa(180.0); }`)
     .replace('#include <color_fragment>',`#include <color_fragment>
-{ PX=length(fwidth(vW)); float r=rockMask(); float n=fb(vW*11.0); float n2=0.5+(fb(vW*48.0)-0.5)*aa(100.0); float st=strataF();
-  vec3 lime=mix(vec3(0.53,0.52,0.50),vec3(0.80,0.78,0.74),smoothstep(0.25,0.8,n)); lime*=0.9+0.12*st; lime*=0.88+0.24*n2;
-  float snowy=smoothstep(0.80,0.92,dot(diffuseColor.rgb,vec3(0.333)));
-  diffuseColor.rgb=mix(diffuseColor.rgb*(0.92+0.16*n2), diffuseColor.rgb*(0.85+0.3*n)*(0.94+0.1*st), r*(1.0-snowy*0.7));
-  diffuseColor.rgb*=1.0-0.12*r*smoothstep(0.6,0.8,fb(vW*vec3(26.0,7.0,26.0)));
+{ PX=length(fwidth(vW)); float r=rockMask(); float n=fb(vW*11.0); float n2=0.5+(fb(vW*52.0)-0.5)*aa(100.0); float raz=fb(vW*vec3(34.0,9.0,34.0));
+  vec3 kamen=diffuseColor.rgb*(0.62+0.72*n)*(0.80+0.40*n2); kamen*=1.0-0.42*smoothstep(0.56,0.74,raz)*r; kamen=mix(kamen,kamen*vec3(1.06,1.0,0.92),n);
+  vec3 tla=diffuseColor.rgb*(0.78+0.44*n2);
+  diffuseColor.rgb=mix(tla,kamen,r);
+  float sneg=diffuseColor.a+(n2-0.5)*0.75+(n-0.5)*0.35-0.22*r; float rob=0.03+min(0.25,PX*18.0);
+  vSneg=smoothstep(0.5-rob,0.5+rob,sneg);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.88,0.935,1.0)*(0.94+0.10*n2),vSneg); diffuseColor.a=1.0;
 }`)
     .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 { PX=length(fwidth(vW)); vec3 pos=-vViewPosition; vec3 dpx=dFdx(pos), dpy=dFdy(pos); float b=bumpH();
   float bx=dFdx(b), by=dFdy(b); vec3 r1=cross(dpy,normal), r2=cross(normal,dpx); float det=dot(dpx,r1);
-  vec3 gr=sign(det)*(bx*r1+by*r2)*(0.003+0.004*rockMask()); normal=normalize(abs(det)*normal-gr); }`);
+  vec3 gr=sign(det)*(bx*r1+by*r2)*(0.0035+0.0055*rockMask())*(1.0-0.65*vSneg); normal=normalize(abs(det)*normal-gr); }`);
   };
   const terrain=new THREE.Mesh(g,tMat); terrain.receiveShadow=true; terrain.castShadow=true; scene.add(terrain);
 
@@ -884,27 +1048,35 @@ float bumpH(){ float r=rockMask(); return fb(vW*vec3(30.0,45.0,30.0))*aa(80.0)*(
   const ring=new THREE.Mesh(rg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95})); ring.receiveShadow=true; scene.add(ring);
 
   // --- drevesa (gozd v Vratih, rušje)
-  const tgeo=new THREE.ConeGeometry(0.008,0.034,6); tgeo.translate(0,0.017,0);
-  const MAXT=MOB?3500:7000; const trees=new THREE.InstancedMesh(tgeo,new THREE.MeshStandardMaterial({color:0xffffff,roughness:1}),MAXT); let tc=0;
-  const m4=new THREE.Matrix4(), q=new THREE.Quaternion(), sv=new THREE.Vector3(), pv=new THREE.Vector3(); let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  // smreka: tri nadstropja vej, vsako ima zelen spodnji del in snežno kapo z ostrim robom
+  const tgeo=new THREE.BufferGeometry(); { const tp=[],tn=[],tc2=[]; const S=MOB?5:6, lin=h=>new THREE.Color(h).toArray(), TEM=lin(0x1b4a40), ZEL=lin(0x34735c), SNG=lin(0xf3f9ff);
+    [[0.0098,0.004,0.019],[0.0076,0.013,0.028],[0.0050,0.022,0.038]].forEach(([r,y0,y1],k)=>{ for(let i=0;i<S;i++){ const a0=(i+k*.5)/S*Math.PI*2,a1=(i+1+k*.5)/S*Math.PI*2, zv=i%2?1:0.82;
+      const A=[Math.cos(a0)*r*zv,y0,Math.sin(a0)*r*zv],B=[Math.cos(a1)*r*(i%2?0.82:1),y0,Math.sin(a1)*r*(i%2?0.82:1)],T=[0,y1,0], am=(a0+a1)/2;
+      const na=(P,f)=>P.map((v,n)=>T[n]+(v-T[n])*f), fa=k===2?.62:.5, fb=fa+(i%2?.16:-.04), fc=fa+(i%2?-.04:.16), A2=na(A,fb), B2=na(B,fc);
+      const v=(P,q,b)=>{ tp.push(...P); tn.push(Math.cos(q)*.8,.6,Math.sin(q)*.8); tc2.push(...b); };
+      v(A,a0,TEM);v(A2,a0,ZEL);v(B2,a1,ZEL); v(A,a0,TEM);v(B2,a1,ZEL);v(B,a1,TEM); v(A2,a0,SNG);v(T,am,SNG);v(B2,a1,SNG); } });
+    tgeo.setAttribute('position',new THREE.Float32BufferAttribute(tp,3)); tgeo.setAttribute('normal',new THREE.Float32BufferAttribute(tn,3)); tgeo.setAttribute('color',new THREE.Float32BufferAttribute(tc2,3)); }
+  const MAXT=MOB?3500:7000; const tmat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,vertexColors:true,side:THREE.DoubleSide}), gozd=new Map(); let tc=0;
+  const OS_Y=new THREE.Vector3(0,1,0), m4=new THREE.Matrix4(), q=new THREE.Quaternion(), sv=new THREE.Vector3(), pv=new THREE.Vector3(); let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
   for(let k=0;k<90000&&tc<MAXT;k++){
     const x=CM.x0+0.1+rnd()*(W-0.2), z=CM.z0+0.1+rnd()*(Hc-0.2); const h=sampleG(DEMC,CM,x,z); if(h<850||h>1780) continue;
     const dh=Math.hypot(sampleG(DEMC,CM,x+.015,z)-h,sampleG(DEMC,CM,x,z+.015)-h)/15; if(dh>1.0) continue;
     if(rnd()<(h-1400)/380) continue; if(fbm(x*3.2,z*3.2,2)<-0.1) continue;
-    const s=0.6+rnd()*0.8; pv.set(x,Y(h)-0.002,z); sv.set(s,s*(0.8+rnd()*.5),s); m4.compose(pv,q,sv); trees.setMatrixAt(tc,m4);
-    trees.setColorAt(tc,new THREE.Color().setHSL(0.29+rnd()*0.06,0.42,0.13+rnd()*0.09)); tc++; }
-  trees.count=tc; trees.castShadow=true; scene.add(trees);
+    if(RT.some(p=>Math.abs(p.x-x)<.035&&Math.hypot(p.x-x,p.z-z)<.035)) continue; // ob poti ni dreves, da je plezalec viden
+    const s=0.55+Math.pow(rnd(),1.6)*0.95; q.setFromAxisAngle(OS_Y,rnd()*6.28); pv.set(x,Y(h)-0.002,z); sv.set(s,s*(0.8+rnd()*.5),s); m4.compose(pv,q,sv); { const kv=Math.floor(x/2.4)+':'+Math.floor(z/2.4); let G=gozd.get(kv); if(!G) gozd.set(kv,G=[]); G.push([m4.clone(),0.8+rnd()*0.28]); }
+    tc++; }
+  { const bc=new THREE.Color(); for(const G of gozd.values()){ const I=new THREE.InstancedMesh(tgeo,tmat,G.length); G.forEach(([m,b],i)=>{ I.setMatrixAt(i,m); I.setColorAt(i,bc.setScalar(b)); }); I.castShadow=true; I.computeBoundingSphere(); scene.add(I); } gozd.clear(); }
 
   // --- pot
   const pts=RT.map(p=>new THREE.Vector3(p.x,Y(p.h)+0.0055,p.z));
   pathCurve=new THREE.CatmullRomCurve3(pts,false,'centripetal');
-  tubeMain=new THREE.Mesh(new THREE.TubeGeometry(pathCurve,tubeSegs,0.0028,6,false),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9}));
-  tubeDone=new THREE.Mesh(new THREE.TubeGeometry(pathCurve,tubeSegs,0.0048,8,false),new THREE.MeshBasicMaterial({color:0xe0312d}));
+  tubeMain=new THREE.Mesh(new THREE.TubeGeometry(pathCurve,tubeSegs,0.0017,6,false),new THREE.MeshBasicMaterial({color:0x24466b,transparent:true,opacity:.75}));
+  tubeDone=new THREE.Mesh(new THREE.TubeGeometry(pathCurve,tubeSegs,0.0026,8,false),new THREE.MeshBasicMaterial({color:0xe0312d}));
   tubeDone.geometry.setDrawRange(0,0); scene.add(tubeMain,tubeDone);
 
   // --- planinec
   climberMesh=new THREE.Group(); scene.add(climberMesh);
-  LIK=gradiLik(SKINI.osnovni); climberMesh.add(LIK.root); nastaviLik('poh');
+  LIK=gradiLik(SKINI[skinId]); climberMesh.add(LIK.root); nastaviLik('poh');
   ringMesh=new THREE.Mesh(new THREE.RingGeometry(0.016,0.021,40),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,side:THREE.DoubleSide}));
   ringMesh.rotation.x=-Math.PI/2; scene.add(ringMesh);
 
@@ -971,6 +1143,10 @@ float bumpH(){ float r=rockMask(); return fb(vW*vec3(30.0,45.0,30.0))*aa(80.0)*(
   const ctex=new THREE.CanvasTexture(cv);
   for(let i=0;i<(MOB?0:22);i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:ctex,transparent:true,opacity:.25+Math.random()*.25,depthWrite:false,fog:true}));
     const s=1.5+Math.random()*3; sp.scale.set(s,s*0.4,1); sp.position.set(-9+Math.random()*18, Y(3150)+Math.random()*0.5, -10+Math.random()*16); sp.userData.v=0.02+Math.random()*0.05; clouds.push(sp); scene.add(sp);}
+  // --- rahlo sneženje okoli kamere
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){ const n=MOB?160:420, sp=new Float32Array(n*3); for(let i=0;i<n*3;i++) sp[i]=Math.random()*2-1;
+    const sg=new THREE.BufferGeometry(); sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
+    snezinke=new THREE.Points(sg,new THREE.PointsMaterial({map:ctex,color:0xffffff,size:0.016,transparent:true,opacity:.85,depthWrite:false,fog:false})); snezinke.frustumCulled=false; scene.add(snezinke); }
   // --- naslov »DO VRHA« za Triglavom (začetni zaslon): gore v ospredju ga delno prekrijejo
   { const TW=2048, TH=760; const tcv=document.createElement('canvas'); tcv.width=TW; tcv.height=TH; const tc=tcv.getContext('2d');
     const tex=new THREE.CanvasTexture(tcv); tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4;
@@ -990,13 +1166,14 @@ if(ok){
   WP.forEach(w=>{ w.el=addLabel(w.n,`${w.e} m`,w.x,w.z,'wp',0.02); });
   PEAKS.forEach(p=>addLabel(p[0],p[3]+' m',p[1],p[2],'peak',0.02));
 }
-const tmpV=new THREE.Vector3();
+const tmpV=new THREE.Vector3(); let likX=-999,likY=-999;
 function projectLabels(){
   const w=innerWidth,h=innerHeight;
   for(const l of LBL){ tmpV.copy(l.v).project(camera); const vis=tmpV.z<1 && Math.abs(tmpV.x)<1.1 && Math.abs(tmpV.y)<1.1;
     const dist=camera.position.distanceTo(l.v);
-    l.el.style.opacity=vis?(l.cls==='peak'?Math.max(0,Math.min(1,(11-dist)/4)):1):0;
-    l.el.style.left=((tmpV.x+1)/2*w)+'px'; l.el.style.top=((1-tmpV.y)/2*h)+'px'; }
+    const sx=(tmpV.x+1)/2*w, sy=(1-tmpV.y)/2*h, naPoti=viewMode==='follow'&&Math.abs(sx-likX)<130&&Math.abs(sy-likY)<150; // ne čez plezalca
+    const op=naPoti?0:vis?(l.cls==='peak'?Math.round(Math.max(0,Math.min(1,(11-dist)/4))*50)/50:1):0; if(op!==l.op){ l.op=op; l.el.style.opacity=op; }
+    if(vis) l.el.style.translate=sx.toFixed(1)+'px '+sy.toFixed(1)+'px'; } // premik brez preračuna postavitve strani
 }
 
 /* ================= KAMERA (brez ročnega premikanja) ================= */
@@ -1011,12 +1188,13 @@ function clearSight(p,t){ // dvigni kamero, dokler pogled na cilj ni prost
   for(let it=0;it<25;it++){ let blocked=false; for(let s=1;s<12;s++){ const f=s/12; const x=lerp(p.x,t.x,f), z=lerp(p.z,t.z,f), y=lerp(p.y,t.y,f); if(groundY(x,z)+0.03>y){blocked=true;break;} } if(!blocked) break; p.y+=0.06; }
   const gy=groundY(p.x,p.z)+0.1; if(p.y<gy) p.y=gy; return p;
 }
+let heliPogled=false; // po zadetem helikopterju: kartica z vprašanjem se umakne, kamera pokaže cel helikopter
 function followGoal(u){
   const p=climberPos(u,new THREE.Vector3()), a=climberPos(Math.min(1,u+0.04),new THREE.Vector3()), b=climberPos(Math.max(0,u-0.04),new THREE.Vector3());
   let dx=a.x-b.x, dz=a.z-b.z; let l=Math.hypot(dx,dz)||1; dx=dx/l*0.5; dz=dz/l*0.5+0.5; l=Math.hypot(dx,dz)||1; dx/=l; dz/=l; // smer poti + splošna smer proti jugu
-  const k=(MOB?1.3:1.0)*0.7; // dovolj blizu, da se vidi, kako se lik premika
-  const tgt=p.clone().lerp(a,0.25); tgt.y+=0.03;
-  const pos=new THREE.Vector3(p.x-dx*1.45*k+dz*0.55*k, p.y+0.70*k, p.z-dz*1.45*k-dx*0.55*k);
+  const k=(MOB?0.46:0.36)*(heliPogled?1.3:1); // dovolj blizu, da se vidi, kako se lik premika
+  const tgt=p.clone().lerp(a,0.12); tgt.y+=heliPogled?3.9*LIK_M:0.045;
+  const pos=new THREE.Vector3(p.x-dx*1.45*k+dz*0.55*k, p.y+0.52*k, p.z-dz*1.45*k-dx*0.55*k);
   cam.gTgt.copy(tgt); cam.gPos.copy(clearSight(pos,tgt));
 }
 function overviewGoal(t){ // pogled iz Vrat proti severni steni Triglava, rahlo nihanje
@@ -1026,7 +1204,7 @@ function overviewGoal(t){ // pogled iz Vrat proti severni steni Triglava, rahlo 
 }
 function summitGoal(t){ const se=climberPos(1,new THREE.Vector3()); const az=2.2; /* mirna kamera, brez kroženja */ cam.gTgt.copy(se); cam.gPos.set(se.x+Math.cos(az)*0.55,se.y+0.22,se.z+Math.sin(az)*0.55); clearSight(cam.gPos,cam.gTgt); }
 const easeIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-let last=performance.now(), camInit=false, vOff=0; const zadnjaPoz=new THREE.Vector3(1e9,0,0), zadnjiCilj=new THREE.Vector3(); let zadnjiRender=0;
+let merKorak=0, merKart=[0,0]; let last=performance.now(), camInit=false, vOff=0; const zadnjaPoz=new THREE.Vector3(1e9,0,0), zadnjiCilj=new THREE.Vector3(); let zadnjiRender=0;
 function loop(now){
   const dtRaw=(now-last)/1000, dt=Math.min(0.05,dtRaw); last=now;
   if(ok){
@@ -1044,9 +1222,12 @@ function loop(now){
     const k=1-Math.pow(0.02,dt); cam.pos.lerp(cam.gPos,k*0.9); cam.tgt.lerp(cam.gTgt,k);
     { const gy=groundY(cam.pos.x,cam.pos.z)+0.08; if(cam.pos.y<gy) cam.pos.y=gy; } }
     camera.position.copy(cam.pos); camera.lookAt(cam.tgt);
-    { const want=0; vOff+= (want-vOff)*Math.min(1,dt*3); if(Math.abs(vOff)>0.5) camera.setViewOffset(innerWidth+vOff,innerHeight,vOff,0,innerWidth,innerHeight); else camera.clearViewOffset(); }
+    { // plezalec naj bo na sredini prostora med vprašanjem in vnosom
+      if((merKorak++&7)===0) merKart=[$('qCard').offsetTop+$('qCard').offsetHeight,$('qBar').offsetTop]; // branje postavitve je drago, zato le vsako osmo sliko
+      const want=$('qp').classList.contains('out')?0:heliPogled?-((innerWidth<=760?96:16)-(innerHeight-merKart[1]))/2:(window._kb||0)/2-(merKart[0]-(innerHeight-(window._kb||0)-merKart[1]))/2; vOff+=(want-vOff)*Math.min(1,dt*5); if(Math.abs(vOff)>0.5) camera.setViewOffset(innerWidth,innerHeight,0,vOff,innerWidth,innerHeight); else camera.clearViewOffset(); }
     if(naslov){ const cilj=(viewMode==='intro'&&!$('home').classList.contains('out'))?1:0; naslov.material.opacity+=(cilj-naslov.material.opacity)*Math.min(1,dt*4); naslov.visible=naslov.material.opacity>0.01; document.body.classList.toggle('zacetek',cilj===1); }
 
+    if(snezinke){ snezinke.visible=viewMode!=='krst'&&kakovost<2; snezinke.position.copy(camera.position); const a=snezinke.geometry.attributes.position; for(let i=0;i<a.count;i++){ let y=a.getY(i)-dt*(0.06+(i%7)*0.008); if(y<-1) y+=2; a.setY(i,y); a.setX(i,a.getX(i)+Math.sin(now/900+i)*dt*0.012); } a.needsUpdate=true; }
     if(window._flag){ window._flag.rotation.y=Math.sin(now/300)*0.35; const fp=window._flag.geometry.attributes.position; for(let i=0;i<fp.count;i++){ const x=fp.getX(i); fp.setZ(i,Math.sin(x*7-now/180)*0.05*x); } fp.needsUpdate=true; }
     const doma=viewMode==='intro'&&!$('home').classList.contains('out')&&!document.hidden;
     if(doma) clouds.forEach(c=>{ c.position.x+=c.userData.v*dt*0.6; if(c.position.x>9) c.position.x=-9; });
@@ -1055,114 +1236,26 @@ function loop(now){
     const ziv=doma||f<1||premik>1e-10||viewMode==='krst'||viewMode==='follow'||narisiSe>0||(naslov&&Math.abs(naslov.material.opacity-((viewMode==='intro'&&!$('home').classList.contains('out'))?1:0))>0.01);
     const zdaj=performance.now();
     if(true){ zadnjiRender=zdaj; renderer.render(scene,camera); projectLabels(); zadnjaPoz.copy(camera.position); zadnjiCilj.copy(cam.tgt); if(narisiSe>0) narisiSe--; }
-    if(!climberEl.classList.contains('hidden')){ tmpV.copy(LIK.root.position); tmpV.y+=GIB[LIK.nacin].vrh*LIK_M; tmpV.project(camera); climberEl.style.left=((tmpV.x+1)/2*innerWidth)+'px'; climberEl.style.top=((1-tmpV.y)/2*innerHeight)+'px'; climberEl.style.opacity=tmpV.z<1?1:0; }
+    if(!climberEl.classList.contains('hidden')){ tmpV.copy(LIK.root.position); tmpV.y+=GIB[LIK.nacin].vrh*LIK_M; tmpV.project(camera); likX=(tmpV.x+1)/2*innerWidth; likY=(1-tmpV.y)/2*innerHeight; climberEl.style.translate=likX.toFixed(1)+'px '+likY.toFixed(1)+'px'; const op=tmpV.z<1?1:0; if(op!==climberEl._op){ climberEl._op=op; climberEl.style.opacity=op; } }
   }
   requestAnimationFrame(loop);
 }
-addEventListener('resize',()=>{ if(!ok) return; narisiSe=3; renderer.setSize(innerWidth,innerHeight); camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); postaviNaslov(); });
+addEventListener('resize',()=>{ if(!ok) return; narisiSe=3; renderer.setPixelRatio(razmerjeSlike()); renderer.setSize(innerWidth,innerHeight); camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); postaviNaslov(); });
 
-/* ================= ANSWERS ================= */
-/* ===ISKANJE=== (scripts/test-iskanje.js izloči ta del in ga preizkusi na celotni bazi) */
-function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();}
-// Fonetični ključ: različni zapisi istega imena dobijo enak ključ (Fidži = fiji, Šakira = shakira, Jimi = Džimi)
-function fon(s){ let t=String(s).toLowerCase().replace(/dž/g,'j').replace(/đ/g,'dj'); t=norm(t);
-  return t.replace(/sch/g,'s').replace(/tch/g,'c').replace(/ch/g,'c').replace(/sh/g,'s').replace(/zh/g,'z').replace(/ph/g,'f').replace(/th/g,'t')
-    .replace(/ck/g,'k').replace(/qu/g,'kv').replace(/q/g,'k').replace(/x/g,'ks').replace(/w/g,'v').replace(/\by(?=[aeiou])/g,'j').replace(/y/g,'i')
-    .replace(/dz/g,'j').replace(/([a-z])\1+/g,'$1'); }
-// razdalja med nizoma; zamenjani sosednji črki (»vonj« ↔ »vojn«) štejeta kot ena napaka
-function lev(a,b){if(Math.abs(a.length-b.length)>3)return 9;let pp=null,prev=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const cur=[i];for(let j=1;j<=b.length;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));if(pp&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])cur[j]=Math.min(cur[j],pp[j-2]+1);}pp=prev;prev=cur;}return prev[b.length];}
-// členi na začetku (»the Lion King«, »la Traviata«) – brez njih je odgovor enak
-const CLENI=new Set(['the','a','an','la','le','les','il','el','der','die','das','los','las','lo']);
-function brezClenov(k){ const w=k.split(' '); while(w.length>1&&CLENI.has(w[0])) w.shift(); return w.join(' '); }
-const brezPresl=k=>k.replace(/ /g,'');
-// Sklanjatve in množina: »mačke«, »mačko« = Mačka · »Kranja« = Kranj · »Petra« = Peter · »gobo« = Gobe
-const KONC=new Set(['a','e','i','o','u','om','em','ov','ev','ih','im','ah','ama','ami','mi','ega','emu','ja','je','ji','jo','ju','jem','jev','jih','jim','jah','jami']);
-function osnove(w){ const o=[]; if(/[aeiou]$/.test(w)) o.push(w.slice(0,-1)); else { o.push(w); const m=w.match(/^(.*[^aeiou])e([lnrkc])$/); if(m) o.push(m[1]+m[2]); } return o.filter(b=>b.length>=3); }
-function sklon(v,k){ if(v===k||k.length<4||v.length<4) return false; for(const b of osnove(k)) if(v.length>b.length&&v.startsWith(b)&&KONC.has(v.slice(b.length))) return true; return false; }
-function sklonFraze(v,k){ const a=v.split(' '),b=k.split(' '); if(a.length!==b.length) return false; let n=0; for(let i=0;i<a.length;i++){ if(a[i]===b[i]) continue; if(!sklon(a[i],b[i])) return false; n++; } return n>0; }
-// c.ans = [{o:'Novo mesto', s:['NM']}, …] razvrščeno po rangu (najpogostejši prvi)
-function prep(c){
-  const seen=new Set(); c.items=[];
-  for(const a of c.ans){ const parts=[a.o,...(a.s||[])].map(s=>String(s).trim()).filter(Boolean); if(!parts.length) continue; const k=norm(parts[0]); if(!k||seen.has(k)) continue; seen.add(k); c.items.push({canon:parts[0],keys:[...new Set(parts.map(norm).filter(Boolean))],nep:!!a.n,d:a.d||null}); }
-  let sum=0; const w=c.items.map((_,r)=>{const v=1/Math.pow(r+1,1.05); sum+=v; return v;}); c.items.forEach((it,r)=>it.base=it.nep?Math.max(w[r]/sum,AI_PRIOR):w[r]/sum);
-  c.map=new Map(); c.items.forEach(it=>it.keys.forEach(k=>{ if(!c.map.has(k)) c.map.set(k,it); }));
-  c.items.forEach(it=>it.keys.forEach(k=>{ const b=brezClenov(k); if(b.length>=3&&!c.map.has(b)) c.map.set(b,it); }));
-  c.fmap=new Map(); c.items.forEach(it=>it.keys.forEach(k=>{ const fk=fon(k); if(fk&&!c.fmap.has(fk)) c.fmap.set(fk,it); }));
-  c.nmap=new Map(); c.items.forEach(it=>it.keys.forEach(k=>{ const nk=brezPresl(brezClenov(k)); if(nk.length>=4&&!c.nmap.has(nk)) c.nmap.set(nk,it); }));
-  if(c.g==='ljudje'){ const cnt={}; c.items.forEach(it=>{const w=norm(it.canon).split(' '); if(w.length>1){const l=w[w.length-1]; cnt[l]=(cnt[l]||0)+1;}});
-    c.items.forEach(it=>{const w=norm(it.canon).split(' '); const l=w[w.length-1]; if(w.length>1&&cnt[l]===1&&l.length>3&&!c.map.has(l)) c.map.set(l,it);}); }
+// Izguba WebGL konteksta (zmanjka grafičnega pomnilnika, menjava kartice, gonilnik): ne pusti črnega platna.
+// preventDefault() brskalniku pove, da bomo kontekst obnovili; three.js ob obnovi sam znova naloži teksture in senčilnike.
+if(ok){
+  canvas.addEventListener('webglcontextlost',e=>{ e.preventDefault(); console.warn('WebGL kontekst izgubljen');
+    if(kakovost<2){ kakovost++; try{ localStorage.setItem('dovrha-kakovost',kakovost); }catch(err){} } }); // naslednjič z nižjo kakovostjo
+  canvas.addEventListener('webglcontextrestored',()=>{ console.warn('WebGL kontekst obnovljen, kakovost',kakovost);
+    renderer.setPixelRatio(razmerjeSlike()); renderer.setSize(innerWidth,innerHeight);
+    if(kakovost>=2) renderer.shadowMap.enabled=false;
+    scene.traverse(o=>{ if(o.material) [].concat(o.material).forEach(m=>m.needsUpdate=true); });
+    slikeSkinov=null; senceSe=20; narisiSe=5; });
 }
-function stripTries(cat,k){ const tries=[k]; (cat.strip||[]).forEach(p=>{const pp=norm(p); if(k.startsWith(pp+' ')) tries.push(k.slice(pp.length+1)); if(k.endsWith(' '+pp)) tries.push(k.slice(0,-pp.length-1));});
-  for(const t of [...tries]){ const b=brezClenov(t); if(b!==t) tries.push(b); } return tries.filter(Boolean); }
-// Samodejno sprejme: točen zapis, drug zapis istega zvoka, brez presledkov, sklanjano obliko (če ustreza samo enemu odgovoru)
-function match(cat,input){
-  const k=norm(input); if(!k) return null; const tries=stripTries(cat,k);
-  for(const t of tries) if(cat.map.has(t)) return cat.map.get(t);
-  for(const t of tries){ const ft=fon(t); if(cat.fmap&&cat.fmap.has(ft)) return cat.fmap.get(ft); }
-  for(const t of tries){ const nt=brezPresl(t); if(cat.nmap&&cat.nmap.has(nt)) return cat.nmap.get(nt); }
-  for(const t of tries){ const zad=new Set(); for(const it of cat.items) for(const key of it.keys) if(sklonFraze(t,key)||sklonFraze(t,brezClenov(key))){ zad.add(it); break; }
-    if(zad.size===1) return [...zad][0]; }
-  return null;
-}
-// Ne sprejme samodejno – vrne najbolj podoben odgovor, ki ga igralec potrdi
-const PREDLOGI=new Set(['na','v','z','s','za','pod','nad','ob','pri','iz','od','do','po','k','h','brez','med','pred','proti','skozi','of','de','du','di','del','von','van']);
-const brezKonc=w=>w.split(' ').map(x=>x.length>=5?x.replace(/[aeiou]+$/,''):x).join(' ');
-function suggest(cat,input){
-  const k=norm(input); if(k.length<4) return null; let best=null,bd=9;
-  for(const t of stripTries(cat,k)){ if(t.length<4) continue; const lim=t.length>=11?3:t.length>=7?2:1;
-    const ft=fon(t), nt=brezPresl(t), kt=brezKonc(t);
-    // kratek vnos: ena črka razlike do še krajšega odgovora je navadno druga beseda (stol ≠ sol)
-    for(const it of cat.items) for(const key of it.keys){ if(key.length<3||(t.length<=4&&key.length<4)) continue;
-      const d=Math.min(lev(t,key), lev(ft,fon(key)), nt.length>=6?lev(nt,brezPresl(key)):9, kt.length>=4?lev(kt,brezKonc(key))+0.5:9);
-      if(d<=lim&&d<bd){bd=d;best=it;} } }
-  if(best) return best;
-  // del odgovora: vnos je cela beseda (ali začetek, vsaj 5 črk) daljšega odgovora – predlagaj najpogostejšega takega
-  for(const t of stripTries(cat,k)){ if(t.length<4) continue; const ft=fon(t);
-    for(const it of cat.items) for(const key of it.keys){ const besede=key.split(' '); if(besede.length<2) continue;
-      // beseda za predlogom ni bistvo odgovora (»prt na mizi« ni miza)
-      if(besede.some((w,j)=>!PREDLOGI.has(besede[j-1])&&(w===t||fon(w)===ft||sklon(t,w)||(t.length>=5&&w.length>t.length&&w.startsWith(t))))) return it; } }
-  return null;
-}
-/* ===/ISKANJE=== */
+
 function todayStr(){return new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Ljubljana'});}
 function fmtDate(d){const [y,m,dd]=d.split('-');return `${+dd}. ${+m}. ${y}`;}
-function hash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
-function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-function pickCats(date,cats){
-  const r=rng(hash('dovrha-'+date)); const a=cats.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
-  // 4 kategorije o Sloveniji + 4 o svetu, največ 2 iz istega področja
-  const out=[],cnt={},obs=[0,0]; for(const c of a){ if(out.length>=8) break; const k=c.g; if(obs[c.s]>=4||(cnt[k]||0)>=2) continue; cnt[k]=(cnt[k]||0)+1; obs[c.s]++; out.push(c); }
-  return out;
-}
-// Od NOVO naprej: vprašanje se ne ponovi prej kot v 100 dneh (ko zmanjka svežih, vzame najdlje neuporabljena),
-// največ 1 vprašanje iz iste kategorije na dan, 4 o Sloveniji + 4 o svetu. Dnevi pred NOVO ostanejo, kot so bili.
-const NOVO='2026-11-25';
-// Od NOVO2 naprej šteje tudi vprašanja z dni pred NOVO (od začetka igre), da se ne ponovijo prezgodaj.
-// Dnevi pred NOVO2 ostanejo, kot so bili.
-const ZACETEK='2026-11-13', NOVO2='2026-12-02';
-function pickDay(date,cats){
-  if(date<NOVO) return pickCats(date,cats);
-  const d0=Date.parse(NOVO), dn=Math.round((Date.parse(date)-d0)/864e5);
-  const zadnjic=new Map(); let out=[];
-  for(let i=0;i<=dn;i++){
-    const d=new Date(d0+i*864e5).toISOString().slice(0,10);
-    if(d===NOVO2) for(let t=Date.parse(ZACETEK);t<d0;t+=864e5){ const i0=Math.round((t-d0)/864e5);
-      for(const c of pickCats(new Date(t).toISOString().slice(0,10),cats)) if(!zadnjic.has(c.id)||zadnjic.get(c.id)<i0) zadnjic.set(c.id,i0); }
-    const r=rng(hash('dovrha-'+d)); const a=cats.slice();
-    for(let x=a.length-1;x>0;x--){const j=Math.floor(r()*(x+1));[a[x],a[j]]=[a[j],a[x]];}
-    const svezi=[],rezerva=[];
-    for(const c of a){ const z=zadnjic.get(c.id); (z===undefined||i-z>100?svezi:rezerva).push(c); }
-    if(rezerva.length) rezerva.sort((p,q)=>zadnjic.get(p.id)-zadnjic.get(q.id));
-    out=[]; const cnt={},obs=[0,0];
-    for(const c of svezi.concat(rezerva)){
-      if(out.length>=8) break;
-      if(obs[c.s]>=4||cnt[c.g]) continue;
-      cnt[c.g]=1; obs[c.s]++; out.push(c);
-    }
-    for(const c of out) zadnjic.set(c.id,i);
-  }
-  return out;
-}
 const $=id=>document.getElementById(id);
 const TODAY=todayStr();
 const GAMENO=Math.max(1,Math.round((Date.parse(TODAY)-Date.parse('2026-11-13'))/864e5)+1);
@@ -1175,44 +1268,28 @@ async function sbClient(){
   const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm');
   return sb=createClient(SUPA.url,SUPA.key);
 }
-// Supabase vrne največ 1000 vrstic naenkrat – beri po straneh
 async function vse(q){ const out=[]; for(let od=0;;od+=1000){ const {data,error}=await q().range(od,od+999); if(error) throw new Error(error.message); out.push(...data); if(data.length<1000) return out; } }
-async function naloziDan(date){
-  // današnja vprašanja si zapomnimo – ob ponovnem odprtju so enaka, tudi brez povezave
-  const KEY='dovrha-vpr6-'+date;
-  try{ const c=JSON.parse(localStorage.getItem(KEY)||'null'); if(Array.isArray(c)&&c.length===8){ c.forEach(prep); return c; } }catch(e){}
-  await sbClient();
-  const vpr=await vse(()=>sb.from('vprasanja').select('id,kategorija_id,vprasanje,namig,slovenija,odstrani').eq('aktivno',true).order('vrstni_red').order('id'));
-  const day=pickDay(date,vpr.map(v=>({id:v.id,g:v.kategorija_id,s:v.slovenija?0:1,t:v.vprasanje,h:v.namig,strip:v.odstrani||[]})));
-  if(day.length<8) throw new Error('V bazi je premalo vprašanj za današnji vzpon.');
-  const q=sel=>()=>sb.from('odgovori').select(sel).in('vprasanje_id',day.map(c=>c.id)).order('vprasanje_id').order('rang');
-  // stolpec potrjeno doda supabase/ai-preverjanje.sql – brez njega beri po starem
-  const odg=await vse(q('vprasanje_id,odgovor,sopomenke,potrjeno')).catch(()=>vse(q('vprasanje_id,odgovor,sopomenke')));
-  // vnaprej ocenjena redkost (supabase/redkost.sql, scripts/redkost.js) – brez tabele igra uporabi vrstni red
-  const red=await vse(()=>sb.from('redkost').select('vprasanje_id,odgovor,delez').in('vprasanje_id',day.map(c=>c.id))).catch(()=>[]);
-  const dl=new Map(red.map(r=>[r.vprasanje_id+'\u0000'+r.odgovor,r.delez]));
-  day.forEach(c=>{ c.ans=odg.filter(o=>o.vprasanje_id===c.id).map(o=>{ const a=o.potrjeno===false?{o:o.odgovor,s:o.sopomenke,n:1}:{o:o.odgovor,s:o.sopomenke}; const d=dl.get(c.id+'\u0000'+o.odgovor); if(d>0) a.d=d; return a; }); });
-  try{ localStorage.setItem(KEY,JSON.stringify(day)); }catch(e){}
-  day.forEach(prep); return day;
-}
 // povratek s prijave Google: zapomni si naslov, preden ga Supabase počisti
 const OAUTH_URL=location.hash.replace(/^#/,'')+'&'+location.search.replace(/^\?/,'');
-let DAY;
-try{ DAY=await naloziDan(TODAY); }
-catch(e){
-  console.log('vprasanja',e); window.__ustavi=true;
-  $('loading').querySelector('p').innerHTML='Vprašanj ni bilo mogoče naložiti.<br><small>'+esc(e.message||'Preveri internetno povezavo.')+'</small><br><button onclick="location.reload()" style="margin-top:12px;padding:10px 18px;border-radius:12px;border:0;background:#e0312d;color:#fff;font-weight:800">Poskusi znova</button>';
-  throw e;
-}
+// Vprašanja pridejo s strežnika eno za drugim (supabase/functions/igra); odgovorov in redkosti brskalnik ne dobi.
+const DAY=Array.from({length:8},()=>({id:null,t:'',s:0}));
 
 /* ================= SHARED DATA ================= */
 let myId=null,plays=[];
-// Nedokončana igra na strežniku ima več odgovorov kot naprava (izbrisani podatki strani) → nadaljuj tam.
-async function nadaljujVzpon(mine){ if($('home').classList.contains('out')) return;
-  const {data,error}=await sb.from('igre').select('vm,podrobnosti').eq('datum',TODAY).eq('uid',myId).maybeSingle(); if(error||!data||!data.podrobnosti) return;
-  const pod=data.podrobnosti, n=DAY.filter(c=>pod[c.id]).length, i=DAY.findIndex(c=>!pod[c.id]); if(i<0||n<=st.res.filter(Boolean).length) return;
-  st={i,vm:data.vm||0,done:false,krst:st.krst,res:DAY.map(c=>{ const d=pod[c.id]; return d?{cat:c.id,ans:mine.answers?.[c.id]||null,vm:d.vm||0,mode:d.mode||null,share:d.share||0,sp:d.sp||''}:null; })};
-  persist(); setStartLabel(); }
+// Klic strežnika igre. Vsa dejanja so ponovljiva (že zapisan odgovor strežnik samo vrne), zato ob napaki omrežja poskusimo še enkrat.
+async function streznik(dejanje,telo={},poskusi=2){
+  for(let n=1;;n++){
+    let r; try{ r=await Promise.race([sb.functions.invoke('igra',{body:{dejanje,datum:TODAY,...telo}}),new Promise((_,x)=>setTimeout(()=>x(new Error('cas')),20000))]); }catch(e){ r={error:e}; }
+    if(!r.error) return r.data;
+    let koda=''; try{ koda=(await r.error.context.json()).napaka||''; }catch(e){}
+    if(koda==='nov_dan'){ alert('Začel se je nov dan – naložim novo pot.'); location.reload(); throw r.error; }
+    if(koda&&koda!=='streznik'||n>=poskusi){ const e=new Error(koda||'povezava'); throw e; }
+    await new Promise(z=>setTimeout(z,700));
+  }
+}
+function zapisi(r,i){ st.res[i]=r; DAY[i]={id:r.cat,t:r.t,s:r.s}; }
+async function osveziStanje(){ const d=await streznik('stanje');
+  st={i:d.i,vm:d.vm,done:d.koncano,krst:st.krst,sumljivo:d.sumljivo,res:[]}; d.res.forEach(zapisi); persist(); setStartLabel(); }
 let dbPripravljen;
 async function initDb(){
   try{ await sbClient();
@@ -1220,13 +1297,12 @@ async function initDb(){
     let {data:{session}}=await sb.auth.getSession();
     if(!session){ const r=await sb.auth.signInAnonymously(); if(r.error) console.log('prijava',r.error.message); session=r.data&&r.data.session; }
     myId=session&&session.user?session.user.id:null; me=session&&session.user||null;
-    await Promise.all([loadToday(),loadProfil(),loadSkupine()]);
-    povabilo(); povratekGoogle();
+    await Promise.all([loadToday(),loadProfil(),loadSkupine(),naloziSkine()]);
+    povabilo(); povratekGoogle(); povratekNakupa();
     $('status').textContent=plays.length?`Danes ${stevec(plays.length)}.`:'Bodi danes prvi na poti!';
-    const mine=plays.find(p=>p.uid===myId);
-    if(mine&&mine.done&&mine.vm!=null&&(!st.done||st.res.every(r=>!r||!r.mode))){ st={i:8,vm:mine.vm,done:true,krst:st.krst,res:await obnoviRezultat(mine)}; persist(); setStartLabel(); }
-    else if(mine&&!mine.done) await nadaljujVzpon(mine);
-  }catch(e){ console.log('db',e); }
+    if(!myId) throw new Error('prijava');
+    await osveziStanje(); return true;
+  }catch(e){ console.log('db',e); return false; }
 }
 function stevec(n){const m=n%100;
   if(m===1) return `se je vzpenjal že ${n} planinec`;
@@ -1234,38 +1310,9 @@ function stevec(n){const m=n%100;
   if(m===3||m===4) return `so se vzpenjali že ${n} planinci`;
   return `se je vzpenjalo že ${n} planincev`;}
 async function loadToday(){ if(!sb) return; const rows=await vse(()=>sb.from('igre').select('uid,vm,odgovori,koncano').eq('datum',TODAY)); plays=rows.map(p=>({uid:p.uid,vm:p.vm,answers:p.odgovori||{},done:p.koncano})); }
-// Delež igralcev z istim odgovorom, zmešan z začetno oceno: (c + K·ocena)/(t + K).
-// Zgodaj v dnevu šteje predvsem ocena, z več igralci odločajo pravi odgovori (simulacija 2. 12. 2026: K=15).
-// Ocena = ocena AI (tabela redkost), pretvorjena s KAL v dejanski delež – igralci namenoma iščejo redke odgovore,
-// zato je odgovor, ki ga AI oceni na 0,1 %, v resnici pri ~0,7 % igralcev (izmerjeno 1.–2. 12. 2026).
-// Brez ocene AI: ocena iz vrstnega reda na seznamu, a nikoli pod PRIOR_MIN.
-const PRIOR_MIN=0.012, K_IGR=15, MAX_HELI=2;
-const KAL=[[0.15,0.097],[0.08,0.056],[0.04,0.036],[0.01,0.025],[0.003,0.023],[0.0015,0.016],[0,0.0073]];
-const ocenaFor=it=>it.d?KAL.find(([od])=>it.d>=od)[1]:Math.max(it.base,PRIOR_MIN);
-function steviloFor(cat,it){ let c=0,t=0; for(const p of plays){ if(p.uid===myId) continue; const a=p.answers&&p.answers[cat.id]; if(a!==undefined){t++; if(a===it.canon)c++;} } return {c,t}; }
-function shareFor(cat,it){ const {c,t}=steviloFor(cat,it); return (c+K_IGR*ocenaFor(it))/(t+K_IGR); }
-let chain=Promise.resolve();
-let brezPodrobnosti=false; // če stolpec podrobnosti v bazi še ne obstaja
-function save(){ if(!sb||!myId) return; const payload={datum:TODAY,uid:myId,vm:Math.round(st.vm),odgovori:Object.fromEntries(st.res.filter(r=>r&&r.ans).map(r=>[r.cat,r.ans])),koncano:!!st.done,posodobljeno:new Date().toISOString()};
-  // metri in način vsakega odgovora – da se rezultat na drugi napravi prikaže enako
-  if(!brezPodrobnosti) payload.podrobnosti=Object.fromEntries(st.res.filter(r=>r&&r.cat).map(r=>[r.cat,{vm:r.vm||0,mode:r.mode||null,share:r.share||0,sp:r.sp||''}]));
-  chain=chain.then(async()=>{ let {error}=await sb.from('igre').upsert(payload);
-    if(error&&/podrobnosti/.test(error.message)){ brezPodrobnosti=true; delete payload.podrobnosti; ({error}=await sb.from('igre').upsert(payload)); }
-    if(error) throw new Error(error.message); }).catch(e=>console.log('save',e)); }
-// obnovi rezultat s strežnika: natančno iz podrobnosti, sicer približno iz redkosti odgovorov
-async function obnoviRezultat(mine){
-  let pod=null; try{ const {data,error}=await sb.from('igre').select('podrobnosti').eq('datum',TODAY).eq('uid',myId).maybeSingle(); if(!error&&data) pod=data.podrobnosti; }catch(e){}
-  const res=DAY.map(c=>{ const ans=mine.answers?.[c.id]||null; const d=pod&&pod[c.id];
-    if(d) return {cat:c.id,ans,vm:d.vm||0,mode:d.mode||null,share:d.share||0,sp:d.sp||''};
-    if(!ans) return {cat:c.id,ans:null,vm:0,mode:null,share:0,sp:''};
-    const it=c.items.find(x=>x.canon===ans); const share=it?shareFor(c,it):0.2; return {cat:c.id,ans,vm:gainFor(share),mode:modeFor(gainFor(share)).id,share,sp:'',ocena:true}; });
-  const ocen=res.filter(r=>r.ocena), znano=res.filter(r=>!r.ocena).reduce((a,r)=>a+r.vm,0), vsota=ocen.reduce((a,r)=>a+r.vm,0);
-  if(ocen.length&&vsota>0){ const f=Math.max(0,mine.vm-znano)/vsota; let ost=Math.max(0,mine.vm-znano); ocen.forEach((r,i)=>{ r.vm=i===ocen.length-1?ost:Math.round(r.vm*f); ost-=r.vm; }); }
-  return res; }
-
 /* ================= STATE ================= */
-const LS='dovrha2-'+TODAY; let st={i:0,vm:0,res:[],done:false};
-try{const s=JSON.parse(localStorage.getItem(LS)||'null'); if(s) st=s;}catch(e){}
+const LS='dovrha2-'+TODAY; let st={i:0,vm:0,res:[],done:false}; let chain=Promise.resolve();
+try{const s=JSON.parse(localStorage.getItem(LS)||'null'); if(s&&s.res){ st=s; s.res.forEach((r,i)=>{ if(r&&r.t) DAY[i]={id:r.cat,t:r.t,s:r.s}; }); } }catch(e){}
 function persist(){try{localStorage.setItem(LS,JSON.stringify(st));}catch(e){}}
 
 /* ================= UI BUILD ================= */
@@ -1289,7 +1336,7 @@ let altShown=BASE; let altAnim=null;
 function setAlt(vm,label){
   const target=visina(vm); const from=altShown; const t0=performance.now();
   cancelAnimationFrame(altAnim);
-  const step=t=>{ const f=Math.min(1,(t-t0)/1500); const v=Math.round(lerp(from,target,easeIO(f))); $('aVal').textContent=v.toLocaleString('sl-SI'); altShown=v; if(f<1) altAnim=requestAnimationFrame(step); };
+  const step=t=>{ const f=Math.min(1,(t-t0)/1500); const v=Math.round(lerp(from,target,easeIO(f))); $('aVal').textContent=v.toLocaleString('sl-SI'); $('qVis').textContent='▲ '+v.toLocaleString('sl-SI')+' m'; altShown=v; if(f<1) altAnim=requestAnimationFrame(step); };
   altAnim=requestAnimationFrame(step);
   $('aSub').textContent = vm>=GAIN ? `Na vrhu! +${Math.round(vm-GAIN)} m rezerve` : `${label} · še ${Math.round(GAIN-vm)} m do vrha`;
   $('aBar').style.width=Math.min(100,vm/GAIN*100)+'%';
@@ -1297,130 +1344,136 @@ function setAlt(vm,label){
 function markWaypoints(vm){ WP.forEach(w=>{ if(w.el) w.el.classList.toggle('done', w.vmAt<=vm+0.5); }); }
 
 /* ================= GAME FLOW ================= */
-const PRE=5,DUR=25; let timer=null,tStart=0,answered=false;
+let timer=null,tStart=0,answered=true,caka=false,vpr=null;
 function show(id){ $(id).classList.remove('out'); okna(); }
 function hide(id){ $(id).classList.add('out'); okna(); }
 // ko je odprto okno (rezultat, lestvica, skupine, profil), skrij višinomer – višina je že v oknu
-function okna(){ document.body.classList.toggle('okno',['endp','lbp','grpp','profp'].some(i=>$(i)&&!$(i).classList.contains('out'))); }
-function startGame(){
-  if(st.done){ return showEnd(); }
+function okna(){ document.body.classList.toggle('vpr',!$('qp').classList.contains('out')); document.body.classList.toggle('okno',['endp','lbp','grpp','profp'].some(i=>$(i)&&!$(i).classList.contains('out'))); }
+let zaganjam=false;
+async function startGame(){
+  if(zaganjam) return; zaganjam=true;
+  if(!st.done){ $('startTxt').textContent='Povezujem …'; let ok2=await dbPripravljen; if(!ok2){ dbPripravljen=initDb(); ok2=await dbPripravljen; }
+    if(!ok2){ zaganjam=false; $('startTxt').textContent='Ni povezave – poskusi znova'; return; } setStartLabel(); }
+  zaganjam=false;
+  if(st.done) return showEnd();
   hide('home'); hide('intro'); $('alti').classList.remove('hide'); climberEl.classList.remove('hidden');
   viewMode='follow'; if(ok){ curU=animFrom=tgtU=vmToU(st.vm); }
   { const z=[...st.res].reverse().find(r=>r&&r.mode), m=MODES.find(x=>x.id===(z?z.mode:'poh')); $('climberIc').textContent=m.e; nastaviLik(m.id); }
   setAlt(st.vm,placeName(st.vm)); markWaypoints(st.vm);
   setTimeout(()=>{ show('qp'); showQ(); },550);
 }
-function showQ(){
-  const c=DAY[st.i]; loadToday().catch(()=>{}); // sveži odgovori drugih igralcev za izračun redkosti
-  $('qChip').textContent=c.s?'SVET':'SLOVENIJA'; [...$('dots').children].forEach((d,i)=>{ d.className=i===st.i?'cur':''; const r=st.res[i]; d.style.background=r? (r.mode?MODES.find(m=>m.id===r.mode).c:'#9aa7b1'):''; });
-  $('ask').classList.remove('hidden'); $('done').classList.add('hidden');
-  const b=$('qBody'); b.classList.remove('slide'); void b.offsetWidth; b.classList.add('slide');
-  $('qTitle').textContent=c.t; $('qHint').textContent=c.h;
-  $('ans').value=''; sugIt=null; $('msg').textContent='Vpiši odgovor in pritisni Enter.'; $('msg').className='msg';
-  // čas vprašanja teče tudi med osvežitvijo strani: začetek (in premor med AI preverjanjem) je v st.q
-  if(!st.q||st.q.i!==st.i){ st.q={i:st.i,t0:Date.now(),pav:0}; persist(); }
-  answered=false; tStart=performance.now()-Math.max(0,Date.now()-st.q.t0-st.q.pav); setTimeout(()=>$('ans').focus(),80);
-  clearInterval(timer); timer=setInterval(tick,100); tick();
-  casStreznika(c);
+function risiPike(){ [...$('dots').children].forEach((d,i)=>{ const r=st.res[i], m=r&&r.mode&&MODES.find(x=>x.id===r.mode); d.className=i===st.i?'cur':r?'bilo':''; d.textContent=r?(m?m.e:'🌫️'):''; }); }
+async function showQ(){
+  const i=st.i; vpr=null; answered=true; caka=false; clearInterval(timer); risiPike(); napetost(0);
+  $('ask').classList.remove('hidden'); $('done').classList.add('hidden'); $('qp').classList.remove('rez','hv'); heliPogled=false; pocistiUcinke(); $('form').classList.remove('preverja','potrjeno');
+  $('qNum').textContent=`${i+1} / 8`; $('qChip').textContent='…'; $('qTitle').textContent='Nalagam vprašanje …'; $('qHint').textContent=''; $('ringT').textContent=DUR; $('tBar').style.transform='scaleX(1)';
+  $('ans').value=''; sporoci(''); novoTipkanje();
+  let q; try{ q=await streznik('vprasanje',{mesto:i}); }
+  catch(e){ if(e.message==='vrstni_red'){ await osveziStanje(); return st.done?konec():showQ(); }
+    $('qTitle').textContent='Ni povezave s strežnikom'; $('msg').innerHTML='<button type="button" class="sug" id="znovaQ">Poskusi znova</button>'; $('znovaQ').onclick=showQ; return; }
+  if(q.stanje==='sprejeto') return prikaziRezultat(q); // odgovorjeno v drugem zavihku
+  if(i!==st.i) return;
+  vpr=q; DAY[i]={id:q.id,t:q.t,s:q.s}; tStart=performance.now()-q.preteklo; answered=false;
+  $('qChip').textContent=q.s?'🌍 SVET':'⛰️ SLOVENIJA'; $('qTitle').textContent=q.t; $('qHint').textContent=q.h;
+  const b=$('qCard'); b.classList.remove('slide'); void b.offsetWidth; b.classList.add('slide');
+  setTimeout(()=>$('ans').focus({preventScroll:true}),80); timer=setInterval(tick,100); tick();
 }
-// Strežnik (supabase/cas-vprasanj.sql) si zapomni prvo odprtje vprašanja – velja tudi po izbrisu podatkov strani.
-// Če je po strežniku minilo več časa kot po napravi, velja strežnik.
-async function casStreznika(c){ try{ await dbPripravljen; if(!sb||!myId) return; const t1=performance.now();
-  const {data,error}=await sb.rpc('zacni_vprasanje',{p_datum:TODAY,p_vpr:c.id}); if(error||typeof data!=='number'||answered||c!==DAY[st.i]) return;
-  const t=t1-data; if(t<tStart){ tStart=t; if(!aiTece) tick(); } }catch(e){} }
+function sporoci(t,c=''){ $('msg').textContent=t||'Redkejši odgovor te ponese višje.'; $('msg').className='msg'+(c?' '+c:''); }
+function napetost(x){ $('napetost').style.opacity=x; $('qCard').classList.toggle('mudi',x>0); }
 function tick(){
-  const el=(performance.now()-tStart)/1000; const C=175.9; const rc=$('ringC');
-  if(el<PRE){ rc.style.strokeDashoffset=0; rc.style.stroke='#9aa7b1'; $('ringT').textContent=DUR; return; }
-  const left=Math.max(0,DUR-(el-PRE)); rc.style.strokeDashoffset=(C*(1-left/DUR)).toFixed(1); rc.style.stroke=left<7?'#e0312d':'#0f1a24'; $('ringT').textContent=Math.ceil(left);
-  if(left<=0){ clearInterval(timer); if(!answered) finish(null,{m:1,l:''}); }
+  const el=(performance.now()-tStart)/1000, bar=$('tBar'), u=$('ringT');
+  if(el<PRE){ bar.style.transform='scaleX(1)'; u.textContent=DUR; u.classList.add('mir'); return; }
+  u.classList.remove('mir');
+  const left=Math.max(0,DUR-(el-PRE)), n=Math.ceil(left); bar.style.transform=`scaleX(${(left/DUR).toFixed(3)})`;
+  if(u.textContent!==String(n)){ u.textContent=n; if(n<=7&&n>0){ u.classList.remove('utrip'); void u.offsetWidth; u.classList.add('utrip'); } }
+  napetost(left<7&&left>0?((7-left)/7).toFixed(2):0);
+  if(left<=0&&!caka) iztek();
 }
-function speed(){ const el=Math.max(0,(performance.now()-tStart)/1000-PRE); const m=Math.round((1.2-0.32*Math.min(1,el/DUR))*100)/100;
-  return {m, l: m>=1.03?`⚡ ×${m.toFixed(2).replace('.',',')}`: m<=0.97?`🐢 ×${m.toFixed(2).replace('.',',')}`:''}; }
-$('form').addEventListener('submit',e=>{ e.preventDefault(); if(answered) return; const v=$('ans').value; if(!v.trim()) return;
-  const it=match(DAY[st.i],v);
-  // predlog pokažemo enkrat; ponovni Enter z istim vnosom pomeni »ne, mislil sem to« → preverjanje
-  if(!it){ const i=$('ans'); const sg=sugIt?null:suggest(DAY[st.i],v);
-    if(sg){ sugIt=sg; $('msg').innerHTML=`Si mislil/a <button type="button" class="sug" id="sugBtn">${esc(sg.canon)}</button> ? Če ne, pritisni Enter.`; $('msg').className='msg'; $('sugBtn').addEventListener('click',()=>{ if(!answered&&sugIt) finish(sugIt,speed()); }); return; }
-    sugIt=null;
-    if(sb&&myId){ preveriAI(DAY[st.i],v); return; }
-    zavrni(DAY[st.i],v,`»${v.trim()}« ni na seznamu – poskusi znova.`); return; }
-  finish(it,speed());
-});
-function zavrni(c,v,txt){ const i=$('ans'); zgresen(c,v); i.classList.remove('bad'); void i.offsetWidth; i.classList.add('bad'); $('msg').textContent=txt; $('msg').className='msg err'; i.select(); }
-// Vnos, ki ga ni na seznamu, presodi AI (Edge Function preveri-odgovor). Med čakanjem čas stoji.
-// AI odloča, ali je odgovor pravilen in h kateremu spada; nov odgovor tudi oceni (delez v tabeli redkost,
-// enak za vse igralce). Brez ocene nov AI odgovor začne pri AI_PRIOR.
-let aiTece=false;
-async function preveriAI(c,v){
-  if(aiTece) return; aiTece=true; const i=$('ans'); i.readOnly=true; const t0=performance.now(); clearInterval(timer);
-  const f=$('form'), m=$('msg'); f.classList.add('preverja');
-  m.className='msg ai'; m.innerHTML='<span class="iskra">✦</span><span class="aitxt">AI preverja odgovor</span><span class="pike"><i>.</i><i>.</i><i>.</i></span><span class="stoji">⏸ čas stoji</span>';
-  const besedila=['AI preverja odgovor','Primerjam z vprašanjem','Še trenutek']; let bi=0;
-  const menjaj=setInterval(()=>{ const t=m.querySelector('.aitxt'); if(!t) return; bi=Math.min(bi+1,besedila.length-1); const n=t.cloneNode(); n.className='aitxt nov'; n.textContent=besedila[bi]; t.replaceWith(n); },1700);
-  let r=null;
-  try{ r=await Promise.race([
-      sb.functions.invoke('preveri-odgovor',{body:{vprasanje_id:c.id,vnos:v.trim()}}).then(x=>x.error?null:x.data),
-      new Promise(res=>setTimeout(()=>res(null),12000)) ]); }catch(e){ r=null; }
-  clearInterval(menjaj); f.classList.remove('preverja');
-  const pav=performance.now()-t0; tStart+=pav; if(st.q&&st.q.i===st.i){ st.q.pav+=pav; persist(); } i.readOnly=false; aiTece=false;
-  if(answered||c!==DAY[st.i]) return;
-  if(r&&r.stanje==='sprejeto'&&r.odgovor){ const sp=speed(), it=dodajAI(c,r.odgovor,v,r.delez);
-    // kratek zeleni blisk, preden se pokaže rezultat (čas še stoji, hitrost je že izmerjena)
-    f.classList.add('potrjeno'); m.className='msg ok'; m.textContent='✓ Sprejeto';
-    setTimeout(()=>{ f.classList.remove('potrjeno'); if(!answered&&c===DAY[st.i]) finish(it,sp); },450); return; }
-  timer=setInterval(tick,100); tick();
-  if(r&&r.stanje==='zavrnjeno') zavrni(c,v,`»${v.trim()}« ne spada sem – poskusi znova.`);
-  else zavrni(c,v,`»${v.trim()}« ni na seznamu. Pogledali ga bomo pozneje – poskusi z drugim.`);
-}
-// Sprejeti odgovor doda na seznam tega vprašanja (na konec, kot ga naloži baza), ne da bi spremenil ostale.
-function dodajAI(c,canon,v,delez){
-  let it=c.items.find(x=>x.canon===canon);
-  if(!it){ const n=c.items.length; let sum=0; for(let r=0;r<=n;r++) sum+=1/Math.pow(r+1,1.05);
-    it={canon,keys:[norm(canon)].filter(Boolean),base:Math.max((1/Math.pow(n+1,1.05))/sum,AI_PRIOR),nep:true}; c.items.push(it); }
-  if(!it.d&&delez>0) it.d=delez;
-  const k=norm(v); if(k&&!it.keys.includes(k)) it.keys.push(k);
-  it.keys.forEach(x=>{ if(!c.map.has(x)) c.map.set(x,it); });
-  try{ const KEY='dovrha-vpr6-'+TODAY, d=JSON.parse(localStorage.getItem(KEY)||'null'), q=d&&d.find(x=>x.id===c.id);
-    if(q){ const a=q.ans.find(x=>x.o===canon); if(a){ if(!(a.s||[]).includes(v.trim())) (a.s=a.s||[]).push(v.trim()); if(!a.d&&it.d) a.d=it.d; } else q.ans.push(it.d?{o:canon,s:[v.trim()],n:1,d:it.d}:{o:canon,s:[v.trim()],n:1}); localStorage.setItem(KEY,JSON.stringify(d)); } }catch(e){}
-  return it;
-}
+async function iztek(){ if(answered||caka) return; caka=true; clearInterval(timer); $('ans').readOnly=true; napetost(0);
+  // napol vpisan odgovor še pošljemo – strežnik ga ob izteku sprejme do sekunde in pol
+  for(;;){ try{ const r=await streznik('iztek',{mesto:st.i}); caka=false; $('ans').readOnly=false;
+      if(r.stanje==='tece'){ tStart=performance.now()-r.preteklo; timer=setInterval(tick,100); return; } return prikaziRezultat(r); }
+    catch(e){ if(e.message==='vrstni_red'){ caka=false; $('ans').readOnly=false; await osveziStanje(); return st.done?konec():showQ(); } sporoci('Ni povezave – poskušam znova …','err'); await new Promise(z=>setTimeout(z,2500)); } } }
+
+// Kako je odgovor nastal: samo števci tipk in časi, brez vsebine tipk. Strežnik iz tega prepozna skripte in AI agente.
+let tip; function novoTipkanje(){ tip={tipke:0,prva:0,zadnja:0,prilepi:0,avto:false,skrito:0,t0:performance.now()}; }
+novoTipkanje();
+$('ans').addEventListener('keydown',e=>{ if(!e.isTrusted){ tip.avto=true; return; } if(e.key==='Enter'||e.key==='Tab') return; const t=performance.now(); if(!tip.tipke) tip.prva=t; tip.zadnja=t; tip.tipke++; });
+$('ans').addEventListener('paste',()=>tip.prilepi++);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden&&!answered) tip.skrito++; });
+const signali=()=>({tipke:tip.tipke,cas:Math.round(tip.zadnja-tip.prva),prva:tip.prva?Math.round(tip.prva-tip.t0):0,prilepi:tip.prilepi,skrito:tip.skrito,
+  dotik:matchMedia('(pointer:coarse)').matches,avto:tip.avto||navigator.webdriver===true,agent:!!document.querySelector('[id^="claude-agent"],[id^="claude-static-indicator"]')});
+
 let sugIt=null;
-// zapomni si vnos, ki ga ni na seznamu (enkrat na vprašanje in vnos) – tabela zgreseni v Supabase
-const zgreseniPoslani=new Set();
-function zgresen(cat,v){ const vnos=v.trim().slice(0,80); const k=cat.id+"|"+norm(vnos); if(!sb||!myId||!norm(vnos)||zgreseniPoslani.has(k)) return; zgreseniPoslani.add(k);
-  sb.from('zgreseni').insert({vprasanje_id:cat.id,vnos,datum:TODAY}).then(({error})=>{ if(error) console.log('zgreseni',error.message); }); }
-$('ans').addEventListener('input',()=>{ if(sugIt){ sugIt=null; $('msg').textContent='Vpiši odgovor in pritisni Enter.'; $('msg').className='msg'; } });
-function esc(s){return String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));}
-const pct=s=>{const p=s*100;return (p<1?'<1':Math.round(p))+' %';};
-function finish(it,sp){
-  answered=true; clearInterval(timer);
-  const c=DAY[st.i]; let r;
-  if(!it) r={cat:c.id,ans:null,vm:0,mode:null,share:0,sp:''};
-  else { const share=shareFor(c,it); let vm=Math.max(1,Math.round(gainFor(share)*sp.m)), m=modeFor(vm), omejeno=false;
-    // največ MAX_HELI helikopterjev na igro – vsak naslednji šteje kot kozorog (zgornja meja kozoroga)
-    if(m.id==='heli'&&st.res.filter((x,i)=>i!==st.i&&x&&x.mode==='heli').length>=MAX_HELI){ m=MODES.find(x=>x.id==='koz'); vm=m.hi; omejeno=true; }
-    r={cat:c.id,ans:it.canon,vm,mode:m.id,share,sp:sp.l,prvi:steviloFor(c,it).c===0,omejeno}; }
-  st.res[st.i]=r; const before=st.vm; st.vm+=r.vm; persist(); save();
-  const m=r.mode&&MODES.find(x=>x.id===r.mode);
-  $('res').innerHTML = m
-    ? `<div class="big" style="box-shadow:0 0 0 3px ${m.c} inset, 0 8px 18px -8px rgba(0,0,0,.3)">${m.e}</div><div><div class="a">${esc(r.ans)}</div><div class="s">${pct(r.share)} igralcev · <b style="color:${m.c}">${m.name}</b>${r.sp?`<span class="tag" style="background:${sp.m>1?'#fff3c4':'#eef1f4'}">${r.sp}</span>`:''}${r.prvi?'<span class="tag" style="background:#ffe9a8">🥇 Prvi danes!</span>':''}${r.omejeno?`<span class="tag" style="background:#fde2e1">največ ${MAX_HELI} 🚁</span>`:''}</div></div><div class="gain"><b class="num" style="color:${m.c}">+${r.vm}</b><span>višinskih m</span></div>`
-    : `<div class="big">🌫️</div><div><div class="a">Megla</div><div class="s">Brez odgovora – počakaš, da se zjasni.</div></div><div class="gain"><b class="num">+0</b><span>višinskih m</span></div>`;
-  $('ask').classList.add('hidden'); $('done').classList.remove('hidden');
-  $('nextTxt').textContent=st.i===7?'Poglej rezultat':'Naprej';
-  setTimeout(()=>$('nextBtn').focus(),60);
-  const dot=$('dots').children[st.i]; dot.style.background=m?m.c:'#9aa7b1';
-  // move
-  if(m){ $('climberIc').textContent=m.e; nastaviLik(m.id); climberEl.classList.remove('pop'); void climberEl.offsetWidth; climberEl.classList.add('pop'); }
-  if(ok){ setClimb(vmToU(st.vm), r.vm?1.4+Math.min(1.4,r.vm/200):0.3); }
-  setTimeout(()=>{ setAlt(st.vm,placeName(st.vm)); markWaypoints(st.vm); },250);
-  if(r.vm){ const f=document.createElement('div'); f.className='float num disp'; f.textContent=`+${r.vm} m`; const rect=climberEl.getBoundingClientRect(); f.style.left=(rect.left+rect.width/2||innerWidth/2)+'px'; f.style.top=(rect.top||innerHeight/3)+'px'; document.body.appendChild(f); setTimeout(()=>f.remove(),1900); }
-  // reached a waypoint?
-  const passed=WP.filter(w=>w.vmAt>before+0.5&&w.vmAt<=st.vm+0.5).pop();
-  if(passed) $('msg').textContent='';
+$('form').addEventListener('submit',e=>{ e.preventDefault(); const v=$('ans').value.trim(); if(v) poslji(v,sugIt&&sugIt.v===v?{brezPredloga:true}:{}); });
+async function poslji(v,dod){
+  if(answered||caka||!vpr) return; caka=true; const i=st.i, f=$('form'), a=$('ans'); a.readOnly=true; clearInterval(timer); f.classList.add('posiljam');
+  // če traja dlje, odgovor presoja AI – takrat čas stoji
+  const ai=setTimeout(()=>{ f.classList.add('preverja'); napetost(0); $('msg').className='msg ai'; $('msg').innerHTML='<span class="iskra">✦</span><span class="aitxt">AI preverja odgovor</span><span class="pike"><i>.</i><i>.</i><i>.</i></span><span class="stoji">⏸ čas stoji</span>'; },1100);
+  let r=null,nap=''; try{ r=await streznik('odgovor',{mesto:i,vnos:v,signali:signali(),...dod}); }catch(e){ nap=e.message; }
+  clearTimeout(ai); f.classList.remove('preverja','posiljam'); a.readOnly=false; caka=false; sugIt=null;
+  if(i!==st.i||answered) return;
+  if(r&&r.stanje==='sprejeto') return prikaziRezultat(r);
+  if(nap==='vrstni_red'){ await osveziStanje(); return st.done?konec():showQ(); }
+  if(r&&typeof r.preteklo==='number') tStart=performance.now()-r.preteklo;
+  timer=setInterval(tick,100);
+  if(!r) sporoci('Ni povezave – pritisni Enter še enkrat.','err');
+  else if(r.stanje==='predlog'){ sugIt={v}; $('msg').innerHTML=`Si mislil/a <button type="button" class="sug" id="sugBtn">${esc(r.predlog)}</button> ? Če ne, pritisni Enter.`; $('msg').className='msg'; $('sugBtn').onclick=()=>poslji(v,{potrdi:true}); }
+  else { a.classList.remove('bad'); void a.offsetWidth; a.classList.add('bad'); a.select(); sporoci(r.razlog==='ne_spada'?`»${v}« ne spada sem – poskusi znova.`:`»${v}« ni na seznamu – poskusi z drugim.`,'err'); }
+  a.focus({preventScroll:true}); tick();
 }
+$('ans').addEventListener('input',e=>{ if(!e.isTrusted) tip.avto=true; if(sugIt){ sugIt=null; sporoci(''); } });
+function esc(s){return String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));}
+const pct=x=>(x*100<10?(x*100).toFixed(1).replace('.',','):Math.round(x*100))+' %';
+function prikaziRezultat(o){
+  answered=true; clearInterval(timer); napetost(0); const i=o.mesto, r=o.rezultat, before=st.vm; zapisi(r,i); st.i=i; st.vm=o.vm; st.done=o.koncano; persist(); if(o.koncano) st.done=false; // konec pokaže šele gumb
+  const m=r.mode&&MODES.find(x=>x.id===r.mode), x=n=>n.toFixed(2).replace('.',',');
+  $('res').innerHTML = m
+    ? `<div class="rtop"><div class="big rang" style="--c:${ziva(m)}"><span class="po">${m.e}</span><span class="pred">?</span></div><div class="rt"><div class="a">${esc(r.ans)}</div><div class="s pred">Kako redek je tvoj odgovor?</div><div class="s po"><b style="color:${m.c}">${m.name}</b> · tako odgovori ${pct(r.share)} igralcev</div></div><div class="gain po"><b class="num disp" id="gN" style="color:${m.c}">+${r.vm}</b><span>metrov</span></div></div>
+      <div class="kolo" id="kolo" aria-hidden="true"><div class="trak" id="trak"></div></div>
+      <div class="racun po"><span>redkost <b>${r.osnova} m</b></span>${r.omejeno?`<span>največ ${MAX_HELI} 🚁 na dan → <b>${r.vm} m</b></span>`:r.hitrost>1?`<span>⚡ hitrost <b>×${x(r.hitrost)}</b></span>`:''}${r.prvi?'<span>🥇 prvi danes</span>':''}</div>`
+    : `<div class="rtop"><div class="big" style="--c:#9aa7b1">🌫️</div><div class="rt"><div class="a">Megla</div><div class="s">Brez odgovora ostaneš na mestu.</div></div><div class="gain"><b class="num disp">+0</b><span>metrov</span></div></div>`;
+  $('ask').classList.add('hidden'); $('done').classList.remove('hidden'); $('qp').classList.add('rez'); $('ans').blur(); setTimeout(()=>$('nextBtn').focus({preventScroll:true}),60);
+  const razkrij=()=>{
+    kolo=null; koloKonec=performance.now(); document.body.classList.remove('vrti'); risiPike(); $('nextTxt').textContent=i===7?'Poglej rezultat':'Naprej';
+    if(m){ const cil=r.vm,t0=performance.now(); (function st1(){ const el=$('gN'); if(!el) return; const f=Math.min(1,(performance.now()-t0)/700); el.textContent='+'+Math.round(cil*(1-Math.pow(1-f,3))); if(f<1) requestAnimationFrame(st1); })();
+      $('climberIc').textContent=m.e; nastaviLik(m.id); climberEl.classList.remove('pop'); void climberEl.offsetWidth; climberEl.classList.add('pop'); if(m.id==='heli'){ heliPogled=true; $('qp').classList.add('hv'); } ucinekRanga(m); }
+    if(ok){ setClimb(vmToU(st.vm), r.vm?1.4+Math.min(1.4,r.vm/200):0.3); }
+    setTimeout(()=>{ setAlt(st.vm,placeName(st.vm)); markWaypoints(st.vm); },250);
+    const passed=WP.filter(w=>w.vmAt>before+0.5&&w.vmAt<=st.vm+0.5).pop();
+    if(r.vm){ const f=document.createElement('div'); f.className='float num disp'; f.textContent=passed?`🚩 ${passed.n.split(' · ')[0]}`:`+${r.vm} m`; document.body.appendChild(f);
+      // dvigne se največ do roba kartice z vprašanjem; če nad plezalcem ni prostora, gre ob stran
+      const rect=climberEl.getBoundingClientRect(), rob=heliPogled?106:$('qCard').getBoundingClientRect().bottom+10, sir=f.offsetWidth, vis=f.offsetHeight, sred=rect.left+rect.width/2||innerWidth/2, nad=(rect.top||innerHeight/3)-vis-6, tesno=nad-rob<24;
+      const y0=tesno?Math.max(rob+26,(rect.top||0)+34):nad, dy=-Math.min(100,y0-rob); let x=tesno?sred+(sred>innerWidth*.6?-1:1)*(sir/2+34):sred; x=Math.max(sir/2+10,Math.min(innerWidth-sir/2-10,x));
+      f.style.left=x+'px'; f.style.top=y0+'px'; f.style.setProperty('--dy',dy+'px'); setTimeout(()=>f.remove(),1900); }
+  };
+  if(m) zavrti(m,razkrij); else razkrij();
+}
+// Kolo rangov: trak se zavrti in ustavi na rangu, ki ga je že določil strežnik. Do takrat so rang, metri in premik skriti.
+const ZIVE={polz:'#c4764f',poh:'#35b04a',plan:'#1f8dff',tek:'#00bfa8',alp:'#8b45ff',koz:'#ff8412',heli:'#ff2f3a'}, ziva=m=>ZIVE[m.id]||m.c;
+let kolo=null, koloKonec=0;
+function zavrti(m,razkrij){
+  const trak=$('trak'), N=38, cilj=33, S=[], teza=[5,5,5,4,3,2,2]; // vrstni red mimobežnih ploščic je naključen, dve enaki nista skupaj
+  for(let k=0;k<N;k++){ let z; do{ let x=Math.random()*26; z=MODES[teza.findIndex(t=>(x-=t)<0)]||MODES[0]; }while(k===cilj+1?z===m:S[k-1]===z||(k===cilj-1&&z===m)); S.push(k===cilj?m:z); }
+  trak.innerHTML=S.map((k,x)=>`<i${x===cilj?' id="zadetek"':''} style="--c:${ziva(k)}"><b>${k.e}</b><span>${k.name.split(' ')[0]}</span></i>`).join('');
+  const sir=trak.children[1].offsetLeft-trak.children[0].offsetLeft, pol=$('kolo').clientWidth/2, na=x=>pol-(x*sir+trak.children[0].offsetWidth/2);
+  const zgresi=(Math.random()-.5)*.62, od=2+Math.random(), T=3100, t0=performance.now(); let zad=Math.floor(od);
+  document.body.classList.add('vrti'); $('nextTxt').textContent='Preskoči';
+  const konec=()=>{ if(!kolo) return; cancelAnimationFrame(kolo.raf); trak.style.transition='transform .28s ease-out'; trak.style.transform=`translateX(${na(cilj)}px)`; $('zadetek').classList.add('on'); $('kolo').style.setProperty('--c',ziva(m)); $('kolo').classList.add('ustavljeno'); if(!['polz','heli'].includes(m.id)||MIR.matches) zvokKolesa(MODES.indexOf(m)); razkrij(); };
+  kolo={t0,konec,raf:0}; trak.style.transform=`translateX(${na(od)}px)`;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) return konec();
+  (function kor(){ if(!kolo||kolo.t0!==t0) return; const f=Math.min(1,(performance.now()-t0)/T), x=od+(cilj+zgresi-od)*(1-Math.pow(1-f,3.6)); trak.style.transform=`translateX(${na(x)}px)`;
+    const zdaj=Math.floor(x+.5); if(zdaj!==zad){ trak.children[zad]?.classList.remove('pod'); trak.children[zdaj]?.classList.add('pod'); zad=zdaj; tik(f); } if(f<1) kolo.raf=requestAnimationFrame(kor); else { kolo.raf=0; setTimeout(()=>{ if(kolo&&kolo.t0===t0) konec(); },260); } })();
+}
+function nota(f,d,v,tip='triangle',k=0){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume(); const t=actx.currentTime+k,o=actx.createOscillator(),g=actx.createGain(); o.type=tip; o.frequency.value=f; g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g).connect(actx.destination); o.start(t); o.stop(t+d); }catch(e){} }
+let zadnjiTik=0; function tik(f){ const t=performance.now(); if(t-zadnjiTik<32) return; zadnjiTik=t; nota(900+f*350,.035,.05+f*.05,'square'); if(f>.6&&navigator.vibrate) navigator.vibrate(5); }
+function zvokKolesa(n){ [523,659,784,988,1175,1319,1568].slice(0,Math.max(1,n+1)).forEach((f,k)=>nota(f,.32,.09,'triangle',k*.065)); }
 $('nextBtn').addEventListener('click',next);
 addEventListener('keydown',e=>{ if(e.key==='Enter' && !$('done').classList.contains('hidden') && document.activeElement!==$('nextBtn') && !['eImeIn','nickIn'].includes(document.activeElement&&document.activeElement.id)){ e.preventDefault(); next(); } });
-function next(){ if($('done').classList.contains('hidden')) return; st.i++; persist(); if(st.i>=8){ st.done=true; persist(); save(); hide('qp'); const top=st.vm>=GAIN; if(top&&!st.krst){ st.krst=true; persist(); if(ok){ viewMode='summit'; } setTimeout(()=>krst().then(showEnd),1600); } else setTimeout(showEnd,500); } else showQ(); }
+function next(){ if($('done').classList.contains('hidden')) return; const t=performance.now();
+  if(kolo){ if(t-kolo.t0>350) kolo.konec(); return; } if(t-koloKonec<350) return; // klik med vrtenjem samo preskoči; tik po ustavitvi ne skoči naprej po nesreči
+  st.i++; if(st.i>=8) konec(); else { persist(); showQ(); } }
+function konec(){ st.i=8; st.done=true; persist(); hide('qp'); $('done').classList.add('hidden'); const top=st.vm>=GAIN; if(top&&!st.krst){ st.krst=true; persist(); if(ok) viewMode='summit'; setTimeout(()=>krst().then(showEnd),1600); } else setTimeout(showEnd,500); }
 
 
 /* ================= KRST NA TRIGLAVU ================= */
@@ -1441,7 +1494,7 @@ function krst(){
     const {hero,mentor,kl}=KR; hero.g.visible=mentor.g.visible=true; kl.visible=true;
     const hidden=[climberMesh,ringMesh,tubeMain,tubeDone]; hidden.forEach(o=>o.visible=false);
     $('labels').style.display='none'; climberEl.style.display='none'; $('alti').classList.add('hide');
-    const prevMode=viewMode; viewMode='krst'; camera.near=MOB?0.002:0.0002; camera.updateProjectionMatrix();
+    const prevMode=viewMode; viewMode='krst'; camera.near=BLIZU_KRST; camera.updateProjectionMatrix();
     const startPos=camera.position.clone(), startTgt=cam.tgt.clone();
     // postavitev (metri, lokalno v KS)
     const HIP=new THREE.Vector3(1.02,0,0);            // kje stoji planinec pred vrati
@@ -1459,7 +1512,7 @@ function krst(){
     const tmp=new THREE.Vector3();
     const toScreen=(v)=>{ tmp.copy(v); KS.localToWorld(tmp); tmp.project(camera); return [(tmp.x+1)/2*innerWidth,(1-tmp.y)/2*innerHeight]; };
     const cleanup=()=>{ cancelAnimationFrame(raf); removeEventListener('keydown',key); hero.g.visible=mentor.g.visible=false; kl.visible=false; hidden.forEach(o=>o.visible=true);
-      $('labels').style.display=''; climberEl.style.display=''; $('alti').classList.remove('hide'); camera.near=0.01; camera.updateProjectionMatrix(); viewMode=prevMode==='krst'?'summit':prevMode; camInit=false; senceSe=2; };
+      $('labels').style.display=''; climberEl.style.display=''; $('alti').classList.remove('hide'); camera.near=BLIZU; camera.updateProjectionMatrix(); viewMode=prevMode==='krst'?'summit':prevMode; camInit=false; senceSe=2; };
     const done=()=>{ if(finished) return; finished=true; K.classList.remove('on'); setTimeout(()=>{ cleanup(); K.classList.add('hidden'); res(); },450); };
     const key=e=>{ if(e.key==='Enter'&&ban.style.opacity==='1'){ e.preventDefault(); done(); } };
     addEventListener('keydown',key); $('kDone').onclick=done; $('krstSkip').onclick=done;
@@ -1518,8 +1571,10 @@ async function showEnd(){
   const lastM=[...st.res].reverse().find(r=>r&&r.mode); if(lastM){ $('climberIc').textContent=MODES.find(m=>m.id===lastM.mode).e; nastaviLik(lastM.mode); }
   setAlt(vm,placeName(vm)); markWaypoints(vm);
   $('eEmoji').textContent=top?'🏔️':'⛺';
-  { const pn=placeName(vm); $('eTitle').textContent=top?'Na vrhu Triglava!':(pn.startsWith('pod: ')?`Obstal si ${pn.replace(': ',' ')}`:`Prišel si do: ${pn}`); }
+  { const pn=placeName(vm); $('eTitle').textContent=top?'Na vrhu Triglava!':(pn.startsWith('pod ')?`Obstal/a si ${pn}`:`Dosežena točka: ${pn}`); }
   $('eSub').textContent=top?'Zdaj si pravi Slovenec. Krst z vrvjo te čaka ob Aljaževem stolpu.':`Do vrha ti je zmanjkalo ${GAIN-vm} m. Jutri nov poskus.`;
+  if(SKINI_JAVNO&&top&&!mojiSkini.has(SKIN_VRH)) chain.then(odkleniVrh).then(ok=>{ if(ok) $('eSub').textContent+=' 🎿 Odklenil/a si lik Smučar – izberi ga v profilu.'; });
+  if(st.sumljivo) $('eSub').textContent+=' Rezultat je v pregledu in zato ni na lestvici (zaznan samodejni vnos).';
   $('eAlt').innerHTML=`${visina(vm).toLocaleString('sl-SI')}<small> m</small>`;
   $('eCap').textContent=`+${vm} višinskih metrov od Aljaževega doma`;
   $('sum').innerHTML=DAY.map((c,i)=>{ const r=st.res[i]||{}; const m=r.mode&&MODES.find(x=>x.id===r.mode);
@@ -1529,7 +1584,85 @@ async function showEnd(){
   $('krstAgain').classList.toggle('hidden',!top);
   await chain; renderBoard();
 }
-function confetti(){ const cols=['#e0312d','#ffffff','#2f7fbf','#f2c230']; for(let i=0;i<90;i++){ const d=document.createElement('div'); d.className='confetti'; const s=6+Math.random()*8; d.style.cssText=`left:${Math.random()*100}vw;width:${s}px;height:${s*0.5}px;background:${cols[i%4]};border-radius:2px;animation-duration:${2.5+Math.random()*2.5}s;animation-delay:${Math.random()*1.2}s`; document.body.appendChild(d); setTimeout(()=>d.remove(),6500);} }
+/* ================= UČINKI RANGOV ================= */
+// Vsi delci (iskre, dim, dež, konfeti …) tečejo na enem platnu in v eni zanki; ko jih ni, zanka miruje.
+const delci=[]; let platno=null, plG=null, plTece=false, dimS=null; const MIR=matchMedia('(prefers-reduced-motion:reduce)');
+const gostota=()=>kakovost>=2?.4:MOB?.65:1, nak=(a,b)=>a+Math.random()*(b-a);
+function delec(d){ if(delci.length<420){ delci.push({z:0,vx:0,vy:0,g:0,u:1,r:3,c:'#fff',a:1,...d}); if(!plTece) zazeniPlatno(); } }
+function zazeniPlatno(){
+  const R=Math.min(devicePixelRatio,MOB?1.25:1.5), w=Math.round(innerWidth*R), h=Math.round(innerHeight*R);
+  if(!platno){ platno=document.createElement('canvas'); platno.id='iskre'; document.body.appendChild(platno); plG=platno.getContext('2d');
+    dimS=document.createElement('canvas'); dimS.width=dimS.height=64; const x=dimS.getContext('2d'), G=x.createRadialGradient(32,32,2,32,32,32); G.addColorStop(0,'rgba(255,226,190,.9)'); G.addColorStop(.45,'rgba(196,190,190,.45)'); G.addColorStop(1,'rgba(150,160,172,0)'); x.fillStyle=G; x.fillRect(0,0,64,64); }
+  if(platno.width!==w||platno.height!==h){ platno.width=w; platno.height=h; } platno.style.display='block'; plTece=true; let zad=performance.now();
+  (function kor(t){ const dt=Math.min(.05,Math.max(0,(t-zad)/1000)), g=plG; zad=t; g.setTransform(R,0,0,R,0,0); g.clearRect(0,0,innerWidth,innerHeight); let n=0;
+    for(const d of delci){ d.z+=dt; if(d.z>=d.t||d.y>innerHeight+60) continue; delci[n++]=d; if(d.z<0) continue; // z < 0: še čaka
+      const f=1-d.z/d.t; if(d.u<1){ const u=Math.pow(d.u,dt); d.vx*=u; d.vy*=u; } d.vy+=d.g*dt; d.x+=d.vx*dt; d.y+=d.vy*dt; g.globalAlpha=Math.min(1,f*2.5)*d.a;
+      if(d.k==='crta'){ const p=d.p||.035; g.strokeStyle=d.c; g.lineCap='round'; g.lineWidth=d.r; g.beginPath(); g.moveTo(d.x,d.y); g.lineTo(d.x-d.vx*p,d.y-d.vy*p); g.stroke(); }
+      else if(d.k==='dim'){ const w=d.r*(4.6-f*2.4); g.globalAlpha=f*.6; g.drawImage(dimS,d.x-w/2,d.y-w/2,w,w); }
+      else if(d.k==='list'){ d.rot+=d.vr*dt; const c=Math.cos(d.rot)*R, s=Math.sin(d.rot)*R; g.setTransform(c,s,-s,c,d.x*R,d.y*R); g.fillStyle=d.c; g.fillRect(-d.r/2,-d.r/4,d.r,d.r/2); g.setTransform(R,0,0,R,0,0); }
+      else if(d.k==='led'){ d.rot+=d.vr*dt; const c=Math.cos(d.rot)*d.r, s=Math.sin(d.rot)*d.r; g.fillStyle=d.c; g.beginPath(); g.moveTo(d.x+c,d.y+s); g.lineTo(d.x-s*.5,d.y+c*.5); g.lineTo(d.x-c*.7,d.y-s*.7); g.fill(); }
+      else if(d.k==='stopinja'){ g.fillStyle=d.c; g.beginPath(); g.ellipse(d.x,d.y,7,4,0,0,6.283); g.ellipse(d.x-9,d.y,3.4,3,0,0,6.283); g.fill(); }
+      else { g.fillStyle=d.c; g.beginPath(); g.arc(d.x,d.y,d.r,0,6.283); g.fill(); } }
+    delci.length=n; if(n) requestAnimationFrame(kor); else { plTece=false; platno.style.display='none'; } })(zad);
+}
+function confetti(){ const B=['#e0312d','#ffffff','#2f7fbf','#f2c230'], n=Math.round(90*gostota()); for(let i=0;i<n;i++) delec({k:'list',x:nak(0,innerWidth),y:-20,vx:nak(-25,25),vy:nak(innerHeight/5,innerHeight/2.5),t:6,z:-nak(0,1.2),r:nak(7,14),rot:nak(0,6),vr:nak(-7,7),c:B[i%4]}); }
+const iskre=(x,y,n,v,B)=>{ n=Math.round(n*gostota()); for(let i=0;i<n;i++){ const a=nak(0,6.283), h=v*nak(.25,1.25), dim=i%6===0; delec(dim?{k:'dim',x,y,vx:Math.cos(a)*h*.3,vy:Math.sin(a)*h*.3-v*.2,u:.05,g:-40,t:nak(1.1,1.7),r:nak(16,40)}:{k:'crta',x,y,vx:Math.cos(a)*h,vy:Math.sin(a)*h-v*.25,u:.18,g:620,t:nak(.6,1.5),r:nak(2,5),c:B[i%B.length]}); } };
+const snezi=(x,y,n,v,smer=0)=>{ n=Math.round(n*gostota()); for(let i=0;i<n;i++) delec({x,y,vx:smer?smer*nak(.2,1)*v:nak(-v,v),vy:-nak(.1,.7)*v,g:520,u:.3,t:nak(.5,1),r:nak(2,5),c:i%3?'#ffffff':'#c5dcf2'}); };
+
+// zvok: šum je izračunan enkrat
+let sumB=null; function zvokOk(){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume(); if(!sumB){ const n=actx.sampleRate; sumB=actx.createBuffer(1,n,n); const d=sumB.getChannelData(0); for(let i=0;i<n;i++) d[i]=Math.random()*2-1; } return true; }catch(e){ return false; } }
+function sumi(f1,f2,cas,moc,tip='lowpass',k=0){ if(!zvokOk()) return; const t=actx.currentTime+k, s=actx.createBufferSource(), f=actx.createBiquadFilter(), g=actx.createGain(); s.buffer=sumB; f.type=tip; f.frequency.setValueAtTime(f1,t); f.frequency.exponentialRampToValueAtTime(f2,t+cas); g.gain.setValueAtTime(moc,t); g.gain.exponentialRampToValueAtTime(.0008,t+cas); s.connect(f).connect(g).connect(actx.destination); s.start(t); s.stop(t+cas); }
+function drsi(f1,f2,cas,moc,tip='sine',k=0){ if(!zvokOk()) return; const t=actx.currentTime+k, o=actx.createOscillator(), g=actx.createGain(), l=actx.createBiquadFilter(); l.type='lowpass'; l.frequency.value=1500; o.type=tip; o.frequency.setValueAtTime(f1,t); o.frequency.exponentialRampToValueAtTime(f2,t+cas); g.gain.setValueAtTime(.0008,t); g.gain.linearRampToValueAtTime(moc,t+.02); g.gain.exponentialRampToValueAtTime(.0008,t+cas); o.connect(l).connect(g).connect(actx.destination); o.start(t); o.stop(t+cas); }
+const poc=(moc=1,k=0)=>{ sumi(2600,110,.95,.55*moc,'lowpass',k); drsi(130,34,.6,.6*moc,'sine',k); };
+const tresk=v=>{ try{ navigator.vibrate&&navigator.vibrate(v); }catch(e){} };
+
+let ucCas=[]; const kasneje=(f,ms)=>ucCas.push(setTimeout(f,ms)); let zalostDo=0;
+function pocistiUcinke(){ ucCas.forEach(clearTimeout); ucCas=[]; zalostDo=0; document.querySelectorAll('.uc').forEach(e=>e.remove()); for(const d of delci) if(d.k!=='list') d.z=d.t; }
+// Ko se kolo ustavi, ima vsak rang svojo animacijo in zvok.
+function ucinekRanga(m){
+  pocistiUcinke(); if(MIR.matches){ if(m.id==='heli'||m.id==='koz') confetti(); return; }
+  // najprej vse mere, šele nato spremembe, da brskalnik postavitve ne računa večkrat
+  const zad=$('zadetek'), b=zad.getBoundingClientRect(), k=$('kolo').getBoundingClientRect(), q=$('qBar').getBoundingClientRect(), W=innerWidth, H=innerHeight, cx=k.left+k.width/2, cy=k.top+k.height/2, c=ziva(m);
+  const zam=cx-b.left-b.width/2; // trak se še poravnava (ob preskoku od daleč), zato računamo s končnim mestom ploščic
+  const sos=[...$('trak').children].filter(i=>i!==zad).map(i=>{ const r=i.getBoundingClientRect(); return [i,{left:r.left+zam,right:r.right+zam,top:k.top+8,width:i.offsetWidth,height:i.offsetHeight}]; }).filter(([,r])=>r.right>k.left&&r.left<k.right);
+  const dodaj=(cls,ms,t='')=>{ const d=document.createElement('div'); d.className='uc '+cls; d.textContent=t; d.style.setProperty('--x',cx+'px'); d.style.setProperty('--y',cy+'px'); d.style.setProperty('--c',c); document.body.appendChild(d); kasneje(()=>d.remove(),ms); return d; };
+  const napis=(t,vrsta,ms=1900)=>{ const d=dodaj('rnap disp '+vrsta,ms,t); d.style.top=(q.top-8)+'px'; return d; };
+  const tres=(moc,ms=600)=>[['qBar',1],['qCard',.8],['gl',.9]].forEach(([id,f])=>$(id).animate([...Array.from({length:10},(_,i)=>{ const s=moc*f*(1-i/10); return {transform:`translate(${nak(-s,s)/2}px,${nak(-s,s)/2}px)`}; }),{transform:'none'}],{duration:ms}));
+  const odleti=pot=>sos.forEach(([i,r],n)=>{ const e=i.cloneNode(true); e.className='uc letece'; e.style.cssText+=`;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; i.style.opacity=0; document.body.appendChild(e); const [kf,o]=pot(r,n); e.animate(kf,{fill:'forwards',...o}).onfinish=()=>e.remove(); });
+  const razleti=(moc=1)=>odleti(r=>{ const s=r.left<cx?-1:1, dx=s*(120+Math.random()*W*.45)*moc, gor=-(140+Math.random()*H*.35)*moc, rot=s*nak(200,700);
+    return [[{transform:'none',easing:'cubic-bezier(.1,.7,.5,1)'},{transform:`translate(${dx*.6}px,${gor}px) rotate(${rot*.5}deg)`,offset:.4,easing:'cubic-bezier(.5,0,.9,.5)'},{transform:`translate(${dx}px,${H*.9}px) rotate(${rot}deg)`}],{duration:nak(1300,1700)}]; });
+
+  if(m.id==='polz'){ // žalost: oblak, dež, povešene ploščice in »wah wah wah waaah«
+    dodaj('sivo',3300); const o=dodaj('oblak',3200,'🌧️'); o.style.top=(k.top-58)+'px'; napis('Polž …','zalost',2700); zalostDo=performance.now()+3300;
+    const kap=()=>{ for(let i=0;i<(MOB?2:3);i++) delec({k:'crta',x:cx+nak(-34,34),y:k.top+2,vx:-20,vy:nak(330,420),t:.24,r:2,c:'#5a9fe0',p:.03}); if(likY>0) for(let i=0;i<2;i++) delec({k:'crta',x:likX+nak(-42,42),y:likY-46,vx:-20,vy:nak(320,430),t:.34,r:2,c:'#5a8fd0',p:.03}); if(Math.random()<.5) delec({x:cx+nak(-34,34),y:k.bottom-12,vx:nak(-50,50),vy:-90,g:500,t:.3,r:1.8,c:'#8cc2f2'}); };
+    for(let i=0;i<34;i++) kasneje(kap,350+i*75);
+    zad.animate([{transform:'scale(1.13)'},{transform:'scale(1.13) translateY(5px) rotate(-5deg)',offset:.3},{transform:'scale(1.11,1.03) translateY(6px) rotate(-7deg)',offset:.75},{transform:'scale(1.13)'}],{duration:3000,easing:'ease-in-out'});
+    odleti((r,n)=>[[{transform:'none',opacity:.8},{transform:`rotate(${n%2?14:-14}deg) translateY(6px)`,opacity:.8,offset:.35,easing:'cubic-bezier(.6,0,1,.6)'},{transform:`translateY(${H-r.top}px) rotate(${n%2?50:-50}deg)`,opacity:.5}],{duration:1500,delay:n*110,fill:'both'}]);
+    [[311,.3,0],[294,.3,.34],[277,.3,.68],[262,1.15,1.02]].forEach(([f,d,z])=>drsi(f,d>1?196:f*.97,d,.2,'sawtooth',z)); tresk([180]);
+  } else if(m.id==='poh'){ // mirni koraki čez kartico
+    napis('Pohodnik','hoja',2100); for(let i=0;i<9;i++){ const x=k.left+14+i*(k.width-28)/8; delec({k:'stopinja',x,y:q.top-12+(i%2?6:-6),t:1.5,z:-i*.15,c:'#2f7d43'}); snezi(x,q.top-8,1,60); sumi(500,160,.09,.22,'lowpass',i*.15); }
+    zad.animate([0,-9,0,9,0,-6,0].map(r=>({transform:`scale(1.13) translateY(${r?-4:0}px) rotate(${r}deg)`})),{duration:1300});
+  } else if(m.id==='plan'){ // čevelj trdno pristane
+    napis('Planinec!','stop',1900); zad.animate([{transform:'scale(1.13)'},{transform:'scale(1.2) translateY(-26px) rotate(-8deg)',offset:.3},{transform:'scale(1.26,.96) translateY(7px)',offset:.42},{transform:'scale(1.2) translateY(-20px) rotate(8deg)',offset:.68},{transform:'scale(1.26,.96) translateY(7px)',offset:.8},{transform:'scale(1.13)'}],{duration:1000});
+    [420,800].forEach((z,i)=>{ kasneje(()=>{ snezi(cx-40,k.bottom-6,14,240,-1); snezi(cx+40,k.bottom-6,14,240,1); $('qBar').animate([{transform:'none'},{transform:`translateY(${7+i*3}px)`},{transform:'none'}],{duration:190}); tresk(35); },z); sumi(700,70,.22,.5,'lowpass',z/1000); drsi(110,45,.22,.5,'sine',z/1000); }); [523,784].forEach((f,i)=>nota(f,.3,.1,'triangle',1+i*.1));
+  } else if(m.id==='tek'){ // veter: črte hitrosti, ploščice odpihne
+    napis('Gorski tekač!','veter',1700); const n=Math.round(46*gostota()); for(let i=0;i<n;i++) delec({k:'crta',x:-60,y:nak(H*.12,H*.95),vx:nak(1300,2300)*Math.max(.6,W/1100),t:1.3,z:-nak(0,.75),r:nak(1.5,4),c:i%3?'#00bfa8':'#ffffff',p:.07,a:.8});
+    odleti((r,n)=>[[{transform:'none'},{transform:'translateX(-14px) skewX(12deg)',offset:.18,easing:'cubic-bezier(.6,0,.9,.4)'},{transform:`translate(${W-r.left+60}px,${nak(-90,40)}px) rotate(${nak(90,300)}deg)`}],{duration:750,delay:(6-Math.min(6,n))*45,fill:'both'}]);
+    zad.animate([{transform:'scale(1.13)'},{transform:'scale(1.13) skewX(-16deg) translateX(9px)',offset:.35},{transform:'scale(1.13) skewX(6deg)',offset:.75},{transform:'scale(1.13)'}],{duration:850}); sumi(350,3200,.75,.4,'bandpass'); [0,.1,.2,.3,.4,.5].forEach(z=>sumi(900,250,.05,.2,'lowpass',z)); tresk([15,40,15,40,15]);
+  } else if(m.id==='alp'){ // cepin razbije led
+    napis('ALPINIST!','led',1900); const p=dodaj('cepin',900,'⛏️');
+    kasneje(()=>{ const s=document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('class','uc razpoke'); s.setAttribute('viewBox','-200 -200 400 400'); s.style.left=cx+'px'; s.style.top=cy+'px'; for(let i=0;i<9;i++){ let a=i*.698+nak(-.2,.2), r=20, d=`M${Math.cos(a)*r} ${Math.sin(a)*r}`; for(let j=0;j<4;j++){ a+=nak(-.28,.28); r+=nak(22,46); d+=`L${Math.cos(a)*r} ${Math.sin(a)*r}`; } const l=document.createElementNS(s.namespaceURI,'path'); l.setAttribute('d',d); l.setAttribute('pathLength',1); s.appendChild(l); } document.body.appendChild(s); kasneje(()=>s.remove(),1500);
+      const n=Math.round(64*gostota()), B=['#ffffff','#d9ecff','#b79bff','#8b45ff']; for(let i=0;i<n;i++){ const a=nak(0,6.283), v=nak(120,620); delec({k:'led',x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-160,g:900,u:.4,t:nak(.8,1.5),r:nak(5,15),rot:nak(0,6),vr:nak(-9,9),c:B[i%4]}); } tres(14,420); razleti(.7); tresk([60,30,30]); },300);
+    sumi(6500,1800,.3,.4,'highpass',.3); [2093,2637,3136,3951].forEach((f,i)=>nota(f,.5,.06,'sine',.3+i*.05)); drsi(190,60,.25,.45,'sine',.3);
+  } else if(m.id==='koz'){ // kozorog priteče z desne in se zaleti v trak
+    napis('KOZOROG!','trk',2100); const g=dodaj('kozel',1500,'🐐'); g.style.top=(k.top-34)+'px'; for(let i=0;i<5;i++) kasneje(()=>snezi(W-(W-cx)*(i/4),k.bottom-4,5,170,1),i*85);
+    [0,.09,.18,.27,.36].forEach(z=>drsi(120,55,.08,.4,'sine',z)); kasneje(()=>{ dodaj('udar',900); iskre(cx,cy,80,Math.min(700,300+W*.4),['#fff','#ffe27a','#ffb020','#ff8412']); razleti(.85); tres(22); confetti(); tresk([80,40,110]); },430);
+    poc(.7,.43); [392,523,659,784].forEach((f,i)=>nota(f,.5,.12,'sawtooth',.62+i*.09));
+  } else if(m.id==='heli'){ // eksplozija
+    dodaj('blisk',600); dodaj('udar',950); dodaj('udar dva',1100); napis('HELIKOPTER!','heli',1950); const moc=Math.min(900,320+W*.5), B=['#fff','#ffe27a','#ffb020','#ff6a1a','#ff2f3a'];
+    iskre(cx,cy,140,moc,B); tres(32,650); razleti(); confetti(); poc(); tresk([90,40,160,40,60]); kasneje(()=>{ iskre(likX,likY+40,70,moc*.6,B); poc(.5); },380);
+  }
+}
 // niz dni: zaporedni dnevi s končano igro (danes ali včeraj je zadnji)
 let streak=0;
 async function loadStreak(){ if(!sb||!myId) return 0;
@@ -1570,7 +1703,7 @@ async function renderBoard(){
 }
 $('krstAgain').addEventListener('click',()=>{ hide('endp'); krst().then(()=>show('endp')); });
 $('copyBtn').addEventListener('click',async()=>{ const line=DAY.map((c,i)=>{const r=st.res[i];const m=r&&r.mode&&MODES.find(x=>x.id===r.mode);return m?m.e:'🌫️';}).join(''); const vm=Math.round(st.vm);
-  const txt=`Do vrha? #${GAMENO} 🏔️\n${line}\n${visina(vm).toLocaleString('sl-SI')} m · ${vm>=GAIN?'Triglav ✅':placeName(vm).replace(/^pod: /,'pod ')}${streak>=2?` · 🔥${streak}`:''}\n`;
+  const txt=`Do vrha? #${GAMENO} 🏔️\n${line}\n${visina(vm).toLocaleString('sl-SI')} m · ${vm>=GAIN?'Triglav ✅':placeName(vm)}${streak>=2?` · 🔥${streak}`:''}\n`;
   const url='https://dovrha.top';
   const mobi=matchMedia('(pointer:coarse)').matches;
   if(navigator.share&&mobi){ try{ await navigator.share({text:txt,url}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
@@ -1596,8 +1729,38 @@ async function openProfil(){
   if(!sb||!myId){ alert('Profil ni na voljo – ni povezave z bazo.'); return; }
   hide('endp'); show('profp');
   $('nickIn').value=profil.vzdevek||''; $('anonIn').checked=!!profil.anonimen; sporocilo('nickMsg'); sporocilo('grpMsg'); sporocilo('acctMsg');
-  renderAcct(); renderGrpList(); renderZgodovina();
+  renderAcct(); renderGrpList(); renderZgodovina(); renderSkini();
 }
+// Skini še niso objavljeni: vidni so samo v razvoju z ?skini=1
+const SKINI_JAVNO=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&/[?&]skini=1/.test(OAUTH_URL);
+function renderSkini(){ if(!SKINI_JAVNO) return; $('skiniSec').classList.remove('hidden'); $('skini').classList.remove('hidden'); const sl=narisiSkine();
+  $('skini').innerHTML=Object.entries(SKINI).map(([id,s])=>{ const ima=mojiSkini.has(id), zn=ima?'':id===SKIN_VRH?'<b class="cena">🏔️ Vrh</b>':`<b class="cena">🔒 ${SKIN_CENA}</b>`;
+    return `<button class="skin${id===skinId?' on':''}${ima?'':' zaklenjen'}" data-id="${id}" aria-pressed="${id===skinId}" aria-label="${esc(s.ime)}${ima?'':id===SKIN_VRH?' – odkleneš na vrhu':' – kupi za '+SKIN_CENA}">${sl[id]?`<img src="${sl[id]}" alt="">`:'<span class="ni">🧍</span>'}<span>${esc(s.ime)}</span>${zn}</button>`; }).join(''); }
+$('skini').addEventListener('click',e=>{ const b=e.target.closest('.skin'); if(!b) return; const id=b.dataset.id;
+  if(mojiSkini.has(id)){ zamenjajSkin(id); sporocilo('skinMsg'); renderSkini(); return; }
+  if(id===SKIN_VRH) return sporocilo('skinMsg','Smučarja odkleneš, ko prvič prideš na vrh Triglava.');
+  kupiSkin(id); });
+// katere skine ima igralec (iz baze); na vrhu si Smučarja odklene sam (strežnik preveri, da je res prišel na vrh)
+async function naloziSkine(){ if(!sb||!myId||!SKINI_JAVNO) return false;
+  const {data,error}=await sb.from('skini_kupljeni').select('skin'); if(error){ console.log('skini',error.message); return false; }
+  data.forEach(r=>mojiSkini.add(r.skin)); if(!mojiSkini.has(SKIN_VRH)) await odkleniVrh();
+  if(!mojiSkini.has(skinId)) zamenjajSkin('osnovni'); return true; }
+async function odkleniVrh(){ if(!sb||!myId||mojiSkini.has(SKIN_VRH)) return false;
+  const {data,error}=await sb.rpc('odkleni_skin_vrh'); if(error||!data) return false; mojiSkini.add(SKIN_VRH); return true; }
+async function kupiSkin(id){
+  if(V_APLIKACIJI) return sporocilo('skinMsg','Like lahko kupiš na dovrha.top – potem jih imaš tudi v aplikaciji (prijavi se z istim Google računom).');
+  if(!me||me.is_anonymous){ sporocilo('skinMsg','Za nakup najprej ustvari račun (z Googlom ali uporabniškim imenom, spodaj) – tako kupljeni lik ostane tvoj na vseh napravah.'); $('acct').scrollIntoView({behavior:'smooth',block:'center'}); return; }
+  sporocilo('skinMsg','Odpiram plačilo …',true);
+  const {data,error}=await sb.functions.invoke('kupi-skin',{body:{skin:id,nazaj:location.origin+location.pathname}});
+  if(error||!data||!data.url){ let t='Plačila ni bilo mogoče začeti. Poskusi znova.'; try{ const j=await error.context.json(); if(j&&j.napaka) t=j.napaka; }catch(e){} return sporocilo('skinMsg',t); }
+  location.href=data.url; }
+// povratek s plačilne strani: počakaj, da Stripe potrdi plačilo, in obleci novi lik
+async function povratekNakupa(){ const q=new URLSearchParams(location.search), n=q.get('nakup'), id=q.get('skin'); if(!n) return;
+  history.replaceState(null,'',location.pathname); if(n!=='ok'||!SKINI[id]) return;
+  for(let i=0;i<10&&!mojiSkini.has(id);i++){ await new Promise(r=>setTimeout(r,1500)); await naloziSkine(); }
+  await openProfil();
+  if(mojiSkini.has(id)){ zamenjajSkin(id); renderSkini(); sporocilo('skinMsg',`Hvala! Lik »${SKINI[id].ime}« je tvoj.`,true); }
+  else sporocilo('skinMsg','Plačilo je še v obdelavi – lik se prikaže v nekaj minutah. Osveži stran.',true); }
 $('profBtn').addEventListener('click',openProfil);
 $('lbBtn').addEventListener('click',()=>{ hide('endp'); show('lbp'); });
 $('lbX').addEventListener('click',()=>{ hide('lbp'); show('endp'); });
@@ -1735,7 +1898,7 @@ $('introX').addEventListener('click',()=>hide('intro'));
 (function(){
   const mobi=matchMedia('(max-width:760px)');
   const upd=()=>{ const vv=window.visualViewport; const kb=vv?Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop)):0;
-    document.documentElement.style.setProperty('--kb',(kb>80?kb:0)+'px'); };
+    window._kb=kb>80?kb:0; document.documentElement.style.setProperty('--kb',window._kb+'px'); };
   if(window.visualViewport){ visualViewport.addEventListener('resize',upd); visualViewport.addEventListener('scroll',upd); }
   const ans=$('ans');
   ans.addEventListener('focus',()=>{ if(mobi.matches) document.body.classList.add('tipkam'); setTimeout(upd,50); setTimeout(()=>{ upd(); window.scrollTo(0,0); },350); });
@@ -1744,10 +1907,10 @@ $('introX').addEventListener('click',()=>hide('intro'));
 
 /* ================= BOOT ================= */
 // povezava do politike zasebnosti samo na spletni strani (aplikacija ima svoj zaslon)
-if(/^https?:$/.test(location.protocol)&&location.hostname!=='do-vrha.local') $('zasebnost').classList.remove('hidden');
+if(/^https?:$/.test(location.protocol)&&location.hostname!=='do-vrha.local') $('zasebnost').classList.remove('hidden'); else $('kepaLnk').classList.add('hidden'); // v aplikaciji Kepe še ni
 if(ok){ drawProfile(); curU=animFrom=tgtU=0; viewMode='intro'; }
 else { drawProfile(); $('homeTitle').classList.remove('hidden'); $('status').textContent='Tvoja naprava ne podpira 3D prikaza – igra deluje tudi brez njega.'; }
-$('loading').classList.add('done'); setTimeout(()=>$('loading').remove(),900);
+ogrejLike(); $('loading').classList.add('done'); setTimeout(()=>$('loading').remove(),900);
 requestAnimationFrame(loop);
 dbPripravljen=initDb();
 </script>

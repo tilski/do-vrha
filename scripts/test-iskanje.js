@@ -1,16 +1,16 @@
 // Preizkus iskanja odgovorov na celotni bazi (igra/baza/kategorije/*.json).
 //   node scripts/test-iskanje.js            povzetek
 //   node scripts/test-iskanje.js --podrobno  izpiše tudi primere napak
-// Kodo iskanja vzame iz igra/src.html (med oznakama ===ISKANJE===), zato preizkuša točno to, kar teče v igri.
+// Kodo iskanja vzame iz supabase/functions/igra/iskanje.mjs, zato preizkuša točno to, kar teče v igri.
 const fs = require('fs');
 const path = require('path');
 const koren = path.join(__dirname, '..');
+const { Worker, isMainThread, workerData, parentPort } = require('worker_threads');
+const DELOV = 5; // vzporedno – vsak del vzame vsako 5. vprašanje
 const podrobno = process.argv.includes('--podrobno');
 
-const src = fs.readFileSync(path.join(koren, 'igra/src.html'), 'utf8');
-const m = src.match(/\/\* ===ISKANJE===[^\n]*\n([\s\S]*?)\/\* ===\/ISKANJE=== \*\//);
-if (!m) throw new Error('V igra/src.html ni oznak ===ISKANJE===');
-const I = new Function(m[1] + '\nreturn {norm,prep,match,suggest};')();
+const koda = fs.readFileSync(path.join(koren, 'supabase/functions/igra/iskanje.mjs'), 'utf8').replace(/^export .*$/m, '');
+const I = new Function(koda + '\nreturn {norm,prep,match,suggest};')();
 
 const cats = [];
 const mapa = path.join(koren, 'igra/baza/kategorije');
@@ -23,7 +23,7 @@ for (const f of fs.readdirSync(mapa).filter((f) => f.endsWith('.json')).sort()) 
   }
 }
 
-let seed = 12345;
+let seed = 12345 + (isMainThread ? 0 : workerData);
 const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
 const pick = (a) => a[Math.floor(rnd() * a.length)];
 
@@ -42,6 +42,8 @@ const tipkaj = (w) => {
 };
 
 const S = {};
+const neg = { sprejet: 0, predlog: 0, nic: 0, primeri: [], predlogi: [] };
+const moja = (i) => i % DELOV === workerData;
 const add = (k, v) => { S[k] ??= { ok: 0, predlog: 0, nic: 0, narobe: 0, primeri: [] }; S[k][v.r]++; if (v.r !== 'ok' && S[k].primeri.length < 25) S[k].primeri.push(v.p); };
 const oceni = (c, vnos, prav) => {
   const it = I.match(c, vnos);
@@ -51,7 +53,8 @@ const oceni = (c, vnos, prav) => {
   return { r: 'nic', p: `${c.t}: »${vnos}« → nič (prav: ${prav.canon})` };
 };
 
-for (const c of cats) {
+function preveri() {
+for (const c of cats.filter((_, i) => moja(i))) {
   for (const it of c.items) {
     for (const k of it.keys) add('1 zapisi s seznama', oceni(c, k, it));
     const n = I.norm(it.canon); const w = n.split(' ');
@@ -63,8 +66,7 @@ for (const c of cats) {
 }
 // napačni odgovori: odgovori z drugih vprašanj, ki jih na tem seznamu ni
 const vsi = cats.flatMap((c) => c.items.map((it) => it.canon));
-const neg = { sprejet: 0, predlog: 0, nic: 0, primeri: [], predlogi: [] };
-for (const c of cats) {
+for (const c of cats.filter((_, i) => moja(i))) {
   const ima = new Set(c.items.flatMap((it) => it.keys));
   for (let i = 0; i < 40; i++) {
     const v = pick(vsi); if (ima.has(I.norm(v))) continue;
@@ -74,7 +76,16 @@ for (const c of cats) {
     if (sg) { neg.predlog++; if (neg.predlogi.length < 40) neg.predlogi.push(`${c.t}: »${v}« → predlog ${sg.canon}`); } else neg.nic++;
   }
 }
+}
 
+if (!isMainThread) { preveri(); parentPort.postMessage({ S, neg }); } else glavni();
+
+async function glavni() {
+const deli = await Promise.all(Array.from({ length: DELOV }, (_, i) => new Promise((res, rej) => { const w = new Worker(__filename, { workerData: i, argv: process.argv.slice(2) }); w.once('message', res); w.once('error', rej); })));
+for (const d of deli) {
+  for (const [k, v] of Object.entries(d.S)) { const c = (S[k] ??= { ok: 0, predlog: 0, nic: 0, narobe: 0, primeri: [] }); for (const x of ['ok', 'predlog', 'nic', 'narobe']) c[x] += v[x]; c.primeri.push(...v.primeri); }
+  for (const x of ['sprejet', 'predlog', 'nic']) neg[x] += d.neg[x]; neg.primeri.push(...d.neg.primeri); neg.predlogi.push(...d.neg.predlogi);
+}
 const pct = (a, b) => (b ? ((100 * a) / b).toFixed(1) : '0') + ' %';
 console.log(`Vprašanj: ${cats.length}\n`);
 console.log('PRAVI ODGOVORI         sprejeto   predlog    nič   napačen');
@@ -89,4 +100,7 @@ if (podrobno) {
   for (const [k, v] of Object.entries(S).sort()) if (v.primeri.length) console.log(`\n## ${k}\n  ` + v.primeri.join('\n  '));
   console.log('\n## pomotoma sprejeti\n  ' + neg.primeri.join('\n  '));
   console.log('\n## napačni predlogi\n  ' + neg.predlogi.join('\n  '));
+}
+const z = S['1 zapisi s seznama'];
+if (z.ok / (z.ok + z.predlog + z.nic + z.narobe) < 0.999 || neg.sprejet / nn > 0.002) { console.log('\n✕ iskanje se je poslabšalo'); process.exitCode = 1; }
 }
