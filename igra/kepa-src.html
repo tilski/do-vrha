@@ -68,11 +68,11 @@ details{font-size:14px;color:var(--ink2);font-weight:600;margin-top:14px}summary
 /* igra */
 #oder{position:fixed;left:0;right:0;top:0;height:var(--vh,100dvh);z-index:4;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(66px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
 #oder>*{width:min(620px,100%);pointer-events:auto}
-.kart{background:var(--night);color:#fff;border-radius:22px;padding:15px 18px 13px;box-shadow:var(--senca);transition:opacity .25s,transform .35s cubic-bezier(.2,.9,.25,1)}
+.kart{background:#fafcfd;color:var(--ink);border-radius:22px;padding:15px 18px 13px;box-shadow:var(--senca);transition:opacity .25s,transform .35s cubic-bezier(.2,.9,.25,1)}
 .kart.skrit{opacity:0;transform:translateY(-24px)}
 .kart h2{font-size:clamp(21px,4.6vw,32px);line-height:1.08;font-weight:800;margin:0;text-wrap:balance}
-.kart p{margin:4px 0 0;font-size:14px;font-weight:600;color:#b3c5d3}
-#bili{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin-top:9px}#bili:empty{display:none}#bili span{flex:none;font-size:12px;font-weight:700;color:#cfdde8;background:rgba(255,255,255,.12);border-radius:999px;padding:4px 10px}
+.kart p{margin:4px 0 0;font-size:14px;font-weight:600;color:var(--ink2)}
+#bili{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin-top:9px}#bili:empty{display:none}#bili span{flex:none;font-size:12px;font-weight:700;color:var(--ink2);background:rgba(15,26,36,.08);border-radius:999px;padding:4px 10px}
 .vnos{background:var(--papir);border-radius:22px;padding:11px;box-shadow:var(--senca);transition:box-shadow .2s}
 .vnos.moj{box-shadow:0 0 0 4px var(--red),var(--senca)}
 .vnos form{display:flex;gap:8px}
@@ -90,8 +90,8 @@ details{font-size:14px;color:var(--ink2);font-weight:600;margin-top:14px}summary
 .nizko #oder{padding:calc(8px + env(safe-area-inset-top)) 8px 8px}.nizko.igra .vrh{opacity:0;pointer-events:none}.nizko .kart{padding:10px 14px}.nizko .kart p{display:none}.nizko .ig.jaz .t{opacity:0}.nizko #drzi{margin-bottom:5px}.nizko .kart h2{font-size:20px}.nizko #bili{margin-top:6px}.nizko .vnos{padding:8px}.nizko #spor{margin-bottom:4px}.nizko #odg,.nizko #poslji{height:48px}
 @media (max-width:760px){#oder{justify-content:flex-end;gap:8px}} /* telefon: vprašanje tik nad vnosom, vse skupaj nad tipkovnico */
 /* kdo drži kepo in koliko časa je še varno */
-#drzi{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;margin:0 0 9px}#drzi b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#drzi span{flex:none;background:rgba(255,255,255,.14);border-radius:999px;padding:4px 11px;font-variant-numeric:tabular-nums}
-.kart.moja{box-shadow:0 0 0 4px var(--red),var(--senca)}.kart.moja #drzi b{font-size:17px;color:#ff8a86}#drzi span.nevarno{background:var(--red);animation:nev .7s ease-in-out infinite alternate}@keyframes nev{to{transform:scale(1.07)}}
+#drzi{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;margin:0 0 9px}#drzi b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#drzi span{flex:none;background:rgba(15,26,36,.09);border-radius:999px;padding:4px 11px;font-variant-numeric:tabular-nums}
+.kart.moja{box-shadow:0 0 0 4px var(--red),var(--senca)}.kart.moja #drzi b{font-size:17px;color:#b8211e}#drzi span.nevarno{background:var(--red);color:#fff;animation:nev .7s ease-in-out infinite alternate}@keyframes nev{to{transform:scale(1.07)}}
 .vnos.prav{box-shadow:0 0 0 4px #1d9a56,var(--senca)}#spor.ok{color:#137a42;font-size:16px;font-weight:800}
 @media (min-width:1100px){#konec{left:auto!important;right:5vw!important;margin:0!important;transform:translateY(-50%)!important;top:50%!important;bottom:auto!important}}
 @media (prefers-reduced-motion:reduce){#odg.slab,#drzi span.nevarno{animation:none}#pok.on{animation:pokm 2.3s both}@keyframes pokm{0%,85%{opacity:1}100%{opacity:0}}}
@@ -224,14 +224,18 @@ function vrzi(od,komu){ const a=new THREE.Vector3(); if(!drzi(od,a)){ drzalec=ko
 
 /* ---------- kamera: krog je vedno v prostoru med vprašanjem in vnosom ---------- */
 let W=0,Hh=0,cilj={d:9,y:0},zdajK=null;
-function izmeri(){ W=innerWidth; Hh=innerHeight; const vv=window.visualViewport; if(vv&&vv.scale>1.05) return; const h=vv?vv.height:Hh, vt=vv?Math.max(0,vv.offsetTop):0, st=document.documentElement.style; st.setProperty('--vh',h+'px'); st.setProperty('--vt',vt+'px'); document.body.classList.toggle('nizko',h<560); $('oder').style.transform=vt?`translateY(${vt}px)`:'';
+const DOTIK=matchMedia('(pointer:coarse)').matches; let mere='';
+// iPhone vidni del spreminja tudi brez dogodka resize, zato zanka mere preverja sproti; na dotik se platno samo veča (tipkovnica ga ne skrči)
+const mereZdaj=()=>{ const v=window.visualViewport; return [innerWidth,innerHeight,v?v.height:0,v?v.offsetTop:0].join(); };
+function izmeri(){ mere=mereZdaj(); const vv=window.visualViewport; if(vv&&vv.scale>1.05) return;
+  { const h=Math.max(innerHeight,document.documentElement.clientHeight,vv?Math.round(vv.height+Math.max(0,vv.offsetTop)):0); Hh=DOTIK&&W===innerWidth?Math.max(Hh,h):h; W=innerWidth; $('gl').style.height=$('oznake').style.height=Hh+'px'; } const h=vv?vv.height:innerHeight, vt=vv?Math.max(0,vv.offsetTop):0, st=document.documentElement.style; st.setProperty('--vh',h+'px'); st.setProperty('--vt',vt+'px'); document.body.classList.toggle('nizko',h<560); $('oder').style.transform=vt?`translateY(${vt}px)`:'';
   let zg=70,sp=h-20; if(!$('oder').classList.contains('hidden')){ const tel=W<=760, rob=liki.size>4?72:44; if(tel&&h<560){ zg=vt+30; sp=vt+$('kart').offsetTop+14; } else { zg=vt+(tel?58:$('kart').offsetTop+$('kart').offsetHeight)+rob; sp=vt+(tel?$('kart'):$('vnos')).offsetTop-46; } } $('oznake').classList.toggle('tesno',sp-zg<(liki.size>4?112:90)); const fr=Math.max(110,sp-zg), t=2*Math.tan(THREE.MathUtils.degToRad(19));
   const dv=(R*1.0+2.7)*Hh/(fr*t), ds=(2*R*1.12+1.5)*Hh/(W*.96*t); cilj={d:Math.min(Math.max(dv,ds,6.2),h<560?19:99),y:(zg+sp)/2-Hh/2}; st.setProperty('--sr',(zg+sp)/2+'px');
   if(ris){ ris.setSize(W,Hh,false); } kam.aspect=W/Hh; }
 addEventListener('resize',izmeri); if(window.visualViewport){ visualViewport.addEventListener('resize',izmeri); visualViewport.addEventListener('scroll',izmeri); }
 
 const v3=new THREE.Vector3(); let zadnjiT=performance.now(), tresi=0;
-function slika(t){ requestAnimationFrame(slika); const dt=Math.min(.05,(t-zadnjiT)/1000); zadnjiT=t;
+let mk=0; function slika(t){ requestAnimationFrame(slika); if((mk++&7)===0&&mereZdaj()!==mere) izmeri(); const dt=Math.min(.05,(t-zadnjiT)/1000); zadnjiT=t;
   if(!zdajK) zdajK={...cilj}; const f=1-Math.exp(-dt*5); zdajK.d+=(cilj.d-zdajK.d)*f; zdajK.y+=(cilj.y-zdajK.y)*f; tresi=Math.max(0,tresi-dt*1.6);
   const nih=mirno?0:Math.sin(t/5200)*.05, sh=mirno?0:tresi*.18; kam.position.set(Math.sin(nih)*zdajK.d+(Math.random()-.5)*sh,1.05+zdajK.d*.43+(Math.random()-.5)*sh,Math.cos(nih)*zdajK.d*.9); kam.lookAt(0,1.05,0); kam.setViewOffset(W,Hh,0,-zdajK.y,W,Hh); kam.updateMatrixWorld();
   for(let i=0;i<SN;i++){ snp[i*3+1]-=dt*(.7+(i%7)*.12); snp[i*3]+=Math.sin(t/1400+i)*dt*.25; if(snp[i*3+1]<0) snp[i*3+1]=11; } sneg.geometry.attributes.position.needsUpdate=true;
