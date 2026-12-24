@@ -541,7 +541,7 @@
         "Quizlet",
         "Coursera",
         "Udemy",
-        "ChatGPT|openai",
+        "ChatGPT|openai|gpt",
         "Wikipedia|wikipedija",
         "edX",
         "Babbel",
@@ -603,7 +603,8 @@
         "Khanmigo",
         "NotebookLM",
         "Termania",
-        "e-Učilnica|eučilnica"
+        "e-Učilnica|eučilnica",
+        "Gemini|google gemini"
       ]
     },
     {

@@ -280,7 +280,7 @@
         "kava"
       ],
       "odgovori": [
-        "Espresso|ekspreso",
+        "Espresso|ekspreso|črna kava|temna kava",
         "Kapučino|cappuccino",
         "Latte|caffè latte|latte macchiato",
         "Makiato|macchiato|mali makiato",
@@ -331,7 +331,8 @@
         "Café au lait",
         "Galão",
         "Red eye",
-        "Long black"
+        "Long black",
+        "Dolga kava"
       ]
     },
     {
